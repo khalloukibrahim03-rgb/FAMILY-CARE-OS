@@ -1,0 +1,25 @@
+# Roadmap — 12 phases
+
+Source: product master specification v1.0. Status is updated at the end of
+each phase; acceptance criteria live in the spec (§22).
+
+| # | Phase | Status | Notes |
+|---|---|---|---|
+| 1 | Architecture, repository, database, authentication | **done (pending live Supabase)** | full schema + RLS + seeds; auth screens wired; CI green |
+| 2 | Onboarding, family creation, invitations, permissions | next | `create_family()` / invitation RPCs already in schema |
+| 3 | Family Council + Parent Home | pending | schema ready (`family_posts*`, `daily_checkins`, `care_requests`) |
+| 4 | Family Dashboard + coordination engine | pending | `care_tasks`, `task_assignments`, rotation columns ready |
+| 5 | Medications + appointments | pending | schema ready incl. schedules/logs |
+| 6 | Smart Nudge Engine + notifications | pending | design in ARCHITECTURE.md; dedupe keys in schema |
+| 7 | Memory Vault + calendar | pending | `family_albums`, `family_memories`, `family_events` ready |
+| 8 | Feedback & Suggestion Center ("YOUR VOICE MATTERS ❤️") | pending | 4 feedback tables + statuses in schema |
+| 9 | Subscription infrastructure (payments **disabled**) | pending | plans/subscriptions/payments seeded; flag=false |
+| 10 | Administration panel | pending | `app_role='admin'` + audit_logs ready |
+| 11 | Security, accessibility, testing, optimization | pending | pgTAP RLS tests in CI, rate limits, data export |
+| 12 | Android / iOS release preparation | pending | EAS profiles, store assets, privacy policy, submissions |
+
+## Cross-phase obligations
+
+- Every phase: typecheck + tests + migrations + docs + push (see AGENTS.md).
+- Privacy docs updated whenever data handling changes.
+- Payments stay disabled until explicit product-owner authorization.

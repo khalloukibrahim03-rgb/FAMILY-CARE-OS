@@ -1,0 +1,54 @@
+// Session provider: single source of truth for auth state.
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import type { Session } from "@supabase/supabase-js";
+
+import { supabase } from "@/services/supabase/client";
+import { signOut as apiSignOut } from "./api";
+
+type SessionState = {
+  session: Session | null;
+  // false until the stored session has been resolved (prevents redirect loops)
+  initialized: boolean;
+  signOut: () => Promise<void>;
+};
+
+const SessionContext = createContext<SessionState>({
+  session: null,
+  initialized: false,
+  signOut: async () => {},
+});
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [initialized, setInitialized] = useState(false);
+
+  useEffect(() => {
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .finally(() => setInitialized(true));
+
+    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const value = useMemo<SessionState>(
+    () => ({ session, initialized, signOut: apiSignOut }),
+    [session, initialized],
+  );
+
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+export function useSession(): SessionState {
+  return useContext(SessionContext);
+}

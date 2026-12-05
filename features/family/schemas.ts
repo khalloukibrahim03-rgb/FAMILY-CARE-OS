@@ -61,3 +61,15 @@ export type InviteInput = z.infer<typeof inviteSchema>;
 export type JoinInput = z.infer<typeof joinSchema>;
 export type MemberPermissions = z.infer<typeof memberPermissionsSchema>;
 export type NotificationPrefs = z.infer<typeof notificationPrefsSchema>;
+
+// Permission flags arrive as a jsonb column that older clients may have
+// written partially — always read through this normalizer (deny by default).
+export function normalizeMemberPermissions(value: unknown): MemberPermissions {
+  const v = (value ?? {}) as Record<string, unknown>;
+  return {
+    viewCheckins: v.viewCheckins === true,
+    viewRequests: v.viewRequests === true,
+    manageMedications: v.manageMedications === true,
+    manageAppointments: v.manageAppointments === true,
+  };
+}

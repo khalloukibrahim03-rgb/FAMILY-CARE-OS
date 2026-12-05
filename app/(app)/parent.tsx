@@ -1,61 +1,387 @@
-// Parent Home (§6): three large, warm actions. Live in Phase 3; the shell
-// already demonstrates the target look and accessibility behavior.
-import { StyleSheet, View } from "react-native";
-import { router } from "expo-router";
+// Parent Home (§6): three BIG, warm actions — "I'M OK", "SHARE SOMETHING",
+// "I NEED SOMETHING". Designed for nontechnical elders: huge targets, short
+// words, immediate feedback, and the reassurance that a missed check-in is
+// only a reminder — never treated as an emergency.
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import { useRouter } from "expo-router";
 
-import { t } from "@/shared/i18n";
+import { useSession } from "@/features/auth/hooks";
+import { useMyFamily } from "@/features/family/hooks";
+import { useInvalidateCare, useOpenRequests, useTodayCheckin } from "@/features/care/hooks";
+import { createCareRequest, submitCheckin, updateCareRequest } from "@/features/care/api";
+import { mapCareError } from "@/features/care/errors";
+import {
+  CARE_REQUEST_TYPES,
+  careRequestSchema,
+  checkinNoteSchema,
+  type CareRequestType,
+} from "@/features/council/schemas";
+import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
+import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
+import { clockTime, relativeTime } from "@/shared/utils/time";
+
+type BigVariant = "forest" | "sage" | "beige";
+
+const bigColors: Record<BigVariant, { bg: string; fg: string; sub: string }> = {
+  forest: { bg: theme.colors.forest, fg: theme.colors.white, sub: theme.colors.sageSoft },
+  sage: { bg: theme.colors.sageSoft, fg: theme.colors.forest, sub: theme.colors.textSecondary },
+  beige: { bg: theme.colors.beige, fg: theme.colors.forest, sub: theme.colors.textSecondary },
+};
+
+function BigAction({
+  label,
+  sub,
+  variant,
+  onPress,
+  disabled,
+  loading,
+}: {
+  label: string;
+  sub?: string;
+  variant: BigVariant;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+}) {
+  const colors = bigColors[variant];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: disabled || loading }}
+      disabled={disabled || loading}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.big,
+        { backgroundColor: colors.bg },
+        pressed && styles.pressed,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator color={colors.fg} />
+      ) : (
+        <>
+          <AppText variant="title" style={{ color: colors.fg }}>
+            {label}
+          </AppText>
+          {sub ? (
+            <AppText variant="body" style={{ color: colors.sub, textAlign: "center" }}>
+              {sub}
+            </AppText>
+          ) : null}
+        </>
+      )}
+    </Pressable>
+  );
+}
 
 export default function ParentHomeScreen() {
+  const router = useRouter();
+  const { family } = useMyFamily();
+  const { session } = useSession();
+  const familyId = family?.family.id;
+  const uid = session?.user.id;
+  const { checkin: today } = useTodayCheckin(familyId, uid);
+  const invalidateCare = useInvalidateCare();
+  const requests = useOpenRequests(familyId);
+  const myRequests = requests.filter((r) => r.isMine);
+
+  const [note, setNote] = useState("");
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [requestType, setRequestType] = useState<CareRequestType | null>(null);
+  const [details, setDetails] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
+  const [errorKey, setErrorKey] = useState<StringKey | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function checkIn() {
+    if (!familyId || !uid) return;
+    setBusy(true);
+    setErrorKey(null);
+    try {
+      const parsedNote = checkinNoteSchema.safeParse(note);
+      if (!parsedNote.success) {
+        setErrorKey("care.error.noteTooLong");
+        return;
+      }
+      const result = await submitCheckin({
+        familyId,
+        userId: uid,
+        note: parsedNote.data,
+      });
+      setMessage(result === "already" ? t("care.error.alreadyCheckedIn") : t("parent.checkedIn"));
+      setNote("");
+      invalidateCare();
+    } catch (error) {
+      setErrorKey(mapCareError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendRequest() {
+    if (!familyId || !uid || !requestType) return;
+    setBusy(true);
+    setErrorKey(null);
+    try {
+      const parsed = careRequestSchema.safeParse({ requestType, details });
+      if (!parsed.success) {
+        setErrorKey((parsed.error.issues[0]?.message ?? "common.error") as StringKey);
+        return;
+      }
+      await createCareRequest({
+        familyId,
+        userId: uid,
+        requestType: parsed.data.requestType,
+        details: parsed.data.details,
+      });
+      setMessage(t("parent.requestSent"));
+      setRequestType(null);
+      setDetails("");
+      setPanelOpen(false);
+      invalidateCare();
+    } catch (error) {
+      setErrorKey(mapCareError(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function changeRequest(id: string, action: "resolve" | "cancel") {
+    if (!uid) return;
+    setErrorKey(null);
+    try {
+      await updateCareRequest(id, action, uid);
+      invalidateCare();
+    } catch (error) {
+      setErrorKey(mapCareError(error));
+    }
+  }
+
   return (
     <Screen>
-      <View style={styles.header}>
+      <ScrollView contentContainerStyle={styles.content}>
         <AppText variant="display" tKey="parent.title" />
-      </View>
 
-      <Button
-        title={t("parent.checkIn")}
-        size="parent"
-        onPress={() => undefined}
-        disabled
-        accessibilityLabel={t("parent.checkIn")}
-      />
-      <Button
-        title={t("parent.share")}
-        size="parent"
-        variant="secondary"
-        onPress={() => undefined}
-        disabled
-        accessibilityLabel={t("parent.share")}
-      />
-      <Button
-        title={t("parent.need")}
-        size="parent"
-        variant="secondary"
-        onPress={() => undefined}
-        disabled
-        accessibilityLabel={t("parent.need")}
-      />
+        {message ? (
+          <View style={styles.banner}>
+            <AppText variant="body" color="success">
+              {message}
+            </AppText>
+          </View>
+        ) : null}
+        {errorKey ? (
+          <AppText variant="body" color="danger" accessibilityLiveRegion="polite">
+            {t(errorKey)}
+          </AppText>
+        ) : null}
 
-      <View style={styles.note}>
-        <AppText variant="body" color="textSecondary" tKey="parent.phaseNote" />
-      </View>
+        <BigAction
+          label={t("parent.checkIn")}
+          sub={
+            today
+              ? `${t("parent.checkedInAt")} ${clockTime(today.checkedInAt)}`
+              : t("parent.checkinHint")
+          }
+          variant="forest"
+          disabled={!!today}
+          loading={busy}
+          onPress={() => void checkIn()}
+        />
+        {today?.note ? (
+          <AppText variant="body" color="textSecondary">
+            {today.note}
+          </AppText>
+        ) : null}
+        {!today ? (
+          <Input
+            label={t("parent.addNote")}
+            value={note}
+            onChangeText={setNote}
+            multiline
+          />
+        ) : null}
+
+        <BigAction
+          label={t("parent.share")}
+          sub={t("council.composer.subtitle")}
+          variant="sage"
+          onPress={() => router.push("/council/new-post")}
+        />
+
+        <BigAction
+          label={t("parent.need")}
+          sub={t("parent.needWhat")}
+          variant="beige"
+          onPress={() => setPanelOpen((o) => !o)}
+        />
+
+        {panelOpen ? (
+          <View style={styles.panel}>
+            <AppText variant="heading" tKey="parent.needWhat" />
+            <View style={styles.chipRow}>
+              {CARE_REQUEST_TYPES.map((type) => (
+                <Pressable
+                  key={type}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: requestType === type }}
+                  onPress={() => setRequestType(type)}
+                  style={[
+                    styles.chip,
+                    requestType === type ? styles.chipActive : null,
+                  ]}
+                >
+                  <AppText
+                    variant="bodyStrong"
+                    color={requestType === type ? "forest" : "textSecondary"}
+                  >
+                    {t(`care.type.${type}`)}
+                  </AppText>
+                </Pressable>
+              ))}
+            </View>
+            {requestType ? (
+              <>
+                <Input
+                  label={t("parent.addNote")}
+                  value={details}
+                  onChangeText={setDetails}
+                  multiline
+                />
+                <Button
+                  title={t("parent.need")}
+                  loading={busy}
+                  onPress={() => void sendRequest()}
+                />
+              </>
+            ) : null}
+          </View>
+        ) : null}
+
+        <View style={styles.requestsBlock}>
+          <AppText variant="heading" tKey="parent.myRequests" />
+          {myRequests.map((r) => (
+            <View key={r.id} style={styles.requestRow}>
+              <View style={styles.requestInfo}>
+                <AppText variant="bodyStrong">{t(`care.type.${r.requestType}`)}</AppText>
+                {r.details ? (
+                  <AppText variant="body" color="textSecondary">
+                    {r.details}
+                  </AppText>
+                ) : null}
+                <AppText variant="caption" color="textSecondary">
+                  {`${relativeTime(r.createdAt)} · ${t(`parent.status.${r.status}`)}${
+                    r.claimerName ? ` · ${r.claimerName}` : ""
+                  }`}
+                </AppText>
+              </View>
+              {r.status === "open" ? (
+                <Button
+                  title={t("parent.cancelRequest")}
+                  variant="ghost"
+                  size="md"
+                  onPress={() => void changeRequest(r.id, "cancel")}
+                />
+              ) : null}
+              {r.status === "claimed" ? (
+                <Button
+                  title={t("parent.markDone")}
+                  variant="secondary"
+                  size="md"
+                  onPress={() => void changeRequest(r.id, "resolve")}
+                />
+              ) : null}
+            </View>
+          ))}
+        </View>
+
+        <Button
+          title={t("parent.seeNews")}
+          variant="ghost"
+          onPress={() => router.push("/council")}
+        />
+
+        <View style={styles.reassurance}>
+          <AppText variant="body" color="textSecondary" tKey="parent.reassurance" />
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    marginTop: theme.spacing.l,
-    marginBottom: theme.spacing.xl,
+  content: {
+    gap: theme.spacing.m,
+    paddingBottom: theme.spacing.xxl,
   },
-  note: {
+  banner: {
+    backgroundColor: theme.colors.sageSoft,
+    borderRadius: theme.radius.l,
+    padding: theme.spacing.m,
+  },
+  big: {
+    minHeight: 120,
+    borderRadius: theme.radius.l,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: theme.spacing.s,
+    paddingHorizontal: theme.spacing.l,
+    paddingVertical: theme.spacing.m,
+    marginVertical: theme.spacing.xs,
+  },
+  pressed: { opacity: 0.85 },
+  panel: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.l,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.m,
+    gap: theme.spacing.s,
+  },
+  chipRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.spacing.s,
+  },
+  chip: {
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.background,
+    paddingHorizontal: theme.spacing.m,
+    minHeight: theme.touchTarget.standard,
+    justifyContent: "center",
+  },
+  chipActive: {
+    borderColor: theme.colors.forest,
+    backgroundColor: theme.colors.sageSoft,
+  },
+  requestsBlock: { gap: theme.spacing.s },
+  requestRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.l,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.m,
+    gap: theme.spacing.s,
+  },
+  requestInfo: { flex: 1, gap: 2 },
+  reassurance: {
     backgroundColor: theme.colors.beige,
     borderRadius: theme.radius.l,
     padding: theme.spacing.m,
-    marginTop: theme.spacing.l,
   },
 });

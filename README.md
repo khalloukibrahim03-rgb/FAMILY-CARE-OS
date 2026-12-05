@@ -13,7 +13,7 @@ A digital family home.
 |---|---|---|
 | 1 | Architecture, repository, database, authentication | ✅ Implemented (backend pending live Supabase project) |
 | 2 | Onboarding, family creation, invitations, permissions | ✅ Implemented (pending live Supabase project) |
-| 3 | Family Council + Parent Home | ⏳ Planned |
+| 3 | Family Council + Parent Home | ✅ Implemented (pending live Supabase project) |
 | 4 | Family Dashboard + coordination engine | ⏳ Planned |
 | 5 | Medications + appointments | ⏳ Planned |
 | 6 | Smart Nudge Engine + notifications | ⏳ Planned |

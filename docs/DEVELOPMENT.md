@@ -66,6 +66,21 @@ CI (`.github/workflows/ci.yml`) runs both on every push and PR.
 Database-level RLS tests (pgTAP via Docker) are added in Phase 11 and run in
 CI where Docker is available.
 
+## Known gaps in Phase 3
+
+- Media playback/record packages added: `expo-image-picker`, `expo-audio`,
+  `expo-video`. Voice notes are recorded as AAC/`.m4a` (bucket allowlist);
+  on **web** the record button is hidden (browser formats fall outside the
+  bucket allowlist) — photos/videos work cross-platform.
+- Deleting a post removes its `post_media` rows; orphaned storage objects
+  are cleaned up later via an Edge Function (Phase 11 hardening).
+- Signed media URLs are cached ~55 min (1 h server expiry); feeds refetch
+  naturally.
+- Notification of new posts/requests is in-feed only until the Nudge
+  Engine (Phase 6) wires push delivery.
+- `database.types.ts` placeholder covers all Phase 1–3 tables; regenerate
+  from the live project (step 5) before Phase 4.
+
 ## Known gaps in Phase 2
 
 - `services/supabase/database.types.ts` is a hand-written placeholder until a

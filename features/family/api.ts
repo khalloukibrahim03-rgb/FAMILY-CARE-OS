@@ -1,7 +1,7 @@
 // All family-related Supabase calls live here; screens never touch the
 // client directly. Authorization is enforced server-side (RPCs + RLS).
 import { supabase } from "@/services/supabase/client";
-import type { MemberPermissions, NotificationPrefs } from "./schemas";
+import { normalizeMemberPermissions, type MemberPermissions, type NotificationPrefs } from "./schemas";
 
 export type FamilyRole = "owner" | "admin" | "parent" | "member";
 
@@ -14,7 +14,13 @@ export type FamilySummary = {
   rotation_enabled: boolean;
 };
 
-export type MyFamily = { role: FamilyRole; family: FamilySummary };
+export type MyFamily = {
+  role: FamilyRole;
+  userId: string;
+  displayName: string;
+  permissions: MemberPermissions;
+  family: FamilySummary;
+};
 
 export type FamilyMemberRow = {
   user_id: string;
@@ -38,13 +44,19 @@ export async function fetchMyFamily(): Promise<MyFamily | null> {
   const { data, error } = await supabase
     .from("family_members")
     .select(
-      "role, family:families(id, name, timezone, checkin_expected_at, checkin_grace_minutes, rotation_enabled)",
+      "user_id, role, display_name, permissions, family:families(id, name, timezone, checkin_expected_at, checkin_grace_minutes, rotation_enabled)",
     )
     .limit(1);
   if (error) throw error;
   const row = data[0];
   if (!row || !row.family) return null;
-  return { role: row.role, family: row.family };
+  return {
+    role: row.role,
+    userId: row.user_id,
+    displayName: row.display_name,
+    permissions: normalizeMemberPermissions(row.permissions),
+    family: row.family,
+  };
 }
 
 export async function createFamily(input: {

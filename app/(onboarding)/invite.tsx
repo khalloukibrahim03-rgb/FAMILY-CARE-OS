@@ -1,7 +1,7 @@
 // Onboarding Step 5 (§5): invite relatives via secure invitation links.
 // Raw tokens exist only in the shared link; the DB stores SHA-256 hashes.
 import { useState } from "react";
-import { Clipboard, Pressable, Share, StyleSheet, View } from "react-native";
+import { Clipboard, Platform, Pressable, Share, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 
 import {
@@ -78,7 +78,11 @@ export default function InviteScreen() {
 
   function copyToken() {
     if (!createdToken) return;
-    Clipboard.setString(createdToken);
+    if (Platform.OS === "web") {
+      void navigator.clipboard?.writeText(createdToken).catch(() => undefined);
+    } else {
+      Clipboard.setString(createdToken);
+    }
     setCopied(true);
   }
 

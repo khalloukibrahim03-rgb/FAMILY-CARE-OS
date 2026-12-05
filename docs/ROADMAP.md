@@ -7,7 +7,7 @@ each phase; acceptance criteria live in the spec (§22).
 |---|---|---|---|
 | 1 | Architecture, repository, database, authentication | **done (pending live Supabase)** | full schema + RLS + seeds; auth screens wired; CI green |
 | 2 | Onboarding, family creation, invitations, permissions | **done (pending live Supabase)** | 8-step onboarding; create/join via RPCs; permission editor; invite deep links; 0016 escalation guard |
-| 3 | Family Council + Parent Home | pending | schema ready (`family_posts*`, `daily_checkins`, `care_requests`) |
+| 3 | Family Council + Parent Home | **done (pending live Supabase)** | feed (text/photo/video/voice) + reactions + comments; composer; Parent Home 3 big actions live |
 | 4 | Family Dashboard + coordination engine | pending | `care_tasks`, `task_assignments`, rotation columns ready |
 | 5 | Medications + appointments | pending | schema ready incl. schedules/logs |
 | 6 | Smart Nudge Engine + notifications | pending | design in ARCHITECTURE.md; dedupe keys in schema |

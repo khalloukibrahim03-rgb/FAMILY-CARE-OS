@@ -160,6 +160,261 @@ export type Database = {
           },
         ];
       };
+      family_posts: {
+        Row: {
+          id: string;
+          family_id: string;
+          author_id: string;
+          content: string;
+          post_type: "post" | "announcement" | "memory" | "birthday";
+          visibility: "family" | "admins";
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          family_id: string;
+          author_id: string;
+          content?: string;
+          post_type?: "post" | "announcement" | "memory" | "birthday";
+          visibility?: "family" | "admins";
+        };
+        Update: {
+          content?: string;
+          post_type?: "post" | "announcement" | "memory" | "birthday";
+          visibility?: "family" | "admins";
+        };
+        Relationships: [
+          {
+            foreignKeyName: "family_posts_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_posts_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      post_media: {
+        Row: {
+          id: string;
+          post_id: string;
+          family_id: string;
+          media_type: "image" | "video" | "audio";
+          storage_path: string;
+          mime_type: string;
+          width: number | null;
+          height: number | null;
+          duration_seconds: number | null;
+          position: number;
+          created_at: string;
+        };
+        Insert: {
+          post_id: string;
+          family_id: string;
+          media_type: "image" | "video" | "audio";
+          storage_path: string;
+          mime_type: string;
+          width?: number | null;
+          height?: number | null;
+          duration_seconds?: number | null;
+          position?: number;
+        };
+        Update: { position?: number };
+        Relationships: [
+          {
+            foreignKeyName: "post_media_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "family_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_media_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      post_comments: {
+        Row: {
+          id: string;
+          post_id: string;
+          family_id: string;
+          author_id: string;
+          parent_comment_id: string | null;
+          content: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          post_id: string;
+          family_id: string;
+          author_id: string;
+          content: string;
+          parent_comment_id?: string | null;
+        };
+        Update: { content?: string };
+        Relationships: [
+          {
+            foreignKeyName: "post_comments_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "family_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_comments_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_comments_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_comments_parent_comment_id_fkey";
+            columns: ["parent_comment_id"];
+            isOneToOne: false;
+            referencedRelation: "post_comments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      post_reactions: {
+        Row: {
+          post_id: string;
+          user_id: string;
+          reaction: "like" | "love" | "celebrate";
+          created_at: string;
+        };
+        Insert: { post_id: string; user_id: string; reaction: "like" | "love" | "celebrate" };
+        Update: Record<string, never>;
+        Relationships: [
+          {
+            foreignKeyName: "post_reactions_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "family_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_reactions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      daily_checkins: {
+        Row: {
+          id: string;
+          family_id: string;
+          user_id: string;
+          checked_in_at: string;
+          source: "app" | "widget" | "voice";
+          note: string | null;
+          checkin_date: string; // generated: (checked_in_at at time zone 'utc')::date
+        };
+        Insert: {
+          family_id: string;
+          user_id: string;
+          source?: "app" | "widget" | "voice";
+          note?: string;
+        };
+        Update: Record<string, never>; // immutable records; delete+reinsert only
+        Relationships: [
+          {
+            foreignKeyName: "daily_checkins_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "daily_checkins_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      care_requests: {
+        Row: {
+          id: string;
+          family_id: string;
+          requested_by: string;
+          request_type:
+            | "call"
+            | "medication"
+            | "transportation"
+            | "shopping"
+            | "visit"
+            | "general"
+            | "custom";
+          details: string;
+          status: "open" | "claimed" | "resolved" | "cancelled";
+          claimed_by: string | null;
+          resolved_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          family_id: string;
+          requested_by: string;
+          request_type?:
+            | "call"
+            | "medication"
+            | "transportation"
+            | "shopping"
+            | "visit"
+            | "general"
+            | "custom";
+          details?: string;
+        };
+        Update: {
+          status?: "open" | "claimed" | "resolved" | "cancelled";
+          claimed_by?: string | null;
+          resolved_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "care_requests_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "care_requests_requested_by_fkey";
+            columns: ["requested_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "care_requests_claimed_by_fkey";
+            columns: ["claimed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {

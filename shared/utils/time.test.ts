@@ -1,0 +1,67 @@
+// Time utilities + permission normalization (deny-by-default).
+import { normalizeMemberPermissions } from "@/features/family/schemas";
+import { clockTime, formatDuration, relativeTime, utcDayStartIso, utcToday } from "./time";
+
+describe("relativeTime", () => {
+  const now = new Date("2026-12-05T12:00:00.000Z");
+
+  it("labels anything under a minute as now", () => {
+    expect(relativeTime("2026-12-05T11:59:30.000Z", now)).toBe("now");
+  });
+
+  it("formats minutes, hours and days compactly", () => {
+    expect(relativeTime("2026-12-05T11:58:00.000Z", now)).toBe("2m");
+    expect(relativeTime("2026-12-05T10:00:00.000Z", now)).toBe("2h");
+    expect(relativeTime("2026-12-03T12:00:00.000Z", now)).toBe("2d");
+  });
+
+  it("switches to a date after a week", () => {
+    expect(relativeTime("2026-11-20T12:00:00.000Z", now)).toMatch(/Nov/);
+  });
+
+  it("returns an empty string for invalid input", () => {
+    expect(relativeTime("not-a-date", now)).toBe("");
+  });
+});
+
+describe("utcToday / utcDayStartIso", () => {
+  it("derives the UTC date regardless of local offset", () => {
+    const d = new Date("2026-12-05T01:30:00.000+02:00"); // 23:30Z previous day
+    expect(utcToday(d)).toBe("2026-12-04");
+    expect(utcDayStartIso(d)).toBe("2026-12-04T00:00:00.000Z");
+  });
+});
+
+describe("clockTime / formatDuration", () => {
+  it("formats a clock time", () => {
+    expect(clockTime("2026-12-05T09:07:00.000Z")).toMatch(/9/);
+  });
+
+  it("formats durations as m:ss", () => {
+    expect(formatDuration(42)).toBe("0:42");
+    expect(formatDuration(387)).toBe("6:27");
+    expect(formatDuration(null)).toBe("");
+    expect(formatDuration(-3)).toBe("");
+  });
+});
+
+describe("normalizeMemberPermissions", () => {
+  it("denies everything for missing or partial jsonb", () => {
+    expect(normalizeMemberPermissions(undefined)).toEqual({
+      viewCheckins: false,
+      viewRequests: false,
+      manageMedications: false,
+      manageAppointments: false,
+    });
+    expect(normalizeMemberPermissions({ viewCheckins: true })).toEqual({
+      viewCheckins: true,
+      viewRequests: false,
+      manageMedications: false,
+      manageAppointments: false,
+    });
+  });
+
+  it("never treats truthy strings as enabled", () => {
+    expect(normalizeMemberPermissions({ viewRequests: "true" }).viewRequests).toBe(false);
+  });
+});

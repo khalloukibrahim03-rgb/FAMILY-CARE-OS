@@ -1,0 +1,269 @@
+// Composer (§5): text + photos/videos + voice notes (native only — web
+// browsers record formats outside the storage bucket allowlist).
+import { useEffect, useState } from "react";
+import {
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import { useRouter } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
+import { AudioModule, RecordingPresets, useAudioRecorder } from "expo-audio";
+
+import { useSession } from "@/features/auth/hooks";
+import { createPost, uploadPostMedia, type PendingMedia } from "@/features/council/api";
+import { mapCouncilError } from "@/features/council/errors";
+import { useInvalidateCouncil } from "@/features/council/hooks";
+import { postContentSchema } from "@/features/council/schemas";
+import { useMyFamily } from "@/features/family/hooks";
+import { t, type StringKey } from "@/shared/i18n";
+import { theme } from "@/shared/theme";
+import { Button } from "@/shared/ui/Button";
+import { Input } from "@/shared/ui/Input";
+import { Screen } from "@/shared/ui/Screen";
+import { AppText } from "@/shared/ui/Text";
+import { formatDuration } from "@/shared/utils/time";
+
+// AAC in an .m4a container — matches the family-media bucket allowlist.
+const RECORD_OPTIONS = RecordingPresets.HIGH_QUALITY;
+
+export default function NewPostScreen() {
+  const router = useRouter();
+  const { family } = useMyFamily();
+  const { session } = useSession();
+  const invalidateCouncil = useInvalidateCouncil();
+  const familyId = family?.family.id;
+  const uid = session?.user.id;
+
+  const [content, setContent] = useState("");
+  const [media, setMedia] = useState<PendingMedia[]>([]);
+  const [errorKey, setErrorKey] = useState<StringKey | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+
+  const recorder = useAudioRecorder(RECORD_OPTIONS);
+
+  useEffect(() => {
+    if (!recording) return;
+    const id = setInterval(() => setElapsed((e) => e + 1), 1000);
+    return () => clearInterval(id);
+  }, [recording]);
+
+  async function pickMedia() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images", "videos"],
+      allowsMultipleSelection: true,
+      selectionLimit: 6,
+      quality: 0.7,
+    });
+    if (result.canceled) return;
+    setMedia((prev) => [
+      ...prev,
+      ...result.assets.map(
+        (a): PendingMedia => ({
+          uri: a.uri,
+          mimeType:
+            a.mimeType ?? (a.type === "video" ? "video/mp4" : "image/jpeg"),
+          mediaType: a.type === "video" ? "video" : "image",
+          width: a.width ?? null,
+          height: a.height ?? null,
+          durationSeconds: a.duration ?? null,
+          fileName: a.fileName ?? null,
+        }),
+      ),
+    ]);
+  }
+
+  async function startRecording() {
+    setErrorKey(null);
+    const permission = await AudioModule.requestRecordingPermissionsAsync();
+    if (!permission.granted) {
+      setErrorKey("council.error.media");
+      return;
+    }
+    setElapsed(0);
+    await recorder.prepareToRecordAsync();
+    recorder.record();
+    setRecording(true);
+  }
+
+  async function stopRecording() {
+    try {
+      await recorder.stop();
+      const uri = recorder.uri;
+      if (uri) {
+        setMedia((prev) => [
+          ...prev,
+          {
+            uri,
+            mimeType: "audio/m4a",
+            mediaType: "audio",
+            durationSeconds: elapsed,
+          },
+        ]);
+      }
+    } finally {
+      setRecording(false);
+    }
+  }
+
+  function removeMedia(index: number) {
+    setMedia((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  async function submit() {
+    if (!familyId || !uid) return;
+    setErrorKey(null);
+    const parsed = postContentSchema.safeParse(content);
+    if (!parsed.success) {
+      setErrorKey("council.error.contentTooLong");
+      return;
+    }
+    const contentText = parsed.data.trim();
+    if (contentText.length === 0 && media.length === 0) {
+      setErrorKey("council.error.needContent");
+      return;
+    }
+    setUploading(true);
+    try {
+      const postId = await createPost({
+        familyId,
+        authorId: uid,
+        content: contentText,
+      });
+      if (media.length > 0) await uploadPostMedia(familyId, postId, media);
+      invalidateCouncil();
+      router.replace("/council");
+    } catch (error) {
+      setErrorKey(mapCouncilError(error));
+      setUploading(false);
+    }
+  }
+
+  return (
+    <Screen>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <AppText variant="display" tKey="council.composer.title" />
+          <AppText variant="body" color="textSecondary" tKey="council.composer.subtitle" />
+        </View>
+
+        <Input
+          label={t("council.composer.contentPlaceholder")}
+          placeholder={t("council.composer.contentPlaceholder")}
+          value={content}
+          onChangeText={setContent}
+          multiline
+          style={styles.contentInput}
+        />
+
+        <Button
+          title={t("council.composer.addPhoto")}
+          variant="secondary"
+          onPress={() => void pickMedia()}
+        />
+
+        {Platform.OS === "web" ? (
+          <AppText variant="caption" color="textSecondary" tKey="council.composer.voiceNoteWeb" />
+        ) : recording ? (
+          <Button
+            title={`${t("council.composer.stopRecording")} (${formatDuration(elapsed)})`}
+            variant="danger"
+            onPress={() => void stopRecording()}
+          />
+        ) : (
+          <Button
+            title={t("council.composer.recordVoice")}
+            variant="secondary"
+            onPress={() => void startRecording()}
+          />
+        )}
+        {recording ? (
+          <AppText variant="caption" color="danger" tKey="council.composer.recording" />
+        ) : null}
+
+        {media.length > 0 ? (
+          <View style={styles.attached}>
+            <AppText variant="bodyStrong" tKey="council.composer.attached" />
+            {media.map((m, i) => (
+              <View key={`${m.uri}-${i}`} style={styles.attachedRow}>
+                {m.mediaType === "image" ? (
+                  <Image source={{ uri: m.uri }} style={styles.thumb} resizeMode="cover" />
+                ) : (
+                  <View style={[styles.thumb, styles.thumbPill]}>
+                    <AppText variant="caption">
+                      {m.mediaType === "audio"
+                        ? `🎙 ${formatDuration(m.durationSeconds)}`
+                        : "🎬"}
+                    </AppText>
+                  </View>
+                )}
+                <View style={styles.attachedInfo}>
+                  <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+                    {m.mimeType}
+                  </AppText>
+                </View>
+                <Button
+                  title={t("council.composer.remove")}
+                  variant="ghost"
+                  size="md"
+                  onPress={() => removeMedia(i)}
+                />
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {errorKey ? (
+          <AppText variant="body" color="danger" accessibilityLiveRegion="polite">
+            {t(errorKey)}
+          </AppText>
+        ) : null}
+
+        {uploading ? (
+          <AppText variant="body" color="textSecondary" tKey="council.uploading" />
+        ) : null}
+
+        <Button
+          title={t("council.composer.submit")}
+          loading={uploading}
+          disabled={uploading}
+          onPress={() => void submit()}
+        />
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    gap: theme.spacing.m,
+    paddingBottom: theme.spacing.xxl,
+  },
+  header: { gap: theme.spacing.s, marginTop: theme.spacing.l },
+  contentInput: { minHeight: 120 },
+  attached: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.l,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.m,
+    gap: theme.spacing.s,
+  },
+  attachedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing.m,
+  },
+  attachedInfo: { flex: 1 },
+  thumb: { width: 64, height: 64, borderRadius: theme.radius.m },
+  thumbPill: {
+    backgroundColor: theme.colors.sageSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

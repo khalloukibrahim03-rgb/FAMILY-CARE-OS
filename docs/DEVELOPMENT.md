@@ -66,9 +66,17 @@ CI (`.github/workflows/ci.yml`) runs both on every push and PR.
 Database-level RLS tests (pgTAP via Docker) are added in Phase 11 and run in
 CI where Docker is available.
 
-## Known gaps in Phase 1
+## Known gaps in Phase 2
 
-- `services/supabase/database.types.ts` is a placeholder until a live
-  Supabase project exists (step 5 above).
+- `services/supabase/database.types.ts` is a hand-written placeholder until a
+  live Supabase project exists (step 5 above). It mirrors the migration
+  schema, including the `Relationships` metadata that supabase-js needs for
+  embedded selects.
 - Edge Functions are written but not yet deployed.
-- ESLint setup is deferred to Phase 2 (typecheck + tests are already gated).
+- Invitation emails: sharing the secure link (OS share sheet / copy) is
+  live; automatic email delivery ships with the notification engine
+  (Phase 6) or a mail-provider Edge Function when an account exists.
+- ESLint setup is deferred (typecheck + tests are already gated in CI).
+- Deep-link invite testing on device needs a development build (Expo Go uses
+  `exp://` links; the `familycareos://` scheme is configured in
+  `app.config.ts`).

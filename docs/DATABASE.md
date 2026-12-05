@@ -21,6 +21,7 @@ migrations in `supabase/migrations/` — never by hand in the dashboard.
 | `0012_billing_settings.sql` | `subscription_plans` (seeded Free / Family Plus / Family Premium), `subscriptions`, `payment_events`, `system_settings` (`payments_enabled = false`), `app_config` view, `handle_new_user` trigger (auto free plan) |
 | `0013_storage.sql` | buckets `family-media`, `avatars`, `feedback-screenshots` + storage policies |
 | `0014_audit.sql` | `audit_logs` + triggers on sensitive tables |
+| `0016_member_guard.sql` | trigger: non-admins can never change their own `role`/`permissions`/`rotation_order` (privilege-escalation guard) |
 
 ## RLS model
 

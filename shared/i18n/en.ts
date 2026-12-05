@@ -12,6 +12,7 @@ export const en = {
   "common.comingSoon": "Coming in an upcoming release",
   "common.error": "Something went wrong. Please try again.",
   "common.back": "Back",
+  "common.copy": "Copy",
 
   "auth.welcomeTitle": "Welcome to your family home",
   "auth.welcomeSubtitle":
@@ -79,6 +80,106 @@ export const en = {
   "settings.deleteAccountNote":
     "Account deletion is prepared and will be enabled with onboarding (Phase 2).",
   "settings.language": "Language",
+
+  "onboarding.welcome.title": "Welcome to your family home",
+  "onboarding.welcome.subtitle":
+    "One private place to stay close and take care of each other.",
+  "onboarding.welcome.value1Title": "Stay close",
+  "onboarding.welcome.value1Body":
+    "Share photos, voices and moments with your family only.",
+  "onboarding.welcome.value2Title": "Coordinate quietly",
+  "onboarding.welcome.value2Body":
+    "Tasks, medications and visits — organized without confusion.",
+  "onboarding.welcome.value3Title": "Private by design",
+  "onboarding.welcome.value3Body":
+    "Your family space is yours. Nobody outside can see anything.",
+  "onboarding.welcome.createAccount": "Create an account",
+  "onboarding.welcome.signIn": "I already have an account",
+  "onboarding.welcome.join": "I received an invitation",
+
+  "onboarding.decide.title": "Set up your family",
+  "onboarding.decide.subtitle": "How would you like to start?",
+  "onboarding.decide.createTitle": "Create a family",
+  "onboarding.decide.createBody": "Start a new family space and invite relatives.",
+  "onboarding.decide.joinTitle": "Join with an invitation",
+  "onboarding.decide.joinBody": "You received an invite link or code from your family.",
+
+  "onboarding.createFamily.title": "Create your family profile",
+  "onboarding.createFamily.subtitle": "Give your family space a name.",
+  "onboarding.createFamily.nameLabel": "Family name",
+  "onboarding.createFamily.namePlaceholder": "e.g. The Hartley Family",
+  "onboarding.createFamily.timezoneLabel": "Time zone",
+
+  "onboarding.join.title": "Join your family",
+  "onboarding.join.subtitle": "Paste the invitation code or open the invite link.",
+  "onboarding.join.tokenLabel": "Invitation code",
+  "onboarding.join.accept": "Join family",
+  "onboarding.join.pendingHint":
+    "We detected an invitation link — tap Join to confirm.",
+
+  "onboarding.invite.title": "Invite your relatives",
+  "onboarding.invite.subtitle":
+    "Send a secure invitation link. Only the invited email can accept it.",
+  "onboarding.invite.emailLabel": "Their email",
+  "onboarding.invite.roleLabel": "Their role",
+  "onboarding.invite.send": "Create invitation",
+  "onboarding.invite.created":
+    "Invitation created. Share the code with them securely.",
+  "onboarding.invite.share": "Share invite link",
+  "onboarding.invite.pending": "Pending invitations",
+  "onboarding.invite.noneYet": "No pending invitations yet.",
+  "onboarding.invite.revoke": "Revoke",
+  "onboarding.invite.expiresNote": "Expires",
+
+  "onboarding.permissions.title": "Roles & permissions",
+  "onboarding.permissions.subtitle":
+    "Choose what each family member can see and manage. Parents stay in control of their own information.",
+  "onboarding.permissions.empty":
+    "No other members yet. You can invite them now or later from Settings.",
+  "onboarding.permissions.viewCheckins": "See daily check-ins",
+  "onboarding.permissions.viewRequests": "See help requests",
+  "onboarding.permissions.manageMedications": "Manage medications",
+  "onboarding.permissions.manageAppointments": "Manage appointments",
+
+  "onboarding.notifications.title": "Notifications",
+  "onboarding.notifications.subtitle":
+    "Decide how the app reaches you. Quiet hours are always respected.",
+  "onboarding.notifications.push": "Push notifications",
+  "onboarding.notifications.email": "Email notifications",
+  "onboarding.notifications.quietStart": "Quiet hours start",
+  "onboarding.notifications.quietEnd": "Quiet hours end",
+  "onboarding.notifications.note":
+    "Delivery activates with the notification engine (Phase 6); your choices are stored now.",
+
+  "onboarding.done.title": "Your family home is ready",
+  "onboarding.done.subtitle": "Here is what lives inside:",
+  "onboarding.done.feature.council": "Family Council — a private feed for your family",
+  "onboarding.done.feature.parent": "Parent Home — one-tap “I'm OK” and help requests",
+  "onboarding.done.feature.dashboard": "Family Dashboard — everything at a glance",
+  "onboarding.done.feature.tasks": "Tasks — share the load fairly",
+  "onboarding.done.feature.medications": "Medications — reminders and confirmations",
+  "onboarding.done.feature.appointments": "Appointments — visits and rides, planned",
+  "onboarding.done.feature.memories": "Memory Vault — your family's private albums",
+  "onboarding.done.feature.feedback": "Your Voice Matters — tell us what to improve",
+  "onboarding.done.enter": "Enter your family home",
+
+  "family.error.nameLength": "Family name must be 2–80 characters.",
+  "family.error.invalidToken": "That invitation code doesn't look right.",
+  "family.error.timeFormat": "Use HH:MM (24-hour) format.",
+  "family.error.alreadyMember": "You already belong to a family.",
+  "family.error.inviteNotFound": "This invitation is not valid anymore.",
+  "family.error.inviteExpired": "This invitation has expired. Ask for a new one.",
+  "family.error.inviteEmailMismatch":
+    "This invitation was sent to another email address.",
+  "family.error.adminRequired": "Only family admins can do that.",
+
+  "roles.owner": "Owner",
+  "roles.admin": "Admin",
+  "roles.parent": "Parent",
+  "roles.member": "Member",
+  "roles.adminDescription": "Manages the family, members and settings.",
+  "roles.parentDescription": "The elder this family cares about.",
+  "roles.memberDescription": "Joins the feed and helps with care.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

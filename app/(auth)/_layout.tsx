@@ -4,6 +4,11 @@ import { Redirect, Stack } from "expo-router";
 import { useSession } from "@/features/auth/hooks";
 import { theme } from "@/shared/theme";
 
+// Welcome is the product entry screen (§4 step 1).
+export const unstable_settings = {
+  initialRouteName: "welcome",
+};
+
 export default function AuthLayout() {
   const { session, initialized } = useSession();
   if (initialized && session) {

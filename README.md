@@ -12,7 +12,7 @@ A digital family home.
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Architecture, repository, database, authentication | ✅ Implemented (backend pending live Supabase project) |
-| 2 | Onboarding, family creation, invitations, permissions | ⏳ Planned |
+| 2 | Onboarding, family creation, invitations, permissions | ✅ Implemented (pending live Supabase project) |
 | 3 | Family Council + Parent Home | ⏳ Planned |
 | 4 | Family Dashboard + coordination engine | ⏳ Planned |
 | 5 | Medications + appointments | ⏳ Planned |

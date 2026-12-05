@@ -1,0 +1,54 @@
+// Family feature hooks (server state via TanStack Query).
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
+import {
+  fetchInvitations,
+  fetchMembers,
+  fetchMyFamily,
+  type FamilyMemberRow,
+  type InvitationRow,
+  type MyFamily,
+} from "./api";
+import { useSession } from "@/features/auth/hooks";
+
+export function useMyFamily(): { family: MyFamily | null | undefined; isPending: boolean } {
+  const { session } = useSession();
+  const query = useQuery<MyFamily | null>({
+    queryKey: ["myFamily", session?.user.id],
+    queryFn: fetchMyFamily,
+    enabled: !!session,
+    staleTime: 30_000,
+  });
+  return { family: query.data, isPending: query.isPending };
+}
+
+export function useFamilyMembers(familyId: string | undefined): FamilyMemberRow[] {
+  const { session } = useSession();
+  const { data } = useQuery<FamilyMemberRow[]>({
+    queryKey: ["familyMembers", familyId],
+    queryFn: () => fetchMembers(familyId as string),
+    enabled: !!familyId && !!session,
+    staleTime: 30_000,
+  });
+  return data ?? [];
+}
+
+export function useInvitations(familyId: string | undefined): InvitationRow[] {
+  const { session } = useSession();
+  const { data } = useQuery<InvitationRow[]>({
+    queryKey: ["familyInvitations", familyId],
+    queryFn: () => fetchInvitations(familyId as string),
+    enabled: !!familyId && !!session,
+    staleTime: 15_000,
+  });
+  return data ?? [];
+}
+
+export function useInvalidateFamily(): () => void {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ["myFamily"] });
+    void queryClient.invalidateQueries({ queryKey: ["familyMembers"] });
+    void queryClient.invalidateQueries({ queryKey: ["familyInvitations"] });
+  };
+}

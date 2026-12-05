@@ -1,8 +1,9 @@
-// Family Dashboard (Phase 4 will fill it; Phase 1 proves the shell).
+// Family Dashboard (Phase 4 will fill it; Phase 1-2 prove the shell).
 import { ScrollView, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 
 import { useSession } from "@/features/auth/hooks";
+import { useMyFamily } from "@/features/family/hooks";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
@@ -12,16 +13,22 @@ import { AppText } from "@/shared/ui/Text";
 
 export default function DashboardScreen() {
   const { session } = useSession();
+  const { family } = useMyFamily();
   const email = session?.user.email ?? "";
 
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
         <AppText variant="display" tKey="dashboard.title" />
-        {email ? (
-          <AppText variant="body" color="textSecondary" tKey="auth.signedInAs" />
+        {family ? (
+          <AppText variant="title" color="forest">
+            {family.family.name}
+          </AppText>
         ) : null}
-        {email ? <AppText variant="bodyStrong">{email}</AppText> : null}
+        {email ? (
+          <AppText variant="caption" color="textSecondary" tKey="auth.signedInAs" />
+        ) : null}
+        {email ? <AppText variant="body">{email}</AppText> : null}
 
         <View style={styles.note}>
           <AppText variant="body" color="textSecondary" tKey="dashboard.phaseNote" />

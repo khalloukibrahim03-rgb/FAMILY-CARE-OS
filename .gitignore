@@ -1,0 +1,10 @@
+skills/
+node_modules/
+
+# secrets and local workspace tooling (never commit)
+.env
+.env.*
+.ssh/
+scripts/
+__pycache__/
+.DS_Store

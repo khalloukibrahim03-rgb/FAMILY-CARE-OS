@@ -5,37 +5,19 @@
 -- "Mom needs a ride" but could never pick it up. Grant update rights to
 -- members whose membership permission viewRequests is enabled.
 
-DROP POLICY IF EXISTS "requests_update" ON public.care_requests;
+drop policy requests_update on public.care_requests;
 
-CREATE POLICY "requests_update"
-  ON public.care_requests
-  FOR UPDATE
-  TO authenticated
-  USING (
-    public.is_family_member(family_id)
-    AND (
-      -- admins always can
-      public.member_has_permission(family_id, 'manageRequests')
-      -- the requester may update their own request (cancel / mark done)
-      OR requester_id = auth.uid()
-      -- the current claimer may progress the request they picked up
-      OR claimed_by = auth.uid()
-      -- members with viewRequests may claim / resolve (dashboard flow)
-      OR (
-        claimed_by IS NULL
-        AND public.member_has_permission(family_id, 'viewRequests')
-      )
-    )
-  )
-  WITH CHECK (
-    public.is_family_member(family_id)
-    AND (
-      public.member_has_permission(family_id, 'manageRequests')
-      OR requester_id = auth.uid()
-      OR claimed_by = auth.uid()
-      OR (
-        claimed_by IS NULL
-        AND public.member_has_permission(family_id, 'viewRequests')
-      )
+create policy requests_update on public.care_requests
+  for update using (
+    app.is_family_admin(family_id)
+    or requested_by = auth.uid()
+    or claimed_by = auth.uid()
+    or (
+      app.is_family_member(family_id)
+      and coalesce(
+            (select fm.permissions->>'viewRequests'
+             from public.family_members fm
+             where fm.family_id = family_id and fm.user_id = auth.uid()),
+            'false')::boolean
     )
   );

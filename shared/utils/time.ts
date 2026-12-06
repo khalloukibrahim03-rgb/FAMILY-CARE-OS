@@ -42,3 +42,40 @@ export function formatDuration(totalSeconds: number | null | undefined): string 
   const rest = s % 60;
   return `${minutes}:${String(rest).padStart(2, "0")}`;
 }
+
+// Task due dates are plain YYYY-MM-DD strings in UTC.
+export function addDaysIso(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T00:00:00.000Z`);
+  if (Number.isNaN(d.getTime())) return "";
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// Advance a due date by its recurrence; null recurrence → null.
+export function nextDueDate(
+  dueDate: string | null,
+  recurrence: "daily" | "weekly" | "monthly" | null,
+): string | null {
+  if (!recurrence) return null;
+  const base = dueDate ?? utcToday();
+  if (recurrence === "daily") return addDaysIso(base, 1);
+  if (recurrence === "weekly") return addDaysIso(base, 7);
+  // monthly: add one month, clamping the day (Jan 31 → Feb 28)
+  const d = new Date(`${base}T00:00:00.000Z`);
+  if (Number.isNaN(d.getTime())) return null;
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  const daysInMonth = new Date(
+    Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  d.setUTCDate(Math.min(day, daysInMonth));
+  return d.toISOString().slice(0, 10);
+}
+
+// "Dec 7"
+export function formatDate(isoDate: string): string {
+  const d = new Date(`${isoDate}T00:00:00.000Z`);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}

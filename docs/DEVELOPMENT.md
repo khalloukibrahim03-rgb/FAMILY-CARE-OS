@@ -66,6 +66,23 @@ CI (`.github/workflows/ci.yml`) runs both on every push and PR.
 Database-level RLS tests (pgTAP via Docker) are added in Phase 11 and run in
 CI where Docker is available.
 
+## Known gaps in Phase 4
+
+- Migration **0017** extends the care-requests update policy: members with
+  the `viewRequests` permission can now claim and resolve requests (before,
+  only admins/requester/claimer could — regular helpers could never pick
+  one up).
+- Rotation and recurrence orchestration live in the app (per the schema
+  note in 0006): fair-share pick = fewest open assignments → family
+  `rotation_order` → stable tie-break; recurring tasks respawn the next
+  occurrence client-side on completion (multi-device double-spawn is
+  possible until the Nudge Engine/server job owns it — acceptable for a
+  family-scale deployment, revisit in Phase 11).
+- Recurring respawn keeps assignees; declining assignments before
+  completion excludes the decliner.
+- `database.types.ts` placeholder covers Phase 1–4 tables; regenerate from
+  the live project (step 5) before Phase 5.
+
 ## Known gaps in Phase 3
 
 - Media playback/record packages added: `expo-image-picker`, `expo-audio`,

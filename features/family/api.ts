@@ -27,6 +27,7 @@ export type FamilyMemberRow = {
   role: FamilyRole;
   display_name: string;
   permissions: MemberPermissions;
+  rotation_order: number | null;
   joined_at: string;
   profile: { email: string; full_name: string; avatar_path: string | null } | null;
 };
@@ -104,7 +105,7 @@ export async function fetchMembers(familyId: string): Promise<FamilyMemberRow[]>
   const { data, error } = await supabase
     .from("family_members")
     .select(
-      "user_id, role, display_name, permissions, joined_at, profile:profiles(email, full_name, avatar_path)",
+      "user_id, role, display_name, permissions, rotation_order, joined_at, profile:profiles(email, full_name, avatar_path)",
     )
     .eq("family_id", familyId)
     .order("joined_at");

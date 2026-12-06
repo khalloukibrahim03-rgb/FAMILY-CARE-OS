@@ -4,6 +4,13 @@
 create extension if not exists pgcrypto;
 create extension if not exists citext;
 
+-- SQL-language function bodies are fully validated (including table
+-- references) at creation time. The helpers below reference public.profiles
+-- (0002) and public.family_members (0003), so body validation must be
+-- deferred until those tables exist. Runtime behaviour is covered by the
+-- pgTAP RLS tests in supabase/tests/.
+set check_function_bodies = off;
+
 -- ---------------------------------------------------------------------------
 -- Helper schema. All functions are `security definer` with a LOCKED
 -- search_path (mandatory to avoid function-injection via search_path).
@@ -63,6 +70,27 @@ begin
   end if;
 end;
 $$;
+
+-- Per-member JSON permission flag (viewCheckins, viewRequests,
+-- manageMedications, manageAppointments). Policies MUST use this helper
+-- instead of an inline subquery: an inline `fm.family_id = family_id`
+-- silently binds `family_id` to fm (always true), so a member's flag from
+-- ANY family would leak into every other family they belong to. The helper
+-- takes the target family explicitly, which removes the ambiguity.
+create or replace function app.member_has_permission(f_target uuid, p_permission text)
+returns boolean
+language sql stable security definer set search_path = public
+as $$
+  select coalesce(
+    (select fm.permissions->>p_permission
+     from public.family_members fm
+     where fm.family_id = f_target
+       and fm.user_id = auth.uid()),
+    'false')::boolean;
+$$;
+
+-- back to strict validation for every later migration file
+set check_function_bodies = on;
 
 -- ---------------------------------------------------------------------------
 -- updated_at maintenance

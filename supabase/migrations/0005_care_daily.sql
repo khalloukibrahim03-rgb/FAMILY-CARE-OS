@@ -43,12 +43,7 @@ create policy checkins_select on public.daily_checkins
     or (
       app.is_family_member(family_id)
       and (app.family_role(family_id) in ('owner', 'admin')
-           or coalesce(
-                (select fm.permissions->>'viewCheckins'
-                 from public.family_members fm
-                 where fm.family_id = family_id and fm.user_id = auth.uid()),
-                'false')::boolean
-           )
+           or app.member_has_permission(family_id, 'viewCheckins'))
     )
   );
 create policy checkins_delete on public.daily_checkins
@@ -65,11 +60,7 @@ create policy requests_select on public.care_requests
       requested_by = auth.uid()
       or claimed_by = auth.uid()
       or app.family_role(family_id) in ('owner', 'admin')
-      or coalesce(
-            (select fm.permissions->>'viewRequests'
-             from public.family_members fm
-             where fm.family_id = family_id and fm.user_id = auth.uid()),
-            'false')::boolean
+      or app.member_has_permission(family_id, 'viewRequests')
     )
   );
 create policy requests_update on public.care_requests

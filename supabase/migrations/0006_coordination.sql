@@ -45,7 +45,10 @@ create policy tasks_update on public.care_tasks
     app.is_family_admin(family_id)
     or created_by = auth.uid()
     or exists (select 1 from public.task_assignments ta
-               where ta.task_id = id and ta.user_id = auth.uid())
+               -- qualify care_tasks.id: an unqualified `id` would bind to
+               -- ta.id (task_assignments has its own id column) and the
+               -- assignee arm would never match
+               where ta.task_id = care_tasks.id and ta.user_id = auth.uid())
   );
 create policy tasks_delete on public.care_tasks
   for delete using (created_by = auth.uid() or app.is_family_admin(family_id));

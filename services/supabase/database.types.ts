@@ -415,6 +415,109 @@ export type Database = {
           },
         ];
       };
+      care_tasks: {
+        Row: {
+          id: string;
+          family_id: string;
+          title: string;
+          notes: string | null;
+          priority: "low" | "medium" | "high";
+          status: "open" | "in_progress" | "done" | "cancelled";
+          due_date: string | null;
+          recurrence: "daily" | "weekly" | "monthly" | null;
+          created_by: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          family_id: string;
+          title: string;
+          notes?: string;
+          priority?: "low" | "medium" | "high";
+          status?: "open" | "in_progress" | "done" | "cancelled";
+          due_date?: string | null;
+          recurrence?: "daily" | "weekly" | "monthly" | null;
+          created_by: string;
+        };
+        Update: {
+          title?: string;
+          notes?: string;
+          priority?: "low" | "medium" | "high";
+          status?: "open" | "in_progress" | "done" | "cancelled";
+          due_date?: string | null;
+          recurrence?: "daily" | "weekly" | "monthly" | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "care_tasks_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "care_tasks_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      task_assignments: {
+        Row: {
+          id: string;
+          task_id: string;
+          family_id: string;
+          user_id: string;
+          assigned_by: string;
+          status: "assigned" | "accepted" | "completed" | "declined";
+          completed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          task_id: string;
+          family_id: string;
+          user_id: string;
+          assigned_by: string;
+          status?: "assigned" | "accepted" | "completed" | "declined";
+        };
+        Update: {
+          status?: "assigned" | "accepted" | "completed" | "declined";
+          completed_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "task_assignments_task_id_fkey";
+            columns: ["task_id"];
+            isOneToOne: false;
+            referencedRelation: "care_tasks";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "task_assignments_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "families";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "task_assignments_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "task_assignments_assigned_by_fkey";
+            columns: ["assigned_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {

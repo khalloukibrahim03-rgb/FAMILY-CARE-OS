@@ -97,7 +97,7 @@ export default function TasksScreen() {
         </View>
 
         <View style={styles.filterRow}>
-          (["mine", "open", "done"] as Filter[]).map((f) => (
+          {(["mine", "open", "done"] as Filter[]).map((f) => (
             <Pressable
               key={f}
               accessibilityRole="tab"
@@ -109,7 +109,7 @@ export default function TasksScreen() {
                 {t(`tasks.filter.${f}`)}
               </AppText>
             </Pressable>
-          ))
+          ))}
         </View>
 
         {errorKey ? (

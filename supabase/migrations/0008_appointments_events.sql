@@ -45,10 +45,7 @@ create policy appointments_update on public.appointments
     app.is_family_admin(family_id)
     or created_by = auth.uid()
     or transport_assigned_to = auth.uid()
-    or coalesce((select fm.permissions->>'manageAppointments'
-                 from public.family_members fm
-                 where fm.family_id = family_id and fm.user_id = auth.uid()),
-                'false')::boolean
+    or app.member_has_permission(family_id, 'manageAppointments')
   );
 create policy appointments_delete on public.appointments
   for delete using (created_by = auth.uid() or app.is_family_admin(family_id));

@@ -62,10 +62,7 @@ create policy medications_insert on public.medications
     and (
       app.is_family_admin(family_id)
       or responsible_member_id = auth.uid()
-      or coalesce((select fm.permissions->>'manageMedications'
-                   from public.family_members fm
-                   where fm.family_id = family_id and fm.user_id = auth.uid()),
-                  'false')::boolean
+      or app.member_has_permission(family_id, 'manageMedications')
     )
   );
 create policy medications_update on public.medications
@@ -73,10 +70,7 @@ create policy medications_update on public.medications
     app.is_family_admin(family_id)
     or responsible_member_id = auth.uid()
     or created_by = auth.uid()
-    or coalesce((select fm.permissions->>'manageMedications'
-                 from public.family_members fm
-                 where fm.family_id = family_id and fm.user_id = auth.uid()),
-                'false')::boolean
+    or app.member_has_permission(family_id, 'manageMedications')
   );
 create policy medications_delete on public.medications
   for delete using (

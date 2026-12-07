@@ -29,7 +29,7 @@ export default function NewMedicationScreen(){
   <AppText variant="caption" color="textSecondary" tKey="medications.timesHint"/>
   <View style={styles.group}><AppText variant="bodyStrong" tKey="medications.responsible"/><View style={styles.chips}>
    {members.map(m=><Chip key={m.user_id} label={m.display_name||m.profile?.full_name||t("roles.member")} selected={responsible===m.user_id} onPress={()=>setResponsible(m.user_id)}/>)}
-   <Chip label={t("appointments.transportNone")} selected={responsible===null} onPress={()=>setResponsible(null)}/>
+   <Chip label={t("medications.responsibleNone")} selected={responsible===null} onPress={()=>setResponsible(null)}/>
   </View></View>
   {error?<AppText color="danger" accessibilityLiveRegion="polite">{t(error)}</AppText>:null}
   <Button title={t("medications.create")} loading={busy} disabled={busy} onPress={()=>void submit()}/>

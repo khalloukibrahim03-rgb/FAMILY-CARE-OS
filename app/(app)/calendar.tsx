@@ -24,7 +24,7 @@ export default function FamilyCalendarScreen() {
   const items = useMemo(() => [
     ...(appointments.data ?? []).filter(x => x.status !== "cancelled").map(x => ({
       id: x.id, title: x.title, date: x.appointmentAt, type: "appointment" as const,
-      detail: x.location,
+      detail: x.location, recurring: false,
     })),
     ...(events.data ?? []).flatMap(x => yearlyOccurrences(x.eventDate, x.recurrence, today).map(date => ({
       id: `${x.id}:${date}`, title: x.title, date, type: "event" as const,

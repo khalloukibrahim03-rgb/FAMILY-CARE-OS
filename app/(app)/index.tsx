@@ -250,6 +250,16 @@ export default function DashboardScreen() {
             onPress={() => router.push("/tasks")}
           />
           <Button
+            title={t("nav.medications")}
+            variant="secondary"
+            onPress={() => router.push("/medications")}
+          />
+          <Button
+            title={t("nav.appointments")}
+            variant="secondary"
+            onPress={() => router.push("/appointments")}
+          />
+          <Button
             title={t("nav.feedback")}
             variant="secondary"
             onPress={() => router.push("/feedback")}

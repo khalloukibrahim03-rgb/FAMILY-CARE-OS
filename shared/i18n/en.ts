@@ -366,6 +366,8 @@ export const en = {
   "tasks.error.alreadyClaimed": "Someone already took this one.",
   "medications.name": "Medication name",
   "appointments.titleField": "Appointment title",
+  "appointments.timezoneHint": "Appointment dates and times use the family time zone.",
+  "appointments.error.nonexistentLocalTime": "That local time does not exist because clocks change in the family time zone.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

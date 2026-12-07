@@ -79,6 +79,8 @@ export const en = {
   "parent.checkIn": "I'M OK ❤️",
   "parent.share": "SHARE SOMETHING",
   "parent.need": "I NEED SOMETHING",
+  "care.checkinLoadError": "We couldn't verify your check-in status. Please retry before checking in.",
+  "care.familyCheckinsLoadError": "Family check-ins could not be loaded. Please try again.",
   "parent.requestsLoading": "Loading your requests…",
   "parent.requestsError": "Your requests could not be loaded. Your information has not been changed.",
   "parent.requestsRetry": "Try again",

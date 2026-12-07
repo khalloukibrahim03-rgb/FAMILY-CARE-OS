@@ -1,7 +1,6 @@
 // All Supabase Auth calls live here; screens never touch the client directly.
-import * as ExpoLinking from "expo-linking";
-
 import { supabase } from "@/services/supabase/client";
+import { getAuthCallbackParams } from "./deepLinks";
 import type {
   ResetPasswordInput,
   ResetRequestInput,
@@ -45,30 +44,6 @@ export async function updatePassword(input: ResetPasswordInput): Promise<void> {
 export async function signOut(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
-}
-
-// Supabase may return implicit-flow tokens in the URL fragment or PKCE
-// authorization codes in the query string. Support both callback formats.
-export function getAuthCallbackParams(url: string): {
-  accessToken?: string;
-  refreshToken?: string;
-  code?: string;
-} {
-  const parsed = ExpoLinking.parse(url);
-  const fragmentParams = new URLSearchParams(
-    (parsed.fragment ?? "").replace(/^[#?]/, ""),
-  );
-  const read = (key: string): string | undefined => {
-    const value = parsed.queryParams?.[key];
-    if (typeof value === "string" && value.length > 0) return value;
-    if (Array.isArray(value) && typeof value[0] === "string") return value[0];
-    return fragmentParams.get(key) ?? undefined;
-  };
-  return {
-    accessToken: read("access_token"),
-    refreshToken: read("refresh_token"),
-    code: read("code"),
-  };
 }
 
 export async function handleRecoveryUrl(url: string): Promise<boolean> {

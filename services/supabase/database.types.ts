@@ -182,6 +182,7 @@ export type Database = {
           description: string
           device_type: string | null
           id: string
+          admin_notes: string | null
           os_version: string | null
           screenshot_path: string | null
           status: string
@@ -196,6 +197,7 @@ export type Database = {
           description: string
           device_type?: string | null
           id?: string
+          admin_notes?: string | null
           os_version?: string | null
           screenshot_path?: string | null
           status?: string
@@ -209,6 +211,7 @@ export type Database = {
           description?: string
           device_type?: string | null
           id?: string
+          admin_notes?: string | null
           os_version?: string | null
           screenshot_path?: string | null
           status?: string
@@ -843,6 +846,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          admin_notes: string | null
           status: Database["public"]["Enums"]["feedback_status"]
           title: string
           updated_at: string
@@ -854,6 +858,7 @@ export type Database = {
           created_at?: string
           description: string
           id?: string
+          admin_notes?: string | null
           status?: Database["public"]["Enums"]["feedback_status"]
           title: string
           updated_at?: string
@@ -864,6 +869,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          admin_notes?: string | null
           status?: Database["public"]["Enums"]["feedback_status"]
           title?: string
           updated_at?: string

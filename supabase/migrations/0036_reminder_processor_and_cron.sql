@@ -60,7 +60,9 @@ begin
       left join public.notification_preferences np
         on np.family_id = f.id and np.user_id = v_job.recipient_id
       join public.profiles p on p.id = v_job.recipient_id
-      where f.id = v_job.family_id;
+      where f.id = v_job.family_id
+        and not f.deletion_pending
+        and not p.deletion_pending;
 
       if not found then
         update public.care_reminder_jobs

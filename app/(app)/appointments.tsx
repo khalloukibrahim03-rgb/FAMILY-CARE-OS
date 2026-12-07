@@ -1,3 +1,4 @@
+import {formatDateTimeInTimeZone} from "@/shared/utils/timezone";
 import {useMemo,useState} from "react";
 import {ScrollView,StyleSheet,View} from "react-native";
 import {useRouter} from "expo-router";
@@ -14,7 +15,7 @@ import {Skeleton} from "@/shared/ui/Skeleton";
 import {AppText} from "@/shared/ui/Text";
 type Filter="upcoming"|"history";
 export default function AppointmentsScreen(){
- const router=useRouter();const {session}=useSession();const {family}=useMyFamily();const familyId=family?.family.id;const uid=session?.user.id;const query=useAppointments(familyId);const invalidate=useInvalidateAppointments();const [filter,setFilter]=useState<Filter>("upcoming");const [busyId,setBusyId]=useState<string|null>(null);const [error,setError]=useState(false);const now=Date.now();
+ const router=useRouter();const {session}=useSession();const {family}=useMyFamily();const familyId=family?.family.id;const uid=session?.user.id;const timezone=family?.family.timezone??"UTC";const query=useAppointments(familyId);const invalidate=useInvalidateAppointments();const [filter,setFilter]=useState<Filter>("upcoming");const [busyId,setBusyId]=useState<string|null>(null);const [error,setError]=useState(false);const now=Date.now();
  const visible=useMemo(()=>(query.data??[]).filter(item=>{const future=new Date(item.appointmentAt).getTime()>=now;return filter==="upcoming"?item.status==="scheduled"&&future:item.status!=="scheduled"||!future;}),[query.data,filter,now]);
  async function change(item:AppointmentRow,status:AppointmentStatus){setBusyId(item.id);setError(false);try{await setAppointmentStatus(item.id,status);invalidate();}catch{setError(true);}finally{setBusyId(null);}}
  return <Screen><ScrollView contentContainerStyle={styles.content}>
@@ -25,7 +26,7 @@ export default function AppointmentsScreen(){
    const canManage=!!uid&&(family?.role==="owner"||family?.role==="admin"||family?.permissions.manageAppointments||item.createdBy===uid||item.transportAssignedTo===uid);
    return <View key={item.id} style={styles.card}>
     <View style={styles.cardTop}><View style={styles.titleBlock}><AppText variant="heading">{item.title}</AppText><AppText variant="caption" color="textSecondary">{t(`appointments.category.${item.category}`)}</AppText></View><AppText variant="caption" color={item.status==="scheduled"?"forest":"textSecondary"}>{t(`appointments.status.${item.status}`)}</AppText></View>
-    <AppText variant="bodyStrong">{new Date(item.appointmentAt).toLocaleString()}</AppText>
+    <AppText variant="bodyStrong">{formatDateTimeInTimeZone(item.appointmentAt,timezone)}</AppText>
     {item.location?<AppText color="textSecondary">{item.location}</AppText>:null}
     {item.durationMinutes?<AppText variant="caption" color="textSecondary">{item.durationMinutes} min</AppText>:null}
     {item.transportName?<AppText variant="caption" color="textSecondary">{t("appointments.transport")}: {item.transportName}</AppText>:null}

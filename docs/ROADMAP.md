@@ -1,25 +1,33 @@
-# Roadmap — 12 phases
+# Roadmap
 
-Source: product master specification v1.0. Status is updated at the end of
-each phase; acceptance criteria live in the spec (§22).
+The current codebase is consolidated on `main` through the account-lifecycle/security-hardening milestone.
 
-| # | Phase | Status | Notes |
-|---|---|---|---|
-| 1 | Architecture, repository, database, authentication | **done (live Supabase connected)** | migrations 0001–0034 applied; RLS and least-privilege Data API grants verified; generated DB types committed |
-| 2 | Onboarding, family creation, invitations, permissions | **done (live schema deployed)** | 8-step onboarding; create/join via RPCs; permission editor; invite deep links; server guards deployed |
-| 3 | Family Council + Parent Home | **done (pending live Supabase)** | feed (text/photo/video/voice) + reactions + comments; composer; Parent Home 3 big actions live |
-| 4 | Family Dashboard + coordination engine | **done (pending live Supabase)** | dashboard hub (check-ins/requests/tasks/news); tasks list + composer; fair-share rotation pick; recurrence respawn; 0017 helper-claim policy |
-| 5 | Medications + appointments | **implemented (PR review)** | medication schedules + dose confirmations; appointment planning + transport assignment; family-timezone aware; live schema is deployed |
-| 6 | Smart Nudge Engine + notifications | **in progress (PR review)** | private in-app inbox; deduplicated medication/appointment reminder queue; quiet-hours deferral; five-minute Postgres Cron processor; push/email remain disabled pending provider setup |
-| 7 | Memory Vault + calendar | pending | `family_albums`, `family_memories`, `family_events` ready |
-| 8 | Feedback & Suggestion Center ("YOUR VOICE MATTERS ❤️") | pending | 4 feedback tables + statuses in schema |
-| 9 | Subscription infrastructure (payments **disabled**) | pending | plans/subscriptions/payments seeded; flag=false |
-| 10 | Administration panel | pending | `app_role='admin'` + audit_logs ready |
-| 11 | Security, accessibility, testing, optimization | pending | pgTAP RLS tests in CI, rate limits, data export |
-| 12 | Android / iOS release preparation | pending | EAS profiles, store assets, privacy policy, submissions |
+| Area | Status | Notes |
+|---|---|---|
+| 1. Architecture, repository, database, authentication | **implemented** | Expo/TypeScript foundation; live Supabase project; migrations 0001–0039 recorded as applied |
+| 2. Onboarding, family creation, invitations, permissions | **implemented** | Family creation/join RPCs, invite links, role/permission guards |
+| 3. Family Council + Parent Home | **implemented** | Family feed, media, comments/reactions, parent actions |
+| 4. Dashboard + coordination | **implemented** | Check-ins, care requests, tasks, assignment and recurrence logic |
+| 5. Medications + appointments | **implemented** | Schedules, dose confirmations, appointments, family timezone handling |
+| 6. Smart notifications | **implemented (in-app)** | Private inbox, reminder queue, quiet hours, scheduled processor; push/email disabled |
+| Account lifecycle and security hardening | **implemented; validation pending** | Export/delete functions deployed; migrations 0019–0039 and regression tests; real-account E2E tests remain |
+| 7. Memory Vault + family calendar | **not complete** | Database schema exists; user-facing experience remains to be built/validated |
+| 8. Feedback & Suggestion Center | **partially implemented** | Feedback screen and schema exist; abuse/rate-limit and full lifecycle validation remain |
+| 9. Subscription infrastructure | **foundation only** | Plans/settings exist; payments and checkout remain disabled |
+| 10. Protected administration panel | **not complete** | Admin data model exists; protected admin experience remains |
+| 11. Security, accessibility, testing, optimization | **in progress** | pgTAP suite and CI exist; security review and real-world tests remain |
+| 12. Android/iOS/web release preparation | **not complete** | Production URLs, device validation, privacy/legal materials, monitoring and store preparation remain |
+
+## Next development priorities
+
+1. Finish security audit items that affect authentication, deep links, feedback abuse, profile visibility, and mutation boundaries.
+2. Complete Memory Vault and family calendar.
+3. Validate export, deletion, invitation, and tenant isolation with dedicated test accounts.
+4. Finish feedback/admin workflows and accessibility checks.
+5. Prepare production Auth URLs, hosting, monitoring, privacy materials, and platform release builds.
 
 ## Cross-phase obligations
 
-- Every phase: typecheck + tests + migrations + docs + push (see AGENTS.md).
-- Privacy docs updated whenever data handling changes.
-- Payments stay disabled until explicit product-owner authorization.
+- Every change: review code, typecheck, unit tests, database tests when applicable, update docs.
+- Never commit secrets or expose service-role credentials to clients.
+- Payments and external notification delivery stay disabled until explicitly authorized.

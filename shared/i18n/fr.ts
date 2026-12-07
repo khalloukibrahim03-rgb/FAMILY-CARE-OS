@@ -138,6 +138,7 @@ export const frStrings: Partial<Dictionary> = {
   "calendar.type.other": "Autre",
   "calendar.once": "Répétition : jamais",
   "calendar.yearly": "Répétition : chaque année",
+  "calendar.yearlyBadge": "Annuel",
   "calendar.notes": "Notes",
   "nav.memories": "Souvenirs",
   "nav.calendar": "Calendrier familial",

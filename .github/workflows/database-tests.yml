@@ -1,5 +1,7 @@
 name: database-tests
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "supabase/**"

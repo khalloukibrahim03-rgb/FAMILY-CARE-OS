@@ -247,4 +247,5 @@ export const arStrings: Partial<Dictionary> = {
   "council.retry": "حاول مجدداً",
   "tasks.loadError": "تعذر تحميل مهام العائلة. لم يتم تغيير قائمة المهام.",
   "tasks.retry": "حاول مجدداً",
+  "feedback.historyRetry": "إعادة تحميل السجل",
 };

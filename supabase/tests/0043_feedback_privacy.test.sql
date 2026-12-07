@@ -61,13 +61,11 @@ select is((select count(*)::int from public.bug_reports), 1,
 select is((select count(*)::int from public.app_ratings), 1,
   'a normal user can read only their own app rating');
 select lives_ok(
-  $update public.feature_requests set status = 'planned'
-    where id = 'a0430000-0000-4000-8000-000000000202'$,
+  'update public.feature_requests set status = ''planned'' where id = ''a0430000-0000-4000-8000-000000000202''',
   'a regular user cannot update another user feature request through RLS'
 );
 select lives_ok(
-  $update public.bug_reports set status = 'fixed'
-    where id = 'a0430000-0000-4000-8000-000000000302'$,
+  'update public.bug_reports set status = ''fixed'' where id = ''a0430000-0000-4000-8000-000000000302''',
   'a regular user cannot update another user bug report through RLS'
 );
 

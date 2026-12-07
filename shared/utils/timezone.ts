@@ -68,3 +68,13 @@ export function zonedDateTimeToIso(date: string, time: string, timeZone: string)
 
   return instant.toISOString();
 }
+
+export function formatDateTimeInTimeZone(iso: string, timeZone: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(undefined, {
+    timeZone,
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}

@@ -38,13 +38,13 @@ begin
     and email = p_email
     and status = 'pending';
 
-  v_token := encode(gen_random_bytes(32), 'hex');
+  v_token := encode(extensions.gen_random_bytes(32), 'hex');
   insert into public.family_invitations (family_id, invited_by, email, token_hash, role)
   values (
     p_family_id,
     auth.uid(),
     p_email,
-    encode(digest(v_token, 'sha256'), 'hex'),
+    encode(extensions.digest(v_token, 'sha256'), 'hex'),
     p_role
   );
   return v_token;
@@ -67,7 +67,7 @@ begin
   select *
     into v_invite
   from public.family_invitations
-  where token_hash = encode(digest(p_token, 'sha256'), 'hex')
+  where token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex')
     and status = 'pending'
   limit 1
   for update;

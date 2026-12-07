@@ -67,9 +67,11 @@ select set_config(
   true
 );
 
-select ok(
-  not app.is_family_member('a0290000-0000-4000-8000-000000000010'),
-  'a deletion-pending profile is no longer an active family member'
+select is(
+  (select count(*)::int from public.family_members
+   where family_id = 'a0290000-0000-4000-8000-000000000010'),
+  0,
+  'a deletion-pending profile cannot read its family membership row'
 );
 
 select is(

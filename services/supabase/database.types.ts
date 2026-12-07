@@ -520,6 +520,91 @@ export type Database = {
           },
         ];
       };
+      medications: {
+        Row: {
+          id: string; family_id: string; name: string; dosage: string; instructions: string;
+          start_date: string; end_date: string | null; responsible_member_id: string | null;
+          refill_due_date: string | null; is_active: boolean; created_by: string;
+          created_at: string; updated_at: string;
+        };
+        Insert: {
+          family_id: string; name: string; dosage?: string; instructions?: string;
+          start_date?: string; end_date?: string | null; responsible_member_id?: string | null;
+          refill_due_date?: string | null; is_active?: boolean; created_by: string;
+        };
+        Update: {
+          name?: string; dosage?: string; instructions?: string; start_date?: string;
+          end_date?: string | null; responsible_member_id?: string | null;
+          refill_due_date?: string | null; is_active?: boolean;
+        };
+        Relationships: [
+          { foreignKeyName: "medications_family_id_fkey"; columns: ["family_id"]; isOneToOne: false; referencedRelation: "families"; referencedColumns: ["id"] },
+          { foreignKeyName: "medications_responsible_member_id_fkey"; columns: ["responsible_member_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "medications_created_by_fkey"; columns: ["created_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ];
+      };
+      medication_schedules: {
+        Row: {
+          id: string; medication_id: string; family_id: string; time_of_day: string;
+          days_of_week: string; dosage: string | null; is_active: boolean;
+          created_at: string; updated_at: string;
+        };
+        Insert: {
+          medication_id: string; family_id: string; time_of_day: string;
+          days_of_week?: string; dosage?: string | null; is_active?: boolean;
+        };
+        Update: {
+          time_of_day?: string; days_of_week?: string; dosage?: string | null; is_active?: boolean;
+        };
+        Relationships: [
+          { foreignKeyName: "medication_schedules_medication_id_fkey"; columns: ["medication_id"]; isOneToOne: false; referencedRelation: "medications"; referencedColumns: ["id"] },
+          { foreignKeyName: "medication_schedules_family_id_fkey"; columns: ["family_id"]; isOneToOne: false; referencedRelation: "families"; referencedColumns: ["id"] }
+        ];
+      };
+      medication_logs: {
+        Row: {
+          id: string; medication_id: string; schedule_id: string | null; family_id: string;
+          logged_by: string; scheduled_for: string | null; taken: boolean; note: string | null;
+          logged_at: string;
+        };
+        Insert: {
+          medication_id: string; schedule_id?: string | null; family_id: string;
+          logged_by: string; scheduled_for?: string | null; taken: boolean; note?: string | null;
+        };
+        Update: { taken?: boolean; note?: string | null };
+        Relationships: [
+          { foreignKeyName: "medication_logs_medication_id_fkey"; columns: ["medication_id"]; isOneToOne: false; referencedRelation: "medications"; referencedColumns: ["id"] },
+          { foreignKeyName: "medication_logs_schedule_id_fkey"; columns: ["schedule_id"]; isOneToOne: false; referencedRelation: "medication_schedules"; referencedColumns: ["id"] },
+          { foreignKeyName: "medication_logs_family_id_fkey"; columns: ["family_id"]; isOneToOne: false; referencedRelation: "families"; referencedColumns: ["id"] },
+          { foreignKeyName: "medication_logs_logged_by_fkey"; columns: ["logged_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ];
+      };
+      appointments: {
+        Row: {
+          id: string; family_id: string; title: string; category: "medical" | "personal" | "family" | "other";
+          location: string | null; appointment_at: string; duration_minutes: number | null;
+          transport_assigned_to: string | null; notes: string | null;
+          status: "scheduled" | "completed" | "cancelled"; created_by: string;
+          created_at: string; updated_at: string;
+        };
+        Insert: {
+          family_id: string; title: string; category?: "medical" | "personal" | "family" | "other";
+          location?: string | null; appointment_at: string; duration_minutes?: number | null;
+          transport_assigned_to?: string | null; notes?: string | null; created_by: string;
+          status?: "scheduled" | "completed" | "cancelled";
+        };
+        Update: {
+          title?: string; category?: "medical" | "personal" | "family" | "other";
+          location?: string | null; appointment_at?: string; duration_minutes?: number | null;
+          transport_assigned_to?: string | null; notes?: string | null;
+          status?: "scheduled" | "completed" | "cancelled";
+        };
+        Relationships: [
+          { foreignKeyName: "appointments_family_id_fkey"; columns: ["family_id"]; isOneToOne: false; referencedRelation: "families"; referencedColumns: ["id"] },
+          { foreignKeyName: "appointments_transport_assigned_to_fkey"; columns: ["transport_assigned_to"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "appointments_created_by_fkey"; columns: ["created_by"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] }
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {

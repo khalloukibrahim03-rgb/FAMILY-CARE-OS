@@ -252,4 +252,5 @@ export const frStrings: Partial<Dictionary> = {
   "medications.retry": "Réessayer",
   "appointments.loadError": "Impossible de charger les rendez-vous familiaux. Aucune information n’a été modifiée.",
   "appointments.retry": "Réessayer",
+  "feedback.historyRetry": "Réessayer",
 };

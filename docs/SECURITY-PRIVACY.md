@@ -61,9 +61,18 @@ protections:
 - Notification content and routing fields are server-owned; recipients may
   only mark a notification as read.
 
+Migration `0022_protect_deletion_state.sql` makes `deletion_pending` a
+server-controlled lock; family admins cannot clear it through ordinary table
+updates.
+
+The RLS regression suite also includes
+`supabase/tests/0023_rls_family_isolation.test.sql`, which exercises actual
+authenticated-role reads and updates across two isolated families.
+
 Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
 `0020_family_owner_cascade.test.sql`, and
-`0021_tenant_scope_and_notification_guards.test.sql`. GitHub Actions runs
+`0021_tenant_scope_and_notification_guards.test.sql`, and
+`0023_rls_family_isolation.test.sql`. GitHub Actions runs
 TypeScript/unit checks and the database migration + pgTAP suite against an
 isolated local Supabase stack. Hosted Supabase remains untouched until the
 full review is complete.

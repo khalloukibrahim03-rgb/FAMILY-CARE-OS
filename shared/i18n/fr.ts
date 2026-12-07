@@ -73,4 +73,5 @@ export const frStrings: Partial<Dictionary> = {
   "appointments.titleField": "Titre du rendez-vous",
 
   "appointments.timezoneHint": "Les dates et heures suivent le fuseau horaire de la famille.",
+  "appointments.error.nonexistentLocalTime": "Cette heure locale n’existe pas en raison du changement d’heure dans le fuseau familial.",
 };

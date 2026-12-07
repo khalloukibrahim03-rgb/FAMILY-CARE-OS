@@ -36,6 +36,11 @@ select set_config(
   'invite-owner@example.invalid',
   true
 );
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"a0280000-0000-4000-8000-000000000001","email":"invite-owner@example.invalid"}',
+  true
+);
 
 select set_config(
   'test.invite_admin',
@@ -89,6 +94,11 @@ select set_config(
   'existing-admin@example.invalid',
   true
 );
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"a0280000-0000-4000-8000-000000000002","email":"existing-admin@example.invalid"}',
+  true
+);
 
 select is(
   public.accept_invitation(current_setting('test.invite_admin')),
@@ -115,6 +125,11 @@ select set_config(
 select set_config(
   'request.jwt.claim.email',
   'new-invitee@example.invalid',
+  true
+);
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"a0280000-0000-4000-8000-000000000003","email":"new-invitee@example.invalid"}',
   true
 );
 

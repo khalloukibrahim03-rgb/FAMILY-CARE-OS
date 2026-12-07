@@ -67,14 +67,33 @@ Migration `0022_protect_deletion_state.sql` makes `deletion_pending` a
 server-controlled lock; family admins cannot clear it through ordinary table
 updates.
 
+Migration `0024_care_request_admin_claims.sql` preserves the documented
+admin workflow: an owner/admin may assign an open request to another member
+of that same family, while a regular helper may only claim for themself.
+
+Migration `0025_audit_log_data_minimization.sql` removes full row snapshots
+from new audit entries. Audit records retain the changed field names, not
+medication values, message content, invitation tokens or other row data. It
+also redacts any legacy snapshots if the migration is applied to a database
+that already contains audit records.
+
+The account-deletion Edge Function also removes media attached to the
+departing user's authored posts, memories and albums in shared families
+before profile deletion cascades remove those rows. It validates that each
+object path belongs to the family recorded on its row, then purges objects
+from shared-family folders individually; eligible empty owned families are
+still purged by their complete private folder.
+
 The RLS regression suite also includes
 `supabase/tests/0023_rls_family_isolation.test.sql`, which exercises actual
 authenticated-role reads and updates across two isolated families.
 
 Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
 `0020_family_owner_cascade.test.sql`,
-`0021_tenant_scope_and_notification_guards.test.sql`, and
-`0023_rls_family_isolation.test.sql`. GitHub Actions runs
+`0021_tenant_scope_and_notification_guards.test.sql`,
+`0023_rls_family_isolation.test.sql`,
+`0024_care_request_admin_claims.test.sql`, and
+`0025_audit_log_data_minimization.test.sql`. GitHub Actions runs
 TypeScript/unit checks and the database migration + pgTAP suite against an
 isolated local Supabase stack. Hosted Supabase remains untouched until the
 full review is complete.

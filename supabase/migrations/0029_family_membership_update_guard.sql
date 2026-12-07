@@ -14,6 +14,12 @@ begin
     raise exception 'family membership identity is immutable';
   end if;
 
+  -- Trusted backend operations (including FK cleanup during account
+  -- deletion) may update membership metadata after identity is validated.
+  if auth.role() = 'service_role' then
+    return new;
+  end if;
+
   if not app.is_family_admin(old.family_id) then
     if auth.uid() is distinct from old.user_id then
       raise exception 'only family admins can manage memberships';

@@ -25,6 +25,7 @@ export const arStrings: Partial<Dictionary> = {
   "notifications.type.appointment": "تذكير بموعد",
   "notifications.type.checkin": "تذكير بالاطمئنان",
   "notifications.type.general": "تحديث عائلي",
+  "onboarding.notifications.note": "ستظهر التذكيرات داخل التطبيق في صفحة الإشعارات. سيتم تفعيل الإشعارات الفورية والبريد الإلكتروني بعد إعداد مزوّد الخدمة.",
   "medications.title": "الأدوية",
   "medications.subtitle": "جداول الأدوية وتأكيد الجرعات التي تسجلها العائلة.",
   "medications.new": "إضافة دواء",

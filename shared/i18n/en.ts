@@ -531,13 +531,13 @@ export const en = {
   "memories.photoCaption": "Add a photo (optional)",
   "memories.photoLimit": "Private JPG, PNG, WebP or HEIC photo, up to 10 MB.",
   "memories.photoError": "We couldn't attach or upload that photo. Check permissions and try again.",
-} as const;
-
-export type Dictionary = { [K in keyof typeof en]: string   "medications.loadError": "We couldn’t load the medication list. No medication information has been changed.",
+  "medications.loadError": "We couldn’t load the medication list. No medication information has been changed.",
   "medications.historyLoading": "Checking today’s dose history…",
   "medications.historyError": "Dose history could not be verified. Dose recording is paused to avoid duplicate entries.",
   "medications.retry": "Try again",
   "appointments.loadError": "We couldn’t load family appointments. No appointment information has been changed.",
   "appointments.retry": "Try again",
-};
+} as const;
+
+export type Dictionary = { [K in keyof typeof en]: string };
 export type StringKey = keyof typeof en;

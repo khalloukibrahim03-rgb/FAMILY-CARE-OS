@@ -533,5 +533,11 @@ export const en = {
   "memories.photoError": "We couldn't attach or upload that photo. Check permissions and try again.",
 } as const;
 
-export type Dictionary = { [K in keyof typeof en]: string };
+export type Dictionary = { [K in keyof typeof en]: string   "medications.loadError": "We couldn’t load the medication list. No medication information has been changed.",
+  "medications.historyLoading": "Checking today’s dose history…",
+  "medications.historyError": "Dose history could not be verified. Dose recording is paused to avoid duplicate entries.",
+  "medications.retry": "Try again",
+  "appointments.loadError": "We couldn’t load family appointments. No appointment information has been changed.",
+  "appointments.retry": "Try again",
+};
 export type StringKey = keyof typeof en;

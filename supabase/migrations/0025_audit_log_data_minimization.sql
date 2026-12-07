@@ -11,8 +11,11 @@ set details = jsonb_build_object(
   (
     select coalesce(jsonb_agg(k order by k), '[]'::jsonb)
     from jsonb_object_keys(
-      coalesce(a.details -> 'before', '{}'::jsonb)
-      || coalesce(a.details -> 'after', '{}'::jsonb)
+      (case when jsonb_typeof(a.details -> 'before') = 'object'
+        then a.details -> 'before' else '{}'::jsonb end)
+      ||
+      (case when jsonb_typeof(a.details -> 'after') = 'object'
+        then a.details -> 'after' else '{}'::jsonb end)
     ) as keys(k)
   )
 )

@@ -11,7 +11,7 @@ The current codebase is consolidated on `main` through the account-lifecycle/sec
 | 5. Medications + appointments | **implemented** | Schedules, dose confirmations, appointments, family timezone handling |
 | 6. Smart notifications | **implemented (in-app)** | Private inbox, reminder queue, quiet hours, scheduled processor; push/email disabled |
 | Account lifecycle and security hardening | **implemented; validation pending** | Export/delete functions deployed; migrations 0019–0039 and regression tests; real-account E2E tests remain |
-| 7. Memory Vault + family calendar | **not complete** | Database schema exists; user-facing experience remains to be built/validated |
+| 7. Memory Vault + family calendar | **implemented in PR #11; pending merge and end-to-end validation** | Text memories, author/admin deletion, shared appointment/event agenda, yearly recurrence, EN/AR/FR strings; media uploads intentionally deferred |
 | 8. Feedback & Suggestion Center | **partially implemented** | Feedback screen and schema exist; abuse/rate-limit and full lifecycle validation remain |
 | 9. Subscription infrastructure | **foundation only** | Plans/settings exist; payments and checkout remain disabled |
 | 10. Protected administration panel | **not complete** | Admin data model exists; protected admin experience remains |
@@ -21,8 +21,8 @@ The current codebase is consolidated on `main` through the account-lifecycle/sec
 ## Next development priorities
 
 1. Finish security audit items that affect authentication, deep links, feedback abuse, profile visibility, and mutation boundaries.
-2. Complete Memory Vault and family calendar.
-3. Validate export, deletion, invitation, and tenant isolation with dedicated test accounts.
+2. Complete real-account export, deletion, invitation, and tenant-isolation tests with dedicated test accounts.
+3. Finish feedback abuse/rate-limit review and protected administration workflows.
 4. Finish feedback/admin workflows and accessibility checks.
 5. Prepare production Auth URLs, hosting, monitoring, privacy materials, and platform release builds.
 

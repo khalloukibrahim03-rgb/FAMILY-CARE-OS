@@ -1,4 +1,5 @@
 // Time utilities + permission normalization (deny-by-default).
+import { isValidDateString, yearlyOccurrences } from "./time";
 import { normalizeMemberPermissions } from "@/features/family/schemas";
 import { clockTime, formatDuration, relativeTime, utcDayStartIso, utcToday } from "./time";
 
@@ -63,5 +64,41 @@ describe("normalizeMemberPermissions", () => {
 
   it("never treats truthy strings as enabled", () => {
     expect(normalizeMemberPermissions({ viewRequests: "true" }).viewRequests).toBe(false);
+  });
+});
+
+
+describe("isValidDateString", () => {
+  it("accepts valid dates including leap days", () => {
+    expect(isValidDateString("2024-02-29")).toBe(true);
+    expect(isValidDateString("2026-12-07")).toBe(true);
+  });
+  it("rejects malformed and impossible dates", () => {
+    expect(isValidDateString("2026-02-29")).toBe(false);
+    expect(isValidDateString("2026-04-31")).toBe(false);
+    expect(isValidDateString("2026-13-01")).toBe(false);
+    expect(isValidDateString("2026-1-01")).toBe(false);
+    expect(isValidDateString("")).toBe(false);
+  });
+});
+
+
+describe("yearlyOccurrences", () => {
+  it("expands a yearly event across the previous and next two calendar years", () => {
+    expect(yearlyOccurrences("2020-05-14", "yearly", "2026-12-07")).toEqual([
+      "2025-05-14", "2026-05-14", "2027-05-14", "2028-05-14",
+    ]);
+  });
+  it("keeps one-time events on their original date", () => {
+    expect(yearlyOccurrences("2020-05-14", "none", "2026-12-07")).toEqual(["2020-05-14"]);
+  });
+  it("skips February 29 in non-leap years", () => {
+    expect(yearlyOccurrences("2024-02-29", "yearly", "2026-01-01")).toEqual([
+      "2028-02-29",
+    ]);
+  });
+  it("returns no occurrences for invalid source or current dates", () => {
+    expect(yearlyOccurrences("2026-02-30", "yearly", "2026-01-01")).toEqual([]);
+    expect(yearlyOccurrences("2026-02-01", "yearly", "not-a-date")).toEqual([]);
   });
 });

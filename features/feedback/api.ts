@@ -99,3 +99,10 @@ export async function fetchMyFeedbackSubmissions(userId: string): Promise<MyFeed
     })),
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
+
+export function mapFeedbackError(error: unknown): "feedback.error.rateLimited" | "feedback.error.submit" {
+  const message = (error as { message?: string } | null)?.message ?? "";
+  return message.includes("feedback_rate_limit_exceeded")
+    ? "feedback.error.rateLimited"
+    : "feedback.error.submit";
+}

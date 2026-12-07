@@ -42,6 +42,7 @@ export const frStrings: Partial<Dictionary> = {
   "feedback.error.descriptionShort": "Ajoutez au moins 20 caractères de détails.",
   "feedback.error.descriptionLong": "Les détails doivent contenir au maximum 4000 caractères.",
   "feedback.error.commentLong": "Le commentaire doit contenir au maximum 2000 caractères.",
+  "feedback.error.rateLimited": "Vous avez atteint la limite quotidienne d’envois. Veuillez réessayer plus tard.",
   "feedback.error.submit": "Impossible d’envoyer votre avis. Veuillez réessayer.",
   "feedback.error.ratingDuplicate": "Vous avez déjà évalué l’application aujourd’hui, ou l’évaluation n’a pas pu être enregistrée.",
   "feedback.title": "VOTRE VOIX COMPTE ❤️",

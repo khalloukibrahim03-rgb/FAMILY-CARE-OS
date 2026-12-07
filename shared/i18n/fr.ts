@@ -236,6 +236,10 @@ export const frStrings: Partial<Dictionary> = {
   "memories.photoCaption": "Ajouter une photo (facultatif)",
   "memories.photoLimit": "Photo privée JPG, PNG, WebP ou HEIC, jusqu’à 10 Mo.",
   "memories.photoError": "Impossible d’ajouter ou d’envoyer cette photo. Vérifiez les autorisations et réessayez.",
+  "parent.requestsLoading": "Chargement de vos demandes…",
+  "parent.requestsError": "Impossible de charger vos demandes. Aucune information n’a été modifiée.",
+  "parent.requestsRetry": "Réessayer",
+  "parent.requestsEmpty": "Vous n’avez aucune demande en cours.",
   "council.loadError": "Impossible de charger le fil familial. Vérifiez votre connexion et réessayez.",
   "council.retry": "Réessayer",
 };

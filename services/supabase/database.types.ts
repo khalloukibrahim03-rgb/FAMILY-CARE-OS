@@ -14,6 +14,7 @@ export type Database = {
           full_name: string;
           avatar_path: string | null;
           app_role: "user" | "admin";
+          deletion_pending: boolean;
           locale: "en" | "ar" | "fr";
           created_at: string;
           updated_at: string;
@@ -41,6 +42,7 @@ export type Database = {
           checkin_expected_at: string;
           checkin_grace_minutes: number;
           rotation_enabled: boolean;
+          deletion_pending: boolean;
           created_at: string;
           updated_at: string;
         };

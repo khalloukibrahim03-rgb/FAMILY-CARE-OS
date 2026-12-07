@@ -4,15 +4,22 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/features/auth/hooks";
 import { fetchTasks, type TaskRow } from "./api";
 
-export function useTasks(familyId: string | undefined): TaskRow[] {
+export function useTasksQuery(familyId: string | undefined) {
   const { session } = useSession();
-  const { data } = useQuery<TaskRow[]>({
+
+  return useQuery<TaskRow[]>({
     queryKey: ["tasks", familyId],
     queryFn: () => fetchTasks(familyId as string, session?.user.id ?? ""),
     enabled: !!familyId && !!session,
     staleTime: 15_000,
   });
-  return data ?? [];
+}
+
+// Compact previews can keep using this data-only hook. Full screens should
+// use useTasksQuery so a failed load is not mistaken for an empty task list.
+export function useTasks(familyId: string | undefined): TaskRow[] {
+  const query = useTasksQuery(familyId);
+  return query.data ?? [];
 }
 
 export function useInvalidateTasks(): () => void {

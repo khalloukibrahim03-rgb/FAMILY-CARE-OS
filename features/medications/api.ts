@@ -128,8 +128,11 @@ export async function fetchMedicationLogs(
       .from("medication_logs")
       .select("id, medication_id, schedule_id, logged_by, scheduled_for, taken, note, logged_at")
       .eq("family_id", familyId)
+      // Today's family-local confirmations can span many medicines and helpers.
+      // Fetch a generous recent window; the screen filters by the family's date.
+      .gte("logged_at", new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString())
       .order("logged_at", { ascending: false })
-      .limit(60),
+      .limit(1000),
     supabase
       .from("family_members")
       .select("user_id, display_name")
@@ -206,13 +209,14 @@ export async function recordMedicationDose(input: {
   scheduleId: string | null;
   familyId: string;
   userId: string;
+  scheduledFor: string | null;
 }): Promise<void> {
   const { error } = await supabase.from("medication_logs").insert({
     medication_id: input.medicationId,
     schedule_id: input.scheduleId,
     family_id: input.familyId,
     logged_by: input.userId,
-    scheduled_for: new Date().toISOString(),
+    scheduled_for: input.scheduledFor,
     taken: true,
     note: "",
   });

@@ -77,6 +77,13 @@ medication values, message content, invitation tokens or other row data. It
 also redacts any legacy snapshots if the migration is applied to a database
 that already contains audit records.
 
+Migration `0026_family_media_object_authorization.sql` aligns Storage
+permissions with content visibility and ownership. Family members can read
+only media attached to posts they are allowed to view; admins-only post media
+stays hidden from ordinary members. Only the post author or a family admin
+can upload or delete post media. Memory and album media are authorized
+against their owning database records and creator/admin permissions.
+
 The account-deletion Edge Function also removes media attached to the
 departing user's authored posts, memories and albums in shared families
 before profile deletion cascades remove those rows. It validates that each
@@ -92,8 +99,9 @@ Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
 `0020_family_owner_cascade.test.sql`,
 `0021_tenant_scope_and_notification_guards.test.sql`,
 `0023_rls_family_isolation.test.sql`,
-`0024_care_request_admin_claims.test.sql`, and
-`0025_audit_log_data_minimization.test.sql`. GitHub Actions runs
+`0024_care_request_admin_claims.test.sql`,
+`0025_audit_log_data_minimization.test.sql`, and
+`0026_family_media_object_authorization.test.sql`. GitHub Actions runs
 TypeScript/unit checks and the database migration + pgTAP suite against an
 isolated local Supabase stack. Hosted Supabase remains untouched until the
 full review is complete.

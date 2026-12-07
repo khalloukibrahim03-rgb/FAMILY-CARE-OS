@@ -126,6 +126,18 @@ export default function SettingsScreen() {
         <Button title={t("settings.export")} variant="secondary" onPress={() => void exportAccountData()} loading={exporting} />
       </View>
 
+      {adminAccess.data === true ? (
+        <View style={styles.card}>
+          <AppText variant="heading" tKey="admin.title" />
+          <AppText variant="body" color="textSecondary" tKey="admin.subtitle" />
+          <Button
+            title={t("admin.open")}
+            variant="secondary"
+            onPress={() => router.push("/admin")}
+          />
+        </View>
+      ) : null}
+
       <Button
         title={t("auth.signOut")}
         variant="ghost"

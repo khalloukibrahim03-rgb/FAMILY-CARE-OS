@@ -9,7 +9,7 @@ each phase; acceptance criteria live in the spec (§22).
 | 2 | Onboarding, family creation, invitations, permissions | **done (pending live Supabase)** | 8-step onboarding; create/join via RPCs; permission editor; invite deep links; 0016 escalation guard |
 | 3 | Family Council + Parent Home | **done (pending live Supabase)** | feed (text/photo/video/voice) + reactions + comments; composer; Parent Home 3 big actions live |
 | 4 | Family Dashboard + coordination engine | **done (pending live Supabase)** | dashboard hub (check-ins/requests/tasks/news); tasks list + composer; fair-share rotation pick; recurrence respawn; 0017 helper-claim policy |
-| 5 | Medications + appointments | pending | schema ready incl. schedules/logs |
+| 5 | Medications + appointments | **in progress (draft PR)** | medication schedules + dose confirmations; appointment planning + transport assignment; family-timezone aware; existing schema/RLS reused; awaiting live backend verification |
 | 6 | Smart Nudge Engine + notifications | pending | design in ARCHITECTURE.md; dedupe keys in schema |
 | 7 | Memory Vault + calendar | pending | `family_albums`, `family_memories`, `family_events` ready |
 | 8 | Feedback & Suggestion Center ("YOUR VOICE MATTERS ❤️") | pending | 4 feedback tables + statuses in schema |

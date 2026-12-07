@@ -43,17 +43,26 @@ export function zonedDateTimeToIso(date: string, time: string, timeZone: string)
   }
 
   const desiredAsUtc = Date.UTC(year, month - 1, day, hour, minute, 0);
-  const initialParts = partsFor(new Date(desiredAsUtc), timeZone);
-  const representedAsUtc = Date.UTC(
-    Number(initialParts.year),
-    Number(initialParts.month) - 1,
-    Number(initialParts.day),
-    Number(initialParts.hour),
-    Number(initialParts.minute),
-    Number(initialParts.second),
-  );
-  const offset = representedAsUtc - desiredAsUtc;
-  const instant = new Date(desiredAsUtc - offset);
+  let instantMs = desiredAsUtc;
+
+  // Iterate because the first UTC guess can fall on the other side of a
+  // daylight-saving transition from the intended family-local time.
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const localParts = partsFor(new Date(instantMs), timeZone);
+    const representedAsUtc = Date.UTC(
+      Number(localParts.year),
+      Number(localParts.month) - 1,
+      Number(localParts.day),
+      Number(localParts.hour),
+      Number(localParts.minute),
+      Number(localParts.second),
+    );
+    const difference = representedAsUtc - desiredAsUtc;
+    if (difference === 0) break;
+    instantMs -= difference;
+  }
+
+  const instant = new Date(instantMs);
   const verified = partsFor(instant, timeZone);
 
   if (

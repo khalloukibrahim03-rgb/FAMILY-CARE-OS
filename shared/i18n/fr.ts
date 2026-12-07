@@ -107,9 +107,14 @@ export const frStrings: Partial<Dictionary> = {
   "settings.deleteTransferNote": "Vous êtes propriétaire d’un espace familial avec d’autres membres. Transférez la propriété avant de supprimer votre compte.",
 
 
+  "memories.choosePhoto": "Choisir une photo",
+  "memories.removePhoto": "Retirer la photo",
+  "memories.photoCaption": "Ajouter une photo (facultatif)",
+  "memories.photoLimit": "Photo privée JPG, PNG, WebP ou HEIC, jusqu’à 10 Mo.",
+  "memories.photoError": "Impossible d’ajouter ou d’envoyer cette photo. Vérifiez les autorisations et réessayez.",
   "memories.title": "Souvenirs de famille",
   "memories.subtitle": "Gardez ensemble les moments et les notes importantes de la famille.",
-  "memories.textOnlyNote": "Cette première version enregistre des souvenirs textuels privés. Les photos et vidéos seront ajoutées après validation du flux média.",
+  "memories.textOnlyNote": "Enregistrez un souvenir texte ou ajoutez une photo privée, visible uniquement par les membres de votre espace familial.",
   "memories.new": "Ajouter un souvenir",
   "memories.newTitle": "Enregistrer un souvenir",
   "memories.titleField": "Titre du souvenir",

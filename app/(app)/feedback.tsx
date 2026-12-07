@@ -6,6 +6,7 @@ import { useRouter } from "expo-router";
 import { useSession } from "@/features/auth/hooks";
 import { useMyFeedbackSubmissions } from "@/features/feedback/hooks";
 import {
+  mapFeedbackError,
   submitAppRating,
   submitBugReport,
   submitFeatureRequest,
@@ -62,8 +63,8 @@ export default function FeedbackScreen() {
         setSuccess(true);
         setMessage("");
         refreshHistory();
-      } catch {
-        setError("feedback.error.submit");
+      } catch (error) {
+        setError(mapFeedbackError(error));
       } finally {
         setBusy(false);
       }

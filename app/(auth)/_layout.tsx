@@ -1,5 +1,5 @@
 // Auth area: redirects signed-in users to the protected area.
-import { Redirect, Stack } from "expo-router";
+import { Redirect, Stack, usePathname } from "expo-router";
 
 import { useSession } from "@/features/auth/hooks";
 import { theme } from "@/shared/theme";
@@ -11,7 +11,9 @@ export const unstable_settings = {
 
 export default function AuthLayout() {
   const { session, initialized } = useSession();
-  if (initialized && session) {
+  const pathname = usePathname();
+  const isPasswordReset = pathname === "/reset-password";
+  if (initialized && session && !isPasswordReset) {
     return <Redirect href="/" />;
   }
   return (

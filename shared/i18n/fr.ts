@@ -246,4 +246,10 @@ export const frStrings: Partial<Dictionary> = {
   "council.retry": "Réessayer",
   "tasks.loadError": "Impossible de charger les tâches familiales. Votre liste n’a pas été modifiée.",
   "tasks.retry": "Réessayer",
+  "medications.loadError": "Impossible de charger la liste des médicaments. Aucune information n’a été modifiée.",
+  "medications.historyLoading": "Vérification de l’historique des prises du jour…",
+  "medications.historyError": "Impossible de vérifier l’historique des prises. L’enregistrement est suspendu pour éviter les doublons.",
+  "medications.retry": "Réessayer",
+  "appointments.loadError": "Impossible de charger les rendez-vous familiaux. Aucune information n’a été modifiée.",
+  "appointments.retry": "Réessayer",
 };

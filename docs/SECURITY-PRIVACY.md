@@ -82,7 +82,14 @@ permissions with content visibility and ownership. Family members can read
 only media attached to posts they are allowed to view; admins-only post media
 stays hidden from ordinary members. Only the post author or a family admin
 can upload or delete post media. Memory and album media are authorized
-against their owning database records and creator/admin permissions.
+against their owning database records and creator/admin permissions. Media
+object paths are bound to the family and post IDs in their metadata rows.
+
+Migration `0027_active_membership_mutation_guards.sql` requires active
+family membership for reads and mutations of family content. A person removed
+from a family loses access to their former posts and can no longer edit or
+delete records they previously authored or were assigned. The same rule
+applies to family media mutations.
 
 The account-deletion Edge Function also removes media attached to the
 departing user's authored posts, memories and albums in shared families
@@ -100,8 +107,9 @@ Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
 `0021_tenant_scope_and_notification_guards.test.sql`,
 `0023_rls_family_isolation.test.sql`,
 `0024_care_request_admin_claims.test.sql`,
-`0025_audit_log_data_minimization.test.sql`, and
-`0026_family_media_object_authorization.test.sql`. GitHub Actions runs
+`0025_audit_log_data_minimization.test.sql`,
+`0026_family_media_object_authorization.test.sql`, and
+`0027_active_membership_mutation_guards.test.sql`. GitHub Actions runs
 TypeScript/unit checks and the database migration + pgTAP suite against an
 isolated local Supabase stack. Hosted Supabase remains untouched until the
 full review is complete.

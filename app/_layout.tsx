@@ -2,12 +2,11 @@ import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import * as ExpoLinking from "expo-linking";
 import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { handleRecoveryUrl } from "@/features/auth/api";
-import { getDeepLinkRoute } from "@/features/auth/deepLinks";
+import { getDeepLinkQueryParam, getDeepLinkRoute } from "@/features/auth/deepLinks";
 import { SessionProvider } from "@/features/auth/hooks";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { theme } from "@/shared/theme";
@@ -20,10 +19,8 @@ async function handleIncomingUrl(
   url: string,
   navigate: (path: string) => void,
 ): Promise<void> {
-  const parsed = ExpoLinking.parse(url);
   const route = getDeepLinkRoute(url);
-  const tokenValue = parsed.queryParams?.token;
-  const token = typeof tokenValue === "string" ? tokenValue : null;
+  const token = getDeepLinkQueryParam(url, "token");
 
   if (route === "invite" && token) {
     usePendingInvite.getState().setToken(token);

@@ -82,13 +82,11 @@ select is((select count(*)::int from public.bug_reports), 2,
 select is((select count(*)::int from public.app_ratings), 2,
   'platform admins can review all app ratings');
 select lives_ok(
-  $update public.feature_requests set status = 'planned'
-    where id = 'a0430000-0000-4000-8000-000000000202'$,
+  'update public.feature_requests set status = ''planned'' where id = ''a0430000-0000-4000-8000-000000000202''',
   'platform admins can advance feature request status'
 );
 select lives_ok(
-  $update public.bug_reports set status = 'fixed'
-    where id = 'a0430000-0000-4000-8000-000000000302'$,
+  'update public.bug_reports set status = ''fixed'' where id = ''a0430000-0000-4000-8000-000000000302''',
   'platform admins can update bug report status'
 );
 

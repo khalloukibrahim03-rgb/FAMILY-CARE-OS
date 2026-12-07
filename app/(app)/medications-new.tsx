@@ -12,18 +12,18 @@ import {Button} from "@/shared/ui/Button";
 import {Input} from "@/shared/ui/Input";
 import {Screen} from "@/shared/ui/Screen";
 import {AppText} from "@/shared/ui/Text";
-import {utcToday} from "@/shared/utils/time";
+import {todayInTimeZone} from "@/shared/utils/timezone";
 
 export default function NewMedicationScreen(){
- const router=useRouter();const {session}=useSession();const {family}=useMyFamily();const familyId=family?.family.id;const uid=session?.user.id;const members=useFamilyMembers(familyId);const invalidate=useInvalidateMedications();const canAssignOthers=family?.role==="owner"||family?.role==="admin"||family?.permissions.manageMedications;const selectableMembers=canAssignOthers?members:members.filter(m=>m.user_id===uid);
- const [name,setName]=useState("");const [dosage,setDosage]=useState("");const [instructions,setInstructions]=useState("");const [startDate,setStartDate]=useState(utcToday());const [endDate,setEndDate]=useState("");const [times,setTimes]=useState("");const [responsible,setResponsible]=useState<string|null>(uid??null);const [error,setError]=useState<StringKey|null>(null);const [busy,setBusy]=useState(false);
- async function submit(){if(!familyId||!uid)return;const parsed=medicationSchema.safeParse({name,dosage,instructions,startDate,endDate:endDate.trim()||null,responsibleMemberId:responsible,scheduleTimes:times});if(!parsed.success){setError((parsed.error.issues[0]?.message??"common.error") as StringKey);return;}setBusy(true);setError(null);try{await createMedication({familyId,userId:uid,name:parsed.data.name,dosage:parsed.data.dosage,instructions:parsed.data.instructions,startDate:parsed.data.startDate,endDate:parsed.data.endDate,responsibleMemberId:parsed.data.responsibleMemberId,scheduleTimes:parseScheduleTimes(parsed.data.scheduleTimes)});invalidate();router.back();}catch{setError("common.error");setBusy(false);}}
+ const router=useRouter();const {session}=useSession();const {family}=useMyFamily();const familyId=family?.family.id;const uid=session?.user.id;const members=useFamilyMembers(familyId);const invalidate=useInvalidateMedications();const timezone=family?.family.timezone??"UTC";const startDateValue=startDate??todayInTimeZone(timezone);const canAssignOthers=family?.role==="owner"||family?.role==="admin"||family?.permissions.manageMedications;const selectableMembers=canAssignOthers?members:members.filter(m=>m.user_id===uid);
+ const [name,setName]=useState("");const [dosage,setDosage]=useState("");const [instructions,setInstructions]=useState("");const [startDate,setStartDate]=useState<string|null>(null);const [endDate,setEndDate]=useState("");const [times,setTimes]=useState("");const [responsible,setResponsible]=useState<string|null>(uid??null);const [error,setError]=useState<StringKey|null>(null);const [busy,setBusy]=useState(false);
+ async function submit(){if(!familyId||!uid)return;const parsed=medicationSchema.safeParse({name,dosage,instructions,startDate:startDateValue,endDate:endDate.trim()||null,responsibleMemberId:responsible,scheduleTimes:times});if(!parsed.success){setError((parsed.error.issues[0]?.message??"common.error") as StringKey);return;}setBusy(true);setError(null);try{await createMedication({familyId,userId:uid,name:parsed.data.name,dosage:parsed.data.dosage,instructions:parsed.data.instructions,startDate:parsed.data.startDate,endDate:parsed.data.endDate,responsibleMemberId:parsed.data.responsibleMemberId,scheduleTimes:parseScheduleTimes(parsed.data.scheduleTimes)});invalidate();router.back();}catch{setError("common.error");setBusy(false);}}
  return <Screen><ScrollView contentContainerStyle={styles.content}>
   <View style={styles.header}><Button title={t("common.back")} variant="ghost" onPress={()=>router.back()}/><AppText variant="display" tKey="medications.newTitle"/><AppText color="textSecondary" tKey="medications.familyInfoOnly"/></View>
   <Input label={t("medications.name")} value={name} onChangeText={setName} maxLength={120}/>
   <Input label={t("medications.dosage")} value={dosage} onChangeText={setDosage} maxLength={200}/>
   <Input label={t("medications.instructions")} value={instructions} onChangeText={setInstructions} multiline maxLength={1000}/>
-  <Input label={t("medications.startDate")} value={startDate} onChangeText={setStartDate} placeholder="YYYY-MM-DD"/>
+  <Input label={t("medications.startDate")} value={startDateValue} onChangeText={setStartDate} placeholder="YYYY-MM-DD"/>
   <Input label={t("medications.endDate")} value={endDate} onChangeText={setEndDate} placeholder="YYYY-MM-DD"/>
   <Input label={t("medications.times")} value={times} onChangeText={setTimes} placeholder="08:00, 20:00"/>
   <AppText variant="caption" color="textSecondary" tKey="medications.timesHint"/>

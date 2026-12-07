@@ -32,7 +32,7 @@ values
    'a0260000-0000-4000-8000-000000000001', 'Admin-only post', 'admins');
 
 select throws_ok(
-  $insert into public.post_media
+  $cmd$insert into public.post_media
     (id, post_id, family_id, media_type, storage_path, mime_type)
     values (
       'a0260000-0000-4000-8000-000000000299',
@@ -41,7 +41,7 @@ select throws_ok(
       'image',
       'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000102/wrong-post.jpg',
       'image/jpeg'
-    )$,
+    )$cmd$,
   'P0001',
   'post_media storage path must match its post',
   'media object paths cannot be reassigned to another post'

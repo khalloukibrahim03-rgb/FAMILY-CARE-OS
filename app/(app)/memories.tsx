@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Image, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMyFamily } from "@/features/family/hooks";
 import { useSession } from "@/features/auth/hooks";
@@ -38,6 +38,9 @@ export default function MemoriesScreen() {
     {query.isPending ? <><Skeleton height={110} /><Skeleton height={110} /></> :
       !query.data?.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="memories.empty" /></View> :
       query.data.map(item => <View key={item.id} style={styles.card}>
+        {item.imageUrl ? (
+          <Image source={{ uri: item.imageUrl }} accessibilityLabel={item.title} resizeMode="cover" style={styles.memoryImage} />
+        ) : null}
         <AppText variant="heading">{item.title}</AppText>
         <AppText variant="caption" color="textSecondary">{item.memoryDate}</AppText>
         {item.description ? <AppText>{item.description}</AppText> : null}
@@ -57,4 +60,5 @@ const styles = StyleSheet.create({
   note: { backgroundColor: theme.colors.sageSoft, borderRadius: theme.radius.m, padding: theme.spacing.m },
   empty: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.l, padding: theme.spacing.l, alignItems: "center" },
   card: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.l, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.m, gap: theme.spacing.s },
+  memoryImage: { width: "100%", height: 220, borderRadius: theme.radius.m, backgroundColor: theme.colors.surfaceMuted },
 });

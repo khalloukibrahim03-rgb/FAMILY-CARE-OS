@@ -9,9 +9,49 @@ insert into auth.users (
    'authenticated', 'authenticated', 'owner-cascade-test@example.invalid',
    '', now(), now(), now()),
   ('a0200000-0000-4000-8000-000000000002',
-   'authenticated', 'authenticated', 'member-cascade-test@example.invalid',
+   'authenticated', 'authenticated', 'owner-promotion-test@example.invalid',
+   '', now(), now(), now()),
+  ('a0200000-0000-4000-8000-000000000003',
+   'authenticated', 'authenticated', 'member-promotion-test@example.invalid',
    '', now(), now(), now());
 
+-- Verify an existing owner cannot be bypassed by promoting a second member.
+insert into public.families (id, name)
+values ('a0200000-0000-4000-8000-000000000020', 'Owner invariant test');
+
+insert into public.family_members (family_id, user_id, role)
+values
+  ('a0200000-0000-4000-8000-000000000020',
+   'a0200000-0000-4000-8000-000000000002', 'owner'),
+  ('a0200000-0000-4000-8000-000000000020',
+   'a0200000-0000-4000-8000-000000000003', 'member');
+
+select throws_ok(
+  $$update public.family_members set role = 'owner'
+    where family_id = 'a0200000-0000-4000-8000-000000000020'
+      and user_id = 'a0200000-0000-4000-8000-000000000003'$$,
+  'P0001',
+  'family already has an owner',
+  'a second owner cannot be created by role promotion'
+);
+
+select throws_ok(
+  $$update public.family_members
+    set family_id = 'a0200000-0000-4000-8000-000000000010'
+    where family_id = 'a0200000-0000-4000-8000-000000000020'
+      and user_id = 'a0200000-0000-4000-8000-000000000003'$$,
+  'P0001',
+  'family membership identity is immutable',
+  'membership cannot be moved across family boundaries'
+);
+
+select lives_ok(
+  $$delete from public.families
+    where id = 'a0200000-0000-4000-8000-000000000020'$$,
+  'test family with owner and member can be deleted by cascade'
+);
+
+-- A separate owner-only family exercises the account-deletion flow.
 insert into public.families (id, name)
 values ('a0200000-0000-4000-8000-000000000010', 'Cascade test family');
 
@@ -47,7 +87,7 @@ select throws_ok(
   $$insert into public.family_members (family_id, user_id, role)
     values (
       'a0200000-0000-4000-8000-000000000010',
-      'a0200000-0000-4000-8000-000000000002',
+      'a0200000-0000-4000-8000-000000000003',
       'member'
     )$$,
   'P0001',

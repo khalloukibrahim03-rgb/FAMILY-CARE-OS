@@ -60,6 +60,16 @@ select is((select count(*)::int from public.bug_reports), 1,
   'a normal user can read only their own bug reports');
 select is((select count(*)::int from public.app_ratings), 1,
   'a normal user can read only their own app rating');
+select lives_ok(
+  $update public.feature_requests set status = 'planned'
+    where id = 'a0430000-0000-4000-8000-000000000202'$,
+  'a regular user cannot update another user feature request through RLS'
+);
+select lives_ok(
+  $update public.bug_reports set status = 'fixed'
+    where id = 'a0430000-0000-4000-8000-000000000302'$,
+  'a regular user cannot update another user bug report through RLS'
+);
 
 reset role;
 set local role authenticated;
@@ -73,6 +83,22 @@ select is((select count(*)::int from public.bug_reports), 2,
   'platform admins can review all bug reports');
 select is((select count(*)::int from public.app_ratings), 2,
   'platform admins can review all app ratings');
+select lives_ok(
+  $update public.feature_requests set status = 'planned'
+    where id = 'a0430000-0000-4000-8000-000000000202'$,
+  'platform admins can advance feature request status'
+);
+select lives_ok(
+  $update public.bug_reports set status = 'fixed'
+    where id = 'a0430000-0000-4000-8000-000000000302'$,
+  'platform admins can update bug report status'
+);
+
+reset role;
+select is((select status::text from public.feature_requests where id = 'a0430000-0000-4000-8000-000000000202'),
+  'planned', 'admin feature status update is persisted');
+select is((select status from public.bug_reports where id = 'a0430000-0000-4000-8000-000000000302'),
+  'fixed', 'admin bug status update is persisted');
 
 select * from finish();
 rollback;

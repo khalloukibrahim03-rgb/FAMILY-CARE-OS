@@ -219,6 +219,8 @@ export const arStrings: Partial<Dictionary> = {
   "admin.status.not_planned": "غير مخطط",
   "admin.status.fixed": "تم الإصلاح",
   "admin.status.wont_fix": "لن يتم الإصلاح",
+  "admin.internalNote": "ملاحظة إدارية داخلية (لا تظهر لصاحب الطلب)",
+  "admin.saveNote": "حفظ الملاحظة الداخلية",
   "admin.open": "فتح لوحة الإدارة",
 
   "memories.choosePhoto": "اختيار صورة",

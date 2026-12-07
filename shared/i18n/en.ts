@@ -505,6 +505,8 @@ export const en = {
   "admin.status.not_planned": "Not planned",
   "admin.status.fixed": "Fixed",
   "admin.status.wont_fix": "Won't fix",
+  "admin.internalNote": "Internal admin note (not visible to the submitter)",
+  "admin.saveNote": "Save internal note",
   "admin.open": "Open admin dashboard",
 
   "memories.choosePhoto": "Choose a photo",

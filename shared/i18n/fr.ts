@@ -218,6 +218,8 @@ export const frStrings: Partial<Dictionary> = {
   "admin.status.not_planned": "Non prévu",
   "admin.status.fixed": "Corrigé",
   "admin.status.wont_fix": "Ne sera pas corrigé",
+  "admin.internalNote": "Note interne d’administration (invisible à l’auteur)",
+  "admin.saveNote": "Enregistrer la note interne",
   "admin.open": "Ouvrir le tableau de bord admin",
 
   "memories.choosePhoto": "Choisir une photo",

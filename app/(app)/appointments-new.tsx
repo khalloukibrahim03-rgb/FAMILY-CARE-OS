@@ -19,7 +19,7 @@ export default function NewAppointmentScreen(){
  async function submit(){if(!familyId||!uid)return;const parsed=appointmentSchema.safeParse({title,category,location,date,time,durationMinutes:duration,notes,transportAssignedTo:transport});if(!parsed.success){setError((parsed.error.issues[0]?.message??"common.error") as StringKey);return;}setBusy(true);setError(null);try{await createAppointment({familyId,userId:uid,title:parsed.data.title,category:parsed.data.category,location:parsed.data.location,appointmentAt:localAppointmentIso(parsed.data.date,parsed.data.time),durationMinutes:parsed.data.durationMinutes,transportAssignedTo:parsed.data.transportAssignedTo,notes:parsed.data.notes});invalidate();router.back();}catch{setError("common.error");setBusy(false);}}
  return <Screen><ScrollView contentContainerStyle={styles.content}>
   <View style={styles.header}><Button title={t("common.back")} variant="ghost" onPress={()=>router.back()}/><AppText variant="display" tKey="appointments.newTitle"/><AppText color="textSecondary" tKey="appointments.subtitle"/></View>
-  <Input label={t("appointments.title")} value={title} onChangeText={setTitle} maxLength={200}/>
+  <Input label={t("appointments.titleField")} value={title} onChangeText={setTitle} maxLength={200}/>
   <View style={styles.group}><AppText variant="bodyStrong" tKey="appointments.category"/><View style={styles.chips}>{APPOINTMENT_CATEGORIES.map(v=><Chip key={v} label={t(`appointments.category.${v}`)} selected={category===v} onPress={()=>setCategory(v)}/>)}</View></View>
   <Input label={t("appointments.location")} value={location} onChangeText={setLocation} maxLength={300}/>
   <Input label={t("appointments.date")} value={date} onChangeText={setDate} placeholder="YYYY-MM-DD"/>

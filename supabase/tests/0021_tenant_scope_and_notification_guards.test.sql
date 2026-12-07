@@ -43,26 +43,26 @@ select throws_ok(
 
 
 select throws_ok(
-  $insert into public.post_comments (family_id, post_id, author_id, content)
+  $cmd$insert into public.post_comments (family_id, post_id, author_id, content)
     values (
       'a0210000-0000-4000-8000-000000000020',
       'a0210000-0000-4000-8000-000000000100',
       'a0210000-0000-4000-8000-000000000002',
       'Cross-family comment'
-    )$,
+    )$cmd$,
   'P0001',
   'post_comments family must match its post',
   'a comment cannot reference a post in another family'
 );
 
 select throws_ok(
-  $insert into public.post_media
+  $cmd$insert into public.post_media
     (family_id, post_id, media_type, storage_path, mime_type)
     values (
       'a0210000-0000-4000-8000-000000000020',
       'a0210000-0000-4000-8000-000000000100',
       'image', 'a0210000-0000-4000-8000-000000000020/photo.jpg', 'image/jpeg'
-    )$,
+    )$cmd$,
   'P0001',
   'post_media family must match its post',
   'post media cannot reference a post in another family'
@@ -77,14 +77,14 @@ values (
 );
 
 select throws_ok(
-  $insert into public.task_assignments
+  $cmd$insert into public.task_assignments
     (family_id, task_id, user_id, assigned_by)
     values (
       'a0210000-0000-4000-8000-000000000020',
       'a0210000-0000-4000-8000-000000000300',
       'a0210000-0000-4000-8000-000000000002',
       'a0210000-0000-4000-8000-000000000002'
-    )$,
+    )$cmd$,
   'P0001',
   'task assignment family must match its task',
   'a task assignment cannot point to a task in another family'
@@ -99,13 +99,13 @@ values (
 );
 
 select throws_ok(
-  $insert into public.medication_schedules
+  $cmd$insert into public.medication_schedules
     (family_id, medication_id, time_of_day)
     values (
       'a0210000-0000-4000-8000-000000000020',
       'a0210000-0000-4000-8000-000000000400',
       '08:00'
-    )$,
+    )$cmd$,
   'P0001',
   'medication schedule family must match its medication',
   'a medication schedule cannot cross family boundaries'
@@ -120,7 +120,7 @@ values (
 );
 
 select throws_ok(
-  $insert into public.family_memories
+  $cmd$insert into public.family_memories
     (family_id, album_id, media_type, title, created_by)
     values (
       'a0210000-0000-4000-8000-000000000020',
@@ -128,7 +128,7 @@ select throws_ok(
       'note',
       'Cross-family memory',
       'a0210000-0000-4000-8000-000000000002'
-    )$,
+    )$cmd$,
   'P0001',
   'memory album must belong to the same family',
   'a memory cannot be attached to another family album'

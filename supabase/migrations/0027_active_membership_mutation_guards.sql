@@ -294,3 +294,49 @@ create policy memories_delete on public.family_memories
     app.is_family_member(family_id)
     and (created_by = auth.uid() or app.is_family_admin(family_id))
   );
+
+
+-- Storage mutations are revoked as soon as family membership ends as well.
+drop policy if exists family_media_insert on storage.objects;
+create policy family_media_insert on storage.objects
+  for insert with check (
+    bucket_id = 'family-media'
+    and exists (
+      select 1
+      from public.family_posts p
+      where p.id::text = (storage.foldername(name))[2]
+        and p.family_id::text = (storage.foldername(name))[1]
+        and app.is_family_member(p.family_id)
+        and (p.author_id = auth.uid() or app.is_family_admin(p.family_id))
+    )
+  );
+
+drop policy if exists family_media_delete on storage.objects;
+create policy family_media_delete on storage.objects
+  for delete using (
+    bucket_id = 'family-media'
+    and (
+      exists (
+        select 1
+        from public.family_posts p
+        where p.id::text = (storage.foldername(name))[2]
+          and p.family_id::text = (storage.foldername(name))[1]
+          and app.is_family_member(p.family_id)
+          and (p.author_id = auth.uid() or app.is_family_admin(p.family_id))
+      )
+      or exists (
+        select 1
+        from public.family_memories m
+        where m.storage_path = name
+          and app.is_family_member(m.family_id)
+          and (m.created_by = auth.uid() or app.is_family_admin(m.family_id))
+      )
+      or exists (
+        select 1
+        from public.family_albums a
+        where a.cover_path = name
+          and app.is_family_member(a.family_id)
+          and (a.created_by = auth.uid() or app.is_family_admin(a.family_id))
+      )
+    )
+  );

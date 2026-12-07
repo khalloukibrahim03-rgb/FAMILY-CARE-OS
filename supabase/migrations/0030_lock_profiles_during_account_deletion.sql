@@ -136,10 +136,6 @@ begin
     if not found then
       raise exception 'profile not found';
     end if;
-    if v_profile_pending then
-      raise exception 'account_deletion_in_progress';
-    end if;
-
     select deletion_pending into v_deletion_pending
     from public.families
     where id = new.family_id
@@ -149,6 +145,9 @@ begin
     end if;
     if v_deletion_pending then
       raise exception 'family_deletion_in_progress';
+    end if;
+    if v_profile_pending then
+      raise exception 'account_deletion_in_progress';
     end if;
 
     if new.role = 'owner' then
@@ -172,16 +171,15 @@ begin
     from public.profiles
     where id = old.user_id
     for update;
-    if found and v_profile_pending then
-      raise exception 'account_deletion_in_progress';
-    end if;
-
     select deletion_pending into v_deletion_pending
     from public.families
     where id = old.family_id
     for update;
     if found and v_deletion_pending then
       raise exception 'family_deletion_in_progress';
+    end if;
+    if found and v_profile_pending then
+      raise exception 'account_deletion_in_progress';
     end if;
 
     if new.role = 'owner' and old.role <> 'owner' then
@@ -215,7 +213,13 @@ begin
       return old;
     end if;
 
-    perform 1 from public.families where id = old.family_id for update;
+    select deletion_pending into v_deletion_pending
+    from public.families
+    where id = old.family_id
+    for update;
+    if found and v_deletion_pending then
+      raise exception 'family_deletion_in_progress';
+    end if;
     if old.role = 'owner' then
       select exists (
         select 1 from public.family_members

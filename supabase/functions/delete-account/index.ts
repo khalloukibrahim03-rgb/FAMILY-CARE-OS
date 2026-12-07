@@ -28,6 +28,77 @@ async function purgePrefix(admin: SupabaseClient, bucket: string, prefix: string
   throw new Error(`could_not_empty_storage_prefix:${bucket}/${prefix}`);
 }
 
+// Profile deletion cascades through the user's authored posts, memories and
+// albums. Their family-media objects must be removed first, including objects
+// in shared families that are not being deleted with the account.
+async function collectOwnedFamilyMediaPaths(
+  admin: SupabaseClient,
+  userId: string,
+): Promise<string[]> {
+  const paths = new Set<string>();
+
+  const addPath = (path: string | null, familyId: string, source: string) => {
+    if (!path) return;
+    // Never let a corrupted row make this service-role function delete an
+    // object from a different family's folder.
+    if (path.split("/")[0] !== familyId) {
+      throw new Error(`invalid_family_media_path:${source}:${familyId}`);
+    }
+    paths.add(path);
+  };
+
+  const { data: posts, error: postsError } = await admin
+    .from("family_posts")
+    .select("id")
+    .eq("author_id", userId);
+  if (postsError) throw postsError;
+
+  const postIds = (posts ?? []).map((post: { id: string }) => post.id);
+  if (postIds.length > 0) {
+    const { data: media, error: mediaError } = await admin
+      .from("post_media")
+      .select("family_id, storage_path")
+      .in("post_id", postIds);
+    if (mediaError) throw mediaError;
+    for (const row of media ?? []) {
+      addPath(row.storage_path, row.family_id, "post_media");
+    }
+  }
+
+  const { data: memories, error: memoriesError } = await admin
+    .from("family_memories")
+    .select("family_id, storage_path")
+    .eq("created_by", userId)
+    .not("storage_path", "is", null);
+  if (memoriesError) throw memoriesError;
+  for (const row of memories ?? []) {
+    addPath(row.storage_path, row.family_id, "family_memories");
+  }
+
+  const { data: albums, error: albumsError } = await admin
+    .from("family_albums")
+    .select("family_id, cover_path")
+    .eq("created_by", userId)
+    .not("cover_path", "is", null);
+  if (albumsError) throw albumsError;
+  for (const row of albums ?? []) {
+    addPath(row.cover_path, row.family_id, "family_albums");
+  }
+
+  return [...paths];
+}
+
+async function removeObjectPaths(
+  admin: SupabaseClient,
+  bucket: string,
+  paths: string[],
+): Promise<void> {
+  for (let offset = 0; offset < paths.length; offset += 100) {
+    const { error } = await admin.storage.from(bucket).remove(paths.slice(offset, offset + 100));
+    if (error) throw error;
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return preflight();
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -72,9 +143,13 @@ Deno.serve(async (req: Request) => {
   }
 
   // Phase 2: purge private objects before deleting any owning database rows.
+  // Remove individually owned media in shared families, then remove complete
+  // prefixes for eligible empty families owned by the departing account.
   try {
     await purgePrefix(admin, "avatars", user.id);
     await purgePrefix(admin, "feedback-screenshots", user.id);
+    const ownedMediaPaths = await collectOwnedFamilyMediaPaths(admin, user.id);
+    await removeObjectPaths(admin, "family-media", ownedMediaPaths);
     for (const familyId of (familyIds ?? []) as string[]) {
       await purgePrefix(admin, "family-media", familyId);
     }

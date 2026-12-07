@@ -139,7 +139,10 @@ export const frStrings: Partial<Dictionary> = {
   "calendar.once": "Répétition : jamais",
   "calendar.yearly": "Répétition : chaque année",
   "calendar.yearlyBadge": "Annuel",
-  "calendar.notes": "Notes",\n  "calendar.deleteEvent": "Supprimer l’événement",\n  "calendar.deleteTitle": "Supprimer cet événement familial ?",\n  "calendar.deleteConfirm": "Cet événement sera supprimé du calendrier familial partagé.",
+  "calendar.notes": "Notes",
+  "calendar.deleteEvent": "Supprimer l’événement",
+  "calendar.deleteTitle": "Supprimer cet événement familial ?",
+  "calendar.deleteConfirm": "Cet événement sera supprimé du calendrier familial partagé.",
   "nav.memories": "Souvenirs",
   "nav.calendar": "Calendrier familial",
 };

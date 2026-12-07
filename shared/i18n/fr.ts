@@ -244,4 +244,10 @@ export const frStrings: Partial<Dictionary> = {
   "parent.requestsEmpty": "Vous n’avez aucune demande en cours.",
   "council.loadError": "Impossible de charger le fil familial. Vérifiez votre connexion et réessayez.",
   "council.retry": "Réessayer",
+  "medications.loadError": "Impossible de charger la liste des médicaments. Aucune information n’a été modifiée.",
+  "medications.historyLoading": "Vérification de l’historique des prises du jour…",
+  "medications.historyError": "Impossible de vérifier l’historique des prises. L’enregistrement est suspendu pour éviter les doublons.",
+  "medications.retry": "Réessayer",
+  "appointments.loadError": "Impossible de charger les rendez-vous familiaux. Aucune information n’a été modifiée.",
+  "appointments.retry": "Réessayer",
 };

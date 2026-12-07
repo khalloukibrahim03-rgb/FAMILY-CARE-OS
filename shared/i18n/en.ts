@@ -431,7 +431,7 @@ export const en = {
   "calendar.once": "Repeats: never",
   "calendar.yearly": "Repeats: every year",
   "calendar.yearlyBadge": "Yearly",
-  "calendar.notes": "Notes",
+  "calendar.notes": "Notes",\n  "calendar.deleteEvent": "Delete event",\n  "calendar.deleteTitle": "Delete this family event?",\n  "calendar.deleteConfirm": "This event will be removed from the shared family calendar.",
   "nav.memories": "Memory Vault",
   "nav.calendar": "Family Calendar",
 } as const;

@@ -91,6 +91,12 @@ from a family loses access to their former posts and can no longer edit or
 delete records they previously authored or were assigned. The same rule
 applies to family media mutations.
 
+Migration `0028_invitation_membership_integrity.sql` prevents duplicate
+invitations to current family members and prevents an older pending invitation
+from downgrading a member who was added before they accepted it. Acceptance
+locks the invitation row and uses conflict-safe insertion without replacing
+an existing member's role or permissions.
+
 The account-deletion Edge Function also removes media attached to the
 departing user's authored posts, memories and albums in shared families
 before profile deletion cascades remove those rows. It validates that each
@@ -108,8 +114,9 @@ Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
 `0023_rls_family_isolation.test.sql`,
 `0024_care_request_admin_claims.test.sql`,
 `0025_audit_log_data_minimization.test.sql`,
-`0026_family_media_object_authorization.test.sql`, and
-`0027_active_membership_mutation_guards.test.sql`. GitHub Actions runs
+`0026_family_media_object_authorization.test.sql`,
+`0027_active_membership_mutation_guards.test.sql`, and
+`0028_invitation_membership_integrity.test.sql`. GitHub Actions runs
 TypeScript/unit checks and the database migration + pgTAP suite against an
 isolated local Supabase stack. Hosted Supabase remains untouched until the
 full review is complete.

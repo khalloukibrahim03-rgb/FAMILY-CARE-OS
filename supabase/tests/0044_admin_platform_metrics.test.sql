@@ -10,8 +10,19 @@ select ok(
   'anonymous users cannot invoke the aggregate metrics RPC'
 );
 select ok(
-  not has_function_privilege('public', 'public.get_admin_metrics()', 'EXECUTE'),
-  'PUBLIC cannot invoke the aggregate metrics RPC'
+  not exists (
+    select 1
+    from pg_proc p,
+         aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) privilege
+    where p.oid = 'public.get_admin_metrics()'::regprocedure
+      and privilege.grantee = 0
+      and privilege.privilege_type = 'EXECUTE'
+  ),
+  'PUBLIC has no execute grant on the aggregate metrics RPC'
+);
+select ok(
+  (select prosecdef from pg_proc where oid = 'public.get_admin_metrics()'::regprocedure),
+  'the aggregate metrics RPC runs with its reviewed security-definer boundary'
 );
 
 insert into auth.users (

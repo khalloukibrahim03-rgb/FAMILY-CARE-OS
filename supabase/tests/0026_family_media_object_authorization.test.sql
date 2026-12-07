@@ -1,0 +1,132 @@
+begin;
+select * from no_plan();
+
+insert into auth.users (
+  id, aud, role, email, encrypted_password,
+  email_confirmed_at, created_at, updated_at
+) values
+  ('a0260000-0000-4000-8000-000000000001',
+   'authenticated', 'authenticated', 'media-owner@example.invalid',
+   '', now(), now(), now()),
+  ('a0260000-0000-4000-8000-000000000002',
+   'authenticated', 'authenticated', 'media-member@example.invalid',
+   '', now(), now(), now());
+
+insert into public.families (id, name)
+values ('a0260000-0000-4000-8000-000000000010', 'Media privacy test');
+
+insert into public.family_members (family_id, user_id, role)
+values
+  ('a0260000-0000-4000-8000-000000000010',
+   'a0260000-0000-4000-8000-000000000001', 'owner'),
+  ('a0260000-0000-4000-8000-000000000010',
+   'a0260000-0000-4000-8000-000000000002', 'member');
+
+insert into public.family_posts (id, family_id, author_id, content, visibility)
+values
+  ('a0260000-0000-4000-8000-000000000101',
+   'a0260000-0000-4000-8000-000000000010',
+   'a0260000-0000-4000-8000-000000000001', 'Family-visible post', 'family'),
+  ('a0260000-0000-4000-8000-000000000102',
+   'a0260000-0000-4000-8000-000000000010',
+   'a0260000-0000-4000-8000-000000000001', 'Admin-only post', 'admins');
+
+insert into public.post_media
+  (id, post_id, family_id, media_type, storage_path, mime_type)
+values
+  ('a0260000-0000-4000-8000-000000000201',
+   'a0260000-0000-4000-8000-000000000101',
+   'a0260000-0000-4000-8000-000000000010',
+   'image', 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg',
+   'image/jpeg'),
+  ('a0260000-0000-4000-8000-000000000202',
+   'a0260000-0000-4000-8000-000000000010',
+   'a0260000-0000-4000-8000-000000000010',
+   'image', 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000102/admin.jpg',
+   'image/jpeg');
+
+insert into storage.objects (bucket_id, name)
+values
+  ('family-media', 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg'),
+  ('family-media', 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000102/admin.jpg');
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claim.sub',
+  'a0260000-0000-4000-8000-000000000002',
+  true
+);
+
+select is(
+  (select count(*)::int from storage.objects
+   where bucket_id = 'family-media'
+     and name = 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000102/admin.jpg'),
+  0,
+  'ordinary family members cannot read admin-only post media'
+);
+
+select is(
+  (select count(*)::int from storage.objects
+   where bucket_id = 'family-media'
+     and name = 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg'),
+  1,
+  'family members can read media attached to family-visible posts'
+);
+
+delete from storage.objects
+where bucket_id = 'family-media'
+  and name = 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg';
+
+delete from public.post_media
+where id = 'a0260000-0000-4000-8000-000000000201';
+
+reset role;
+
+select is(
+  (select count(*)::int from storage.objects
+   where bucket_id = 'family-media'
+     and name = 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg'),
+  1,
+  'a family member cannot delete another member post media from Storage'
+);
+
+select is(
+  (select count(*)::int from public.post_media
+   where id = 'a0260000-0000-4000-8000-000000000201'),
+  1,
+  'a family member cannot delete another member post media metadata'
+);
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claim.sub',
+  'a0260000-0000-4000-8000-000000000001',
+  true
+);
+
+delete from storage.objects
+where bucket_id = 'family-media'
+  and name = 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg';
+
+delete from public.post_media
+where id = 'a0260000-0000-4000-8000-000000000201';
+
+reset role;
+
+select is(
+  (select count(*)::int from storage.objects
+   where bucket_id = 'family-media'
+     and name = 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg'),
+  0,
+  'the post author can delete their own media object'
+);
+
+select is(
+  (select count(*)::int from public.post_media
+   where id = 'a0260000-0000-4000-8000-000000000201'),
+  0,
+  'the post author can delete their own media metadata'
+);
+
+select * from finish();
+rollback;

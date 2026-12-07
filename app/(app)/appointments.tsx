@@ -19,7 +19,7 @@ export default function AppointmentsScreen(){
  const visible=useMemo(()=>(query.data??[]).filter(item=>{const future=new Date(item.appointmentAt).getTime()>=now;return filter==="upcoming"?item.status==="scheduled"&&future:item.status!=="scheduled"||!future;}),[query.data,filter,now]);
  async function change(item:AppointmentRow,status:AppointmentStatus){setBusyId(item.id);setError(false);try{await setAppointmentStatus(item.id,status);invalidate();}catch{setError(true);}finally{setBusyId(null);}}
  return <Screen><ScrollView contentContainerStyle={styles.content}>
-  <View style={styles.header}><AppText variant="display" tKey="appointments.title"/><AppText color="textSecondary" tKey="appointments.subtitle"/><Button title={t("appointments.new")} onPress={()=>router.push("/appointments-new")}/></View>
+  <View style={styles.header}><Button title={t("common.back")} variant="ghost" onPress={()=>router.back()}/><AppText variant="display" tKey="appointments.title"/><AppText color="textSecondary" tKey="appointments.subtitle"/><Button title={t("appointments.new")} onPress={()=>router.push("/appointments-new")}/></View>
   <View style={styles.filters}><Button size="md" variant={filter==="upcoming"?"secondary":"ghost"} title={t("appointments.upcoming")} onPress={()=>setFilter("upcoming")}/><Button size="md" variant={filter==="history"?"secondary":"ghost"} title={t("appointments.history")} onPress={()=>setFilter("history")}/></View>
   {error||query.isError?<AppText color="danger" tKey="common.error"/>:null}
   {query.isPending?<><Skeleton height={140} radius={theme.radius.l}/><Skeleton height={140} radius={theme.radius.l}/></>:!visible.length?<View style={styles.empty}><AppText color="textSecondary" tKey="appointments.empty"/></View>:visible.map(item=>{

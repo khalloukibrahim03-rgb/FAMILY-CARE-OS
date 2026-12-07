@@ -31,10 +31,23 @@ create trigger care_requests_claimant_guard
   for each row execute function app.require_claimant_for_claim();
 
 -- 2. The notification primary key is immutable; recipients may only mark read.
+create or replace function app.prevent_notification_id_change()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  if new.id is distinct from old.id then
+    raise exception 'id is immutable on notifications' using errcode = '23514';
+  end if;
+  return new;
+end;
+$;
+
 drop trigger if exists notifications_id_immutable on public.notifications;
 create trigger notifications_id_immutable
   before update on public.notifications
-  for each row execute function app.guard_immutable_columns('id');
+  for each row execute function app.prevent_notification_id_change();
 
 -- 3. Move internal feedback notes before dropping the submitter-readable columns.
 create table if not exists public.feedback_admin_notes (

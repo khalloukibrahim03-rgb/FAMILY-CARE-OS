@@ -38,6 +38,10 @@ begin
 end;
 $$;
 
+-- Remove the legacy BEFORE UPDATE trigger that silently rewrote role/permissions.
+-- Its trigger name sorts before this guard and would mask the intended error.
+drop trigger if exists family_members_guard_escalation on public.family_members;
+
 drop trigger if exists family_members_guard_update on public.family_members;
 create trigger family_members_guard_update
   before update on public.family_members

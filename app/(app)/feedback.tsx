@@ -190,6 +190,7 @@ export default function FeedbackScreen() {
             <AppText color="textSecondary" tKey="common.loading" />
           ) : history.isError ? (
             <AppText color="danger" tKey="feedback.historyError" />
+            <Button title={t("feedback.historyRetry")} variant="secondary" onPress={() => void history.refetch()} disabled={history.isFetching} />
           ) : history.data?.length ? (
             history.data.map((item) => (
               <View key={item.id} style={styles.historyItem}>

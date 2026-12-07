@@ -2,75 +2,74 @@
 
 **Closer Families. Better Care. Stronger Connections.**
 
-A private digital family ecosystem that connects elderly parents with their
-children and relatives, and coordinates everyday family responsibilities
-quietly in the background. Not a hospital app. Not a surveillance app.
-A digital family home.
+A private digital family ecosystem that connects parents with their children and relatives, and coordinates everyday family responsibilities quietly in the background. Not a hospital app. Not a surveillance app. A digital family home.
 
-## Status
+## Current baseline
 
-| Phase | Scope | Status |
-|---|---|---|
-| 1 | Architecture, repository, database, authentication | ✅ Implemented (backend pending live Supabase project) |
-| 2 | Onboarding, family creation, invitations, permissions | ✅ Implemented (pending live Supabase project) |
-| 3 | Family Council + Parent Home | ✅ Implemented (pending live Supabase project) |
-| 4 | Family Dashboard + coordination engine | ✅ Implemented (pending live Supabase project) |
-| 5 | Medications + appointments | ⏳ Planned |
-| 6 | Smart Nudge Engine + notifications | ⏳ Planned |
-| 7 | Memory Vault + calendar | ⏳ Planned |
-| 8 | Feedback & Suggestion Center | ⏳ Planned |
-| 9 | Subscription infrastructure (payments **disabled**) | ⏳ Planned |
-| 10 | Administration panel | ⏳ Planned |
-| 11 | Security, accessibility, testing, optimization | ⏳ Planned |
-| 12 | Android / iOS release preparation | ⏳ Planned |
+The work completed through the account-lifecycle/security-hardening milestone is now merged into `main`.
 
-The database schema for **all** phases already exists in
-`supabase/migrations/` — later phases build features on it rather than
-chasing the schema.
+| Area | Current status |
+|---|---|
+| Architecture, Expo app, authentication and onboarding | Implemented |
+| Families, invitations, roles and permissions | Implemented |
+| Family Council, Parent Home, feed and coordination | Implemented |
+| Medications and appointments | Implemented |
+| In-app notifications and scheduled reminder queue | Implemented; push/email delivery remains disabled |
+| Account export and deletion workflows | Implemented; real-account end-to-end validation remains |
+| Database security | Migrations 0001–0039 applied to the connected Supabase project; RLS and tenant-isolation tests included |
+| Feedback screen | Present; end-to-end abuse/rate-limit review remains |
+| Memory Vault and family calendar UI | Not yet complete |
+| Admin panel and store release preparation | Not yet complete |
+
+This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
 
 ## Quickstart
 
+Requires Node.js 24 and npm.
+
 ```bash
-npm install
-cp .env.example .env     # then fill in your Supabase project values
-npm run typecheck && npm test
-npm start                # Expo dev server (press w for web, or use Expo Go / a dev build)
+npm ci
+cp .env.example .env
+# Verify EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.
+npm run typecheck
+npm test -- --ci
+npm run export:web
+npm start
 ```
 
-## Required environment variables (client)
+For local database tests, Docker and the Supabase CLI are required:
 
-Create `.env` (never commit it):
+```bash
+npx supabase start
+npx supabase test db
+```
+
+## Environment
+
+The client requires:
 
 | Variable | Meaning |
 |---|---|
-| `EXPO_PUBLIC_SUPABASE_URL` | Hosted Supabase project URL |
-| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon (publishable) key |
+| `EXPO_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable key (legacy anon key is accepted) |
 
-The **service-role key must never** be placed in this app or in this repo.
-Payments are controlled server-side only and are **disabled by default**.
+Never put a Supabase secret/service-role key or database password in the app, `.env.example`, or any client-exposed variable.
 
-## Backend setup (one-time)
+## Connected backend
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the full walkthrough:
-create a Supabase project, link the CLI, `supabase db push` to apply the
-migrations in `supabase/migrations/`, and generate the typed client.
+The development baseline is connected to Supabase project `nazpagmkoayxpuiqdsov`. Migrations through `0039` are recorded as applied. The `delete-account` and `export-account` Edge Functions are deployed and require JWT verification.
 
-## Repository layout
+For a fresh environment, read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before applying migrations or deploying functions. Do not blindly replay migrations against the already-migrated hosted project.
 
-```
-app/                  Expo Router screens (routing only — thin)
-features/             feature modules: UI logic, hooks, API calls
-services/             Supabase client, typed DB schema, app config
-shared/               theme tokens, UI kit, i18n (en now; ar/fr ready)
-supabase/             SQL migrations, seed, Edge Functions
-docs/                 architecture, database, security, decisions, roadmap
-.github/workflows/    CI (typecheck + unit tests on every push/PR)
-```
+## Quality gates
 
-## Product principles (non-negotiable)
+GitHub Actions runs TypeScript checks, unit tests, web-export smoke tests, and Edge Function typechecks. The isolated Supabase pgTAP workflow runs on database-related pull requests and on pushes to `main`.
 
-1. The parent stays independent and respected — never monitored.
-2. Family data is private per family; RLS is the enforcement layer.
+## Product principles
+
+1. Parents stay independent and respected—never monitored.
+2. Family data is private per family; Postgres RLS is the enforcement layer.
 3. A missed check-in is a prompt, never proof of an emergency.
 4. Essential family communication is never paywalled.
 5. Payments remain disabled until the product owner explicitly enables them.
+6. Do not claim HIPAA compliance.

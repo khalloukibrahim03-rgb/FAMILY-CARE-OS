@@ -83,6 +83,22 @@ select ok(
   'prepared family is marked pending'
 );
 
+set local role authenticated;
+select set_config(
+  'request.jwt.claim.sub',
+  'a0200000-0000-4000-8000-000000000001',
+  true
+);
+select throws_ok(
+  $update public.families set deletion_pending = false
+    where id = 'a0200000-0000-4000-8000-000000000010'$,
+  '42501',
+  'deletion state is server-managed',
+  'family admins cannot clear the server-side deletion lock'
+);
+reset role;
+
+
 select throws_ok(
   $$insert into public.family_members (family_id, user_id, role)
     values (

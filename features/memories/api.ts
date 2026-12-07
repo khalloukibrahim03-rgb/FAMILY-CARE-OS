@@ -105,7 +105,6 @@ export async function createPhotoMemory(input: {
   if (!extension) throw new Error("unsupported_memory_photo_type");
 
   const response = await fetch(input.uri);
-  if (!response.ok) throw new Error("memory_photo_read_failed");
   const bytes = await response.arrayBuffer();
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_MEMORY_PHOTO_BYTES) {
     throw new Error("memory_photo_size_invalid");

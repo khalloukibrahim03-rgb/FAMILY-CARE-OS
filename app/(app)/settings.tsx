@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import { useSession } from "@/features/auth/hooks";
+import { useIsPlatformAdmin } from "@/features/admin/hooks";
 import { supabase } from "@/services/supabase/client";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -18,6 +19,7 @@ type ExportPayload = {
 
 export default function SettingsScreen() {
   const { session, signOut } = useSession();
+  const adminAccess = useIsPlatformAdmin();
   const [signingOut, setSigningOut] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -123,6 +125,18 @@ export default function SettingsScreen() {
         <AppText variant="body" color="textSecondary" tKey="settings.dataNote" />
         <Button title={t("settings.export")} variant="secondary" onPress={() => void exportAccountData()} loading={exporting} />
       </View>
+
+      {adminAccess.data === true ? (
+        <View style={styles.card}>
+          <AppText variant="heading" tKey="admin.title" />
+          <AppText variant="body" color="textSecondary" tKey="admin.subtitle" />
+          <Button
+            title={t("admin.open")}
+            variant="secondary"
+            onPress={() => router.push("/admin")}
+          />
+        </View>
+      ) : null}
 
       <Button
         title={t("auth.signOut")}

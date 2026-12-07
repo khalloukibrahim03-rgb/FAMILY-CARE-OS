@@ -68,4 +68,5 @@ export const frStrings: Partial<Dictionary> = {
   "appointments.error.invalidDuration": "La durée doit être comprise entre 5 et 1440 minutes.",
   "appointments.error.notesLength": "Les notes doivent contenir au maximum 1000 caractères.",
 
+  "medications.responsibleNone": "Aucun membre responsable",
 };

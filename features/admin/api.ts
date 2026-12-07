@@ -18,6 +18,12 @@ function throwIfError(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
 }
 
+export async function checkPlatformAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.rpc("is_platform_admin");
+  throwIfError(error);
+  return data;
+}
+
 export async function fetchAdminOverview(): Promise<AdminOverview> {
   const { data: isAdmin, error: authError } = await supabase.rpc("is_platform_admin");
   throwIfError(authError);

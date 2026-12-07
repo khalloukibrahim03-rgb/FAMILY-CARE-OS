@@ -395,6 +395,32 @@ create policy family_media_insert on storage.objects
     )
   );
 
+-- A database cascade must not discard media metadata while its Storage object
+-- still exists. App and Edge Function flows remove the object first.
+create or replace function app.guard_post_media_storage_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $media_guard$
+begin
+  if exists (
+    select 1
+    from storage.objects o
+    where o.bucket_id = 'family-media'
+      and o.name = old.storage_path
+  ) then
+    raise exception 'remove storage object before deleting media metadata';
+  end if;
+  return old;
+end;
+$media_guard$;
+
+drop trigger if exists post_media_storage_delete_guard on public.post_media;
+create trigger post_media_storage_delete_guard
+  before delete on public.post_media
+  for each row execute function app.guard_post_media_storage_delete();
+
 -- Profile-scoped buckets must also respect the account-deletion lock. This
 -- closes the race where a pending user could upload a new avatar or feedback
 -- screenshot after the Edge Function had already purged their folders.

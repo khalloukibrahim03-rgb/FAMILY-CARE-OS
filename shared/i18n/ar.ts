@@ -74,4 +74,5 @@ export const arStrings: Partial<Dictionary> = {
   "appointments.titleField": "عنوان الموعد",
 
   "appointments.timezoneHint": "تُعرض تواريخ المواعيد وأوقاتها وفق المنطقة الزمنية للعائلة.",
+  "appointments.error.nonexistentLocalTime": "هذا الوقت المحلي غير موجود بسبب تغيير التوقيت في المنطقة الزمنية للعائلة.",
 };

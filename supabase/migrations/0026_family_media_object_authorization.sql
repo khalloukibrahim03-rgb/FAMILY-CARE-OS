@@ -117,3 +117,36 @@ create policy post_media_insert on public.post_media
     )
     and (storage.foldername(storage_path))[1] = family_id::text
   );
+
+-- Keep the object path bound to the same post as its metadata row.
+create or replace function app.post_media_validate()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_parent_family uuid;
+  v_folders text[];
+begin
+  select family_id into v_parent_family
+  from public.family_posts where id = new.post_id;
+  if not found or v_parent_family is distinct from new.family_id then
+    raise exception 'post_media family must match its post';
+  end if;
+
+  v_folders := storage.foldername(new.storage_path);
+  if v_folders[1] is distinct from new.family_id::text then
+    raise exception 'post_media storage path must match its family';
+  end if;
+  if v_folders[2] is distinct from new.post_id::text then
+    raise exception 'post_media storage path must match its post';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists post_media_validate on public.post_media;
+create trigger post_media_validate
+  before insert or update on public.post_media
+  for each row execute function app.post_media_validate();

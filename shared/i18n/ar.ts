@@ -26,6 +26,8 @@ export const arStrings: Partial<Dictionary> = {
   "medications.responsible": "فرد العائلة المسؤول",
   "medications.recordDose": "تسجيل تناول الجرعة",
   "medications.recordedToday": "تم التسجيل اليوم",
+  "medications.noDoseToday": "لا توجد جرعة مجدولة لهذا اليوم.",
+  "medications.outsideDateRange": "هذا الدواء خارج نطاق تاريخ البدء والانتهاء.",
   "medications.noSchedule": "لا توجد أوقات ثابتة",
   "medications.markInactive": "إيقاف الدواء",
   "medications.markActive": "إعادة تفعيل الدواء",

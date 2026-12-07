@@ -89,3 +89,10 @@ export async function createFamilyEvent(input: {
   });
   if (error) throw error;
 }
+
+export async function deleteFamilyEvent(id: string): Promise<void> {
+  const { data, error } = await supabase.from("family_events")
+    .delete().eq("id", id).select("id").maybeSingle();
+  if (error) throw error;
+  if (!data) throw new Error("not_allowed");
+}

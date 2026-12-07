@@ -1,0 +1,98 @@
+import { supabase } from "@/services/supabase/client";
+
+export type MedicationSchedule = {
+  id: string; timeOfDay: string; daysOfWeek: string; dosage: string | null; isActive: boolean;
+};
+export type MedicationRow = {
+  id: string; familyId: string; name: string; dosage: string; instructions: string;
+  startDate: string; endDate: string | null; refillDueDate: string | null;
+  responsibleMemberId: string | null; responsibleName: string; createdBy: string;
+  isActive: boolean; schedules: MedicationSchedule[];
+};
+export type MedicationLogRow = {
+  id: string; medicationId: string; scheduleId: string | null; loggedBy: string;
+  loggedByName: string; scheduledFor: string | null; taken: boolean; note: string; loggedAt: string;
+};
+
+type RawMedicationRow = {
+  id: string; family_id: string; name: string; dosage: string; instructions: string;
+  start_date: string; end_date: string | null; refill_due_date: string | null;
+  responsible_member_id: string | null; created_by: string; is_active: boolean;
+  responsible: { full_name: string } | null;
+  schedules: { id: string; time_of_day: string; days_of_week: string; dosage: string | null; is_active: boolean }[] | null;
+};
+type RawMedicationLog = {
+  id: string; medication_id: string; schedule_id: string | null; logged_by: string;
+  scheduled_for: string | null; taken: boolean; note: string | null; logged_at: string;
+  logger: { full_name: string } | null;
+};
+
+export async function fetchMedications(familyId: string): Promise<MedicationRow[]> {
+  const { data, error } = await supabase.from("medications").select(
+    "id, family_id, name, dosage, instructions, start_date, end_date, refill_due_date, responsible_member_id, created_by, is_active, " +
+    "responsible:profiles!medications_responsible_member_id_fkey(full_name), " +
+    "schedules:medication_schedules(id, time_of_day, days_of_week, dosage, is_active)",
+  ).eq("family_id", familyId).order("is_active", { ascending: false }).order("name");
+  if (error) throw error;
+  return ((data ?? []) as unknown as RawMedicationRow[]).map((row) => ({
+    id: row.id, familyId: row.family_id, name: row.name, dosage: row.dosage,
+    instructions: row.instructions, startDate: row.start_date, endDate: row.end_date,
+    refillDueDate: row.refill_due_date, responsibleMemberId: row.responsible_member_id,
+    responsibleName: row.responsible?.full_name ?? "", createdBy: row.created_by,
+    isActive: row.is_active,
+    schedules: (row.schedules ?? []).filter((s) => s.is_active).sort((a,b) => a.time_of_day.localeCompare(b.time_of_day)).map((s) => ({
+      id: s.id, timeOfDay: s.time_of_day.slice(0,5), daysOfWeek: s.days_of_week, dosage: s.dosage, isActive: s.is_active,
+    })),
+  }));
+}
+
+export async function fetchMedicationLogs(familyId: string): Promise<MedicationLogRow[]> {
+  const { data, error } = await supabase.from("medication_logs").select(
+    "id, medication_id, schedule_id, logged_by, scheduled_for, taken, note, logged_at, logger:profiles!medication_logs_logged_by_fkey(full_name)",
+  ).eq("family_id", familyId).order("logged_at", { ascending: false }).limit(60);
+  if (error) throw error;
+  return ((data ?? []) as unknown as RawMedicationLog[]).map((row) => ({
+    id: row.id, medicationId: row.medication_id, scheduleId: row.schedule_id,
+    loggedBy: row.logged_by, loggedByName: row.logger?.full_name ?? "",
+    scheduledFor: row.scheduled_for, taken: row.taken, note: row.note ?? "", loggedAt: row.logged_at,
+  }));
+}
+
+export async function createMedication(input: {
+  familyId: string; userId: string; name: string; dosage: string; instructions: string;
+  startDate: string; endDate: string | null; responsibleMemberId: string | null; scheduleTimes: string[];
+}): Promise<void> {
+  const { data, error } = await supabase.from("medications").insert({
+    family_id: input.familyId, created_by: input.userId, name: input.name,
+    dosage: input.dosage, instructions: input.instructions, start_date: input.startDate,
+    end_date: input.endDate, responsible_member_id: input.responsibleMemberId,
+  }).select("id").single();
+  if (error) throw error;
+  if (!input.scheduleTimes.length) return;
+  const { error: scheduleError } = await supabase.from("medication_schedules").insert(
+    input.scheduleTimes.map((time) => ({
+      medication_id: data.id, family_id: input.familyId, time_of_day: time,
+      days_of_week: "1,2,3,4,5,6,7", dosage: input.dosage || null,
+    })),
+  );
+  if (scheduleError) {
+    await supabase.from("medications").delete().eq("id", data.id);
+    throw scheduleError;
+  }
+}
+
+export async function recordMedicationDose(input: {
+  medicationId: string; scheduleId: string | null; familyId: string; userId: string; note?: string;
+}): Promise<void> {
+  const { error } = await supabase.from("medication_logs").insert({
+    medication_id: input.medicationId, schedule_id: input.scheduleId,
+    family_id: input.familyId, logged_by: input.userId,
+    scheduled_for: new Date().toISOString(), taken: true, note: input.note ?? "",
+  });
+  if (error) throw error;
+}
+
+export async function setMedicationActive(id: string, isActive: boolean): Promise<void> {
+  const { error } = await supabase.from("medications").update({ is_active: isActive }).eq("id", id);
+  if (error) throw error;
+}

@@ -90,8 +90,7 @@ select set_config(
   true
 );
 select throws_ok(
-  $update public.families set deletion_pending = false
-    where id = 'a0200000-0000-4000-8000-000000000010'$,
+  'update public.families set deletion_pending = false where id = ''a0200000-0000-4000-8000-000000000010''',
   '42501',
   'deletion state is server-managed',
   'family admins cannot clear the server-side deletion lock'
@@ -112,9 +111,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $cmd$select public.finalize_account_deletion(
-    'a0200000-0000-4000-8000-000000000001'
-  )$,
+  'select public.finalize_account_deletion(''a0200000-0000-4000-8000-000000000001'')',
   'finalizing account deletion removes the eligible family and its owner membership'
 );
 

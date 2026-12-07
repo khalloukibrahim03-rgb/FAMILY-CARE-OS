@@ -10,6 +10,8 @@ alter table public.profiles
 -- workflow. Service-role Auth deletion still cascades through this table.
 drop policy if exists profiles_delete on public.profiles;
 revoke delete on public.profiles from public, anon, authenticated;
+-- Auth deletes users through its internal role; preserve the FK cascade path.
+grant delete on public.profiles to service_role, supabase_auth_admin;
 
 create or replace function app.guard_profile_deletion_state()
 returns trigger

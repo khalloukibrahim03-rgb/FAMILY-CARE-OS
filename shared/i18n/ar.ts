@@ -245,4 +245,10 @@ export const arStrings: Partial<Dictionary> = {
   "parent.requestsEmpty": "ليس لديك أي طلبات مفتوحة حالياً.",
   "council.loadError": "تعذر تحميل منشورات العائلة. تحقق من الاتصال وحاول مجدداً.",
   "council.retry": "حاول مجدداً",
+  "medications.loadError": "تعذر تحميل قائمة الأدوية. لم يتم تغيير أي معلومات عن الأدوية.",
+  "medications.historyLoading": "جارٍ التحقق من سجل جرعات اليوم…",
+  "medications.historyError": "تعذر التحقق من سجل الجرعات. أوقفنا تسجيل الجرعات مؤقتاً لتجنب التكرار.",
+  "medications.retry": "حاول مجدداً",
+  "appointments.loadError": "تعذر تحميل مواعيد العائلة. لم يتم تغيير أي معلومات عن المواعيد.",
+  "appointments.retry": "حاول مجدداً",
 };

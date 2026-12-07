@@ -52,6 +52,21 @@ export const en = {
   "nav.parent": "Parent Home",
   "nav.feedback": "Your Voice Matters",
   "nav.settings": "Settings",
+  "nav.notifications": "Notifications",
+
+  "notifications.title": "Notifications",
+  "notifications.subtitle": "A private timeline of updates for your family.",
+  "notifications.unread": "unread",
+  "notifications.markAllRead": "Mark all as read",
+  "notifications.markRead": "Mark as read",
+  "notifications.read": "Read",
+  "notifications.empty": "You're all caught up",
+  "notifications.emptyNote": "New family reminders and updates will appear here.",
+  "notifications.error": "We couldn't update this notification. Please try again.",
+  "notifications.type.medication": "Medication reminder",
+  "notifications.type.appointment": "Appointment reminder",
+  "notifications.type.checkin": "Check-in reminder",
+  "notifications.type.general": "Family update",
 
   "dashboard.title": "Family Dashboard",
   "dashboard.phaseNote":

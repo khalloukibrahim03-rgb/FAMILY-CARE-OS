@@ -623,9 +623,9 @@ export type Database = {
         ];
       };
       medication_logs: {
-        Row: { id:string; medication_id:string; schedule_id:string|null; family_id:string; logged_by:string; scheduled_for:string|null; taken:boolean; note:string; logged_at:string };
-        Insert: { medication_id:string; schedule_id?:string|null; family_id:string; logged_by:string; scheduled_for?:string|null; taken:boolean; note?:string };
-        Update: { taken?:boolean; note?:string };
+        Row: { id:string; medication_id:string; schedule_id:string|null; family_id:string; logged_by:string; scheduled_for:string|null; taken:boolean; note:string|null; logged_at:string };
+        Insert: { medication_id:string; schedule_id?:string|null; family_id:string; logged_by:string; scheduled_for?:string|null; taken:boolean; note?:string|null };
+        Update: { taken?:boolean; note?:string|null };
         Relationships: [
           { foreignKeyName:"medication_logs_medication_id_fkey"; columns:["medication_id"]; isOneToOne:false; referencedRelation:"medications"; referencedColumns:["id"] },
           { foreignKeyName:"medication_logs_schedule_id_fkey"; columns:["schedule_id"]; isOneToOne:false; referencedRelation:"medication_schedules"; referencedColumns:["id"] },

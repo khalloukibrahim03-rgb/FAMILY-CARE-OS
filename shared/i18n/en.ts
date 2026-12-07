@@ -434,7 +434,7 @@ export const en = {
 
   "memories.title": "Family Memory Vault",
   "memories.subtitle": "Keep meaningful family moments and notes together.",
-  "memories.textOnlyNote": "This first release stores private text memories. Photo and video uploads will be added after the media workflow is validated.",
+  "memories.textOnlyNote": "Save a text memory or attach a private photo. Photos are visible only to members of your family space.",
   "memories.new": "Add a memory",
   "memories.newTitle": "Save a family memory",
   "memories.titleField": "Memory title",
@@ -470,6 +470,12 @@ export const en = {
   "calendar.deleteConfirm": "This event will be removed from the shared family calendar.",
   "nav.memories": "Memory Vault",
   "nav.calendar": "Family Calendar",
+
+  "memories.choosePhoto": "Choose a photo",
+  "memories.removePhoto": "Remove photo",
+  "memories.photoCaption": "Add a photo (optional)",
+  "memories.photoLimit": "Private JPG, PNG, WebP or HEIC photo, up to 10 MB.",
+  "memories.photoError": "We couldn't attach or upload that photo. Check permissions and try again.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

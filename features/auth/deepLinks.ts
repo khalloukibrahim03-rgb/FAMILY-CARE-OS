@@ -17,9 +17,10 @@ export function getAuthCallbackParams(url: string): {
   code?: string;
 } {
   const parsed = ExpoLinking.parse(url);
-  const fragmentParams = new URLSearchParams(
-    (parsed.fragment ?? "").replace(/^[#?]/, ""),
-  );
+  // Expo's ParsedURL type omits the fragment, so read it from the raw URL.
+  const hashIndex = url.indexOf("#");
+  const fragment = hashIndex >= 0 ? url.slice(hashIndex + 1) : "";
+  const fragmentParams = new URLSearchParams(fragment.replace(/^[#?]/, ""));
   const read = (key: string): string | undefined => {
     const value = parsed.queryParams?.[key];
     if (typeof value === "string" && value.length > 0) return value;

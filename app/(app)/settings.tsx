@@ -1,19 +1,26 @@
-// Account settings: session info + working sign-out; deletion ships with
-// onboarding (Phase 2) via the delete-account Edge Function.
-import { StyleSheet, View } from "react-native";
+import { Alert, Platform, Share, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 import { useState } from "react";
 
 import { useSession } from "@/features/auth/hooks";
+import { supabase } from "@/services/supabase/client";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
+type ExportPayload = {
+  exported_at: string;
+  account: Record<string, unknown> | null;
+  family_data: Record<string, unknown[]>;
+};
+
 export default function SettingsScreen() {
   const { session, signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   async function doSignOut() {
     setSigningOut(true);
@@ -23,6 +30,66 @@ export default function SettingsScreen() {
     } finally {
       setSigningOut(false);
     }
+  }
+
+  async function exportAccountData() {
+    setExporting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke<ExportPayload>("export-account", {
+        body: {},
+      });
+      if (error) throw error;
+      if (!data) throw new Error("empty_export");
+      const json = JSON.stringify(data, null, 2);
+      const filename = `family-care-os-export-${new Date().toISOString().slice(0, 10)}.json`;
+
+      if (Platform.OS === "web") {
+        const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      } else {
+        await Share.share({ title: filename, message: json });
+      }
+      Alert.alert(t("settings.exportReady"), t("settings.exportReadyNote"));
+    } catch {
+      Alert.alert(t("common.error"), t("settings.exportError"));
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function performAccountDeletion() {
+    setDeleting(true);
+    try {
+      const { error } = await supabase.functions.invoke("delete-account", { body: {} });
+      if (error) {
+        const message = String((error as { message?: string }).message ?? "");
+        if (/ownership_transfer_required|409/.test(message)) {
+          Alert.alert(t("settings.deleteTransferTitle"), t("settings.deleteTransferNote"));
+          return;
+        }
+        throw error;
+      }
+      await supabase.auth.signOut({ scope: "local" });
+      router.replace("/sign-in");
+    } catch {
+      Alert.alert(t("common.error"), t("settings.deleteError"));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  function confirmAccountDeletion() {
+    Alert.alert(t("settings.deleteConfirmTitle"), t("settings.deleteConfirmNote"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("settings.deleteConfirmAction"), style: "destructive", onPress: () => void performAccountDeletion() },
+    ]);
   }
 
   return (
@@ -38,8 +105,14 @@ export default function SettingsScreen() {
       <View style={styles.card}>
         <AppText variant="heading" tKey="settings.language" />
         <AppText variant="body" color="textSecondary">
-          English · العربية · Français (coming soon)
+          English · العربية · Français
         </AppText>
+      </View>
+
+      <View style={styles.card}>
+        <AppText variant="heading" tKey="settings.dataTitle" />
+        <AppText variant="body" color="textSecondary" tKey="settings.dataNote" />
+        <Button title={t("settings.export")} variant="secondary" onPress={() => void exportAccountData()} loading={exporting} />
       </View>
 
       <Button
@@ -50,9 +123,15 @@ export default function SettingsScreen() {
         accessibilityLabel={t("auth.signOut")}
       />
 
-      <View style={styles.note}>
-        <AppText variant="bodyStrong" tKey="settings.deleteAccount" />
+      <View style={styles.dangerCard}>
+        <AppText variant="heading" tKey="settings.deleteAccount" />
         <AppText variant="caption" color="textSecondary" tKey="settings.deleteAccountNote" />
+        <Button
+          title={t("settings.deleteConfirmAction")}
+          variant="danger"
+          onPress={confirmAccountDeletion}
+          loading={deleting}
+        />
       </View>
     </Screen>
   );
@@ -68,11 +147,13 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
     marginVertical: theme.spacing.s,
   },
-  note: {
-    backgroundColor: theme.colors.beige,
+  dangerCard: {
+    backgroundColor: theme.colors.dangerSoft,
     borderRadius: theme.radius.l,
+    borderWidth: 1,
+    borderColor: theme.colors.danger,
     padding: theme.spacing.m,
-    marginTop: theme.spacing.s,
     gap: theme.spacing.xs,
+    marginTop: theme.spacing.s,
   },
 });

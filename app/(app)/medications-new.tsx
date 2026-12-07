@@ -28,8 +28,8 @@ export default function NewMedicationScreen(){
   <Input label={t("medications.times")} value={times} onChangeText={setTimes} placeholder="08:00, 20:00"/>
   <AppText variant="caption" color="textSecondary" tKey="medications.timesHint"/>
   <View style={styles.group}><AppText variant="bodyStrong" tKey="medications.responsible"/><View style={styles.chips}>
-   {members.map(m=><Chip key={m.user_id} label={m.display_name||m.profile?.full_name||t("roles.member")} selected={responsible===m.user_id} onPress={()=>setResponsible(m.user_id)}/>)}
-   <Chip label={t("medications.responsibleNone")} selected={responsible===null} onPress={()=>setResponsible(null)}/>
+   {selectableMembers.map(m=><Chip key={m.user_id} label={m.display_name||m.profile?.full_name||t("roles.member")} selected={responsible===m.user_id} onPress={()=>setResponsible(m.user_id)}/>)}
+   {canAssignOthers?<Chip label={t("medications.responsibleNone")} selected={responsible===null} onPress={()=>setResponsible(null)}/>:null}
   </View></View>
   {error?<AppText color="danger" accessibilityLiveRegion="polite">{t(error)}</AppText>:null}
   <Button title={t("medications.create")} loading={busy} disabled={busy} onPress={()=>void submit()}/>

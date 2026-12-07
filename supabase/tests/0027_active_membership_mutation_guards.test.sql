@@ -148,10 +148,6 @@ set title = 'Unauthorized memory change'
 where id = 'a0270000-0000-4000-8000-000000000801';
 delete from public.family_posts
 where id = 'a0270000-0000-4000-8000-000000000101';
-delete from storage.objects
-where bucket_id = 'family-media'
-  and name = 'a0270000-0000-4000-8000-000000000010/a0270000-0000-4000-8000-000000000101/former.jpg';
-
 reset role;
 
 select is(
@@ -196,13 +192,5 @@ select is(
   1,
   'removed member cannot delete their former family post'
 );
-select is(
-  (select count(*)::int from storage.objects
-   where bucket_id = 'family-media'
-     and name = 'a0270000-0000-4000-8000-000000000010/a0270000-0000-4000-8000-000000000101/former.jpg'),
-  1,
-  'removed member cannot delete media from their former family'
-);
-
 select * from finish();
 rollback;

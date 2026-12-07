@@ -96,9 +96,10 @@ select throws_ok(
 );
 
 select lives_ok(
-  $$delete from public.families
-    where id = 'a0200000-0000-4000-8000-000000000010'$$,
-  'deleting an empty family cascades through its owner membership'
+  $select public.finalize_account_deletion(
+    'a0200000-0000-4000-8000-000000000001'
+  )$,
+  'finalizing account deletion removes the eligible family and its owner membership'
 );
 
 select is(

@@ -1,0 +1,58 @@
+import { useMemo } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useMyFamily } from "@/features/family/hooks";
+import { useAppointments } from "@/features/appointments/hooks";
+import { useFamilyEvents } from "@/features/memories/hooks";
+import { t } from "@/shared/i18n";
+import { theme } from "@/shared/theme";
+import { Button } from "@/shared/ui/Button";
+import { Screen } from "@/shared/ui/Screen";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { AppText } from "@/shared/ui/Text";
+import { formatDateTimeInTimeZone, todayInTimeZone } from "@/shared/utils/timezone";
+
+export default function FamilyCalendarScreen() {
+  const router = useRouter();
+  const { family } = useMyFamily();
+  const familyId = family?.family.id;
+  const timezone = family?.family.timezone ?? "UTC";
+  const appointments = useAppointments(familyId);
+  const events = useFamilyEvents(familyId);
+  const today = todayInTimeZone(timezone);
+  const items = useMemo(() => [
+    ...(appointments.data ?? []).filter(x => x.status !== "cancelled").map(x => ({
+      id: x.id, title: x.title, date: x.appointmentAt, type: "appointment" as const,
+      detail: x.location,
+    })),
+    ...(events.data ?? []).map(x => ({
+      id: x.id, title: x.title, date: x.eventDate, type: "event" as const, detail: x.notes,
+    })),
+  ].sort((a, b) => a.date.localeCompare(b.date)), [appointments.data, events.data]);
+
+  return <Screen><ScrollView contentContainerStyle={styles.content}>
+    <Button title={t("common.back")} variant="ghost" onPress={() => router.back()} />
+    <AppText variant="display" tKey="calendar.title" />
+    <AppText color="textSecondary" tKey="calendar.subtitle" />
+    <View style={styles.actions}>
+      <Button title={t("calendar.newEvent")} onPress={() => router.push("/calendar-new")} />
+      <Button title={t("calendar.appointments")} variant="secondary" onPress={() => router.push("/appointments")} />
+    </View>
+    {appointments.isError || events.isError ? <AppText color="danger" tKey="common.error" /> : null}
+    {appointments.isPending || events.isPending ? <><Skeleton height={100} /><Skeleton height={100} /></> :
+      !items.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="calendar.empty" /></View> :
+      items.map(item => <View key={item.type + item.id} style={styles.card}>
+        <AppText variant="caption" color="textSecondary">{item.type === "appointment" ? t("calendar.appointment") : t("calendar.familyEvent")}</AppText>
+        <AppText variant="heading">{item.title}</AppText>
+        <AppText variant="bodyStrong">{item.type === "appointment" ? formatDateTimeInTimeZone(item.date, timezone) : item.date}</AppText>
+        {item.detail ? <AppText color="textSecondary">{item.detail}</AppText> : null}
+        {item.date.slice(0, 10) === today ? <AppText color="success" tKey="calendar.today" /> : null}
+      </View>)}
+  </ScrollView></Screen>;
+}
+const styles = StyleSheet.create({
+  content: { gap: theme.spacing.m, paddingBottom: theme.spacing.xxl },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing.s },
+  empty: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.l, padding: theme.spacing.l, alignItems: "center" },
+  card: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.l, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.m, gap: theme.spacing.s },
+});

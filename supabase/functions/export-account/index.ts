@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
   const exportMaxRowsPerTable = 20_000;
   const exportOrder: Record<string, string[]> = {
     family_members: ["family_id", "user_id"],
-    post_reactions: ["post_id", "user_id"],
+    post_reactions: ["post_id", "user_id", "reaction"],
     notification_preferences: ["family_id", "user_id"],
   };
 
@@ -151,6 +151,9 @@ Deno.serve(async (req: Request) => {
       },
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "export_table_limit_exceeded") {
+      return response({ error: "export_table_limit_exceeded", max_rows_per_table: exportMaxRowsPerTable }, 413);
+    }
     console.error("account export failed", error);
     return response({ error: "export_failed" }, 500);
   }

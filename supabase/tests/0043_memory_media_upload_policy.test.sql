@@ -65,6 +65,8 @@ select throws_ok(
 select is((select count(*)::int from storage.objects where bucket_id = 'family-media'), 1,
   'a family member can read only its own memory media object');
 
+select set_config('storage.allow_delete_query', 'true', true);
+
 select lives_ok(
   'delete from storage.objects where bucket_id = ''family-media'' and name = ''a0440000-0000-4000-8000-000000000020/memories/a0440000-0000-4000-8000-000000000102.jpg''',
   'cross-family memory media deletion is filtered by RLS'
@@ -75,6 +77,7 @@ select lives_ok(
 );
 select is((select count(*)::int from storage.objects where bucket_id = 'family-media'), 0,
   'the authorized memory photo object is removed');
+select set_config('storage.allow_delete_query', 'false', true);
 
 reset role;
 select is((select count(*)::int from storage.objects where bucket_id = 'family-media' and name like 'a0440000-0000-4000-8000-000000000020/%'), 1,

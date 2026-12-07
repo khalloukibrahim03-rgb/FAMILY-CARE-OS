@@ -21,9 +21,11 @@ insert into auth.users (
    'authenticated', 'authenticated', 'platform-admin-check@example.invalid',
    '', now(), now(), now());
 
+alter table public.profiles disable trigger profiles_guard_changes;
 update public.profiles
 set app_role = 'admin'
 where id = 'a0410000-0000-4000-8000-000000000002';
+alter table public.profiles enable trigger profiles_guard_changes;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0410000-0000-4000-8000-000000000001', true);

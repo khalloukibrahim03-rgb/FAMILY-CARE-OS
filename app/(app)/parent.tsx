@@ -92,7 +92,8 @@ export default function ParentHomeScreen() {
   const { session } = useSession();
   const familyId = family?.family.id;
   const uid = session?.user.id;
-  const { checkin: today } = useTodayCheckin(familyId, uid);
+  const todayQuery = useTodayCheckin(familyId, uid);
+  const today = todayQuery.checkin;
   const invalidateCare = useInvalidateCare();
   const requestsQuery = useOpenRequests(familyId);
   const myRequests = requestsQuery.requests.filter((r) => r.isMine);
@@ -191,16 +192,24 @@ export default function ParentHomeScreen() {
           </AppText>
         ) : null}
 
+        {todayQuery.isError ? (
+          <View style={styles.requestFeedback}>
+            <AppText variant="body" color="danger" tKey="care.checkinLoadError" />
+            <Button title={t("parent.requestsRetry")} variant="secondary" onPress={() => void todayQuery.refetch()} />
+          </View>
+        ) : null}
         <BigAction
           label={t("parent.checkIn")}
           sub={
             today
               ? `${t("parent.checkedInAt")} ${clockTime(today.checkedInAt)}`
-              : t("parent.checkinHint")
+              : todayQuery.isPending
+                ? t("common.loading")
+                : t("parent.checkinHint")
           }
           variant="forest"
-          disabled={!!today}
-          loading={busy}
+          disabled={!!today || todayQuery.isError || todayQuery.isPending}
+          loading={busy || todayQuery.isPending}
           onPress={() => void checkIn()}
         />
         {today?.note ? (
@@ -208,7 +217,7 @@ export default function ParentHomeScreen() {
             {today.note}
           </AppText>
         ) : null}
-        {!today ? (
+        {!today && !todayQuery.isError && !todayQuery.isPending ? (
           <Input
             label={t("parent.addNote")}
             value={note}

@@ -36,8 +36,9 @@ export default function DashboardScreen() {
   const canSeeCheckins = family?.permissions.viewCheckins ?? false;
   const canSeeRequests = family?.permissions.viewRequests ?? false;
 
-  const { checkin: myCheckin } = useTodayCheckin(familyId, uid);
-  const familyCheckins = useFamilyCheckinsToday(
+  const myCheckinQuery = useTodayCheckin(familyId, uid);
+  const myCheckin = myCheckinQuery.checkin;
+  const familyCheckinsQuery = useFamilyCheckinsToday(
     canSeeCheckins && familyId ? familyId : undefined,
   );
   const requests = useOpenRequests(
@@ -106,15 +107,33 @@ export default function DashboardScreen() {
           <>
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.today" />
-              <AppText variant="bodyStrong" color={myCheckin ? "success" : "warning"}>
-                {myCheckin
-                  ? `${t("dashboard.checkinDone")} (${clockTime(myCheckin.checkedInAt)})`
-                  : t("dashboard.checkinWaiting")}
-              </AppText>
-              {canSeeCheckins ? (
-                <AppText variant="body" color="textSecondary">
-                  {`${familyCheckins.length} ${t("dashboard.familyCheckins")}`}
+              {myCheckinQuery.isPending ? (
+                <AppText variant="body" color="textSecondary" tKey="common.loading" />
+              ) : myCheckinQuery.isError ? (
+                <View style={styles.requestFeedback}>
+                  <AppText variant="body" color="danger" tKey="care.checkinLoadError" />
+                  <Button title={t("parent.requestsRetry")} size="md" variant="secondary" onPress={() => void myCheckinQuery.refetch()} />
+                </View>
+              ) : (
+                <AppText variant="bodyStrong" color={myCheckin ? "success" : "warning"}>
+                  {myCheckin
+                    ? `${t("dashboard.checkinDone")} (${clockTime(myCheckin.checkedInAt)})`
+                    : t("dashboard.checkinWaiting")}
                 </AppText>
+              )}
+              {canSeeCheckins ? (
+                familyCheckinsQuery.isPending ? (
+                  <AppText variant="body" color="textSecondary" tKey="common.loading" />
+                ) : familyCheckinsQuery.isError ? (
+                  <View style={styles.requestFeedback}>
+                    <AppText variant="body" color="danger" tKey="care.familyCheckinsLoadError" />
+                    <Button title={t("parent.requestsRetry")} size="md" variant="secondary" onPress={() => void familyCheckinsQuery.refetch()} />
+                  </View>
+                ) : (
+                  <AppText variant="body" color="textSecondary">
+                    {`${familyCheckinsQuery.checkins.length} ${t("dashboard.familyCheckins")}`}
+                  </AppText>
+                )
               ) : null}
               <Button
                 title={t("nav.parent")}

@@ -237,6 +237,8 @@ export const arStrings: Partial<Dictionary> = {
   "memories.photoCaption": "إضافة صورة (اختياري)",
   "memories.photoLimit": "صورة خاصة بصيغة JPG أو PNG أو WebP أو HEIC، بحجم أقصى 10 ميغابايت.",
   "memories.photoError": "تعذر إرفاق الصورة أو رفعها. تحقق من الأذونات وحاول مجدداً.",
+  "care.checkinLoadError": "تعذر التحقق من حالة تسجيل حضورك. حاول مجدداً قبل تسجيل الحضور.",
+  "care.familyCheckinsLoadError": "تعذر تحميل تسجيلات حضور أفراد العائلة. حاول مجدداً.",
   "parent.requestsLoading": "جارٍ تحميل طلباتك…",
   "parent.requestsError": "تعذر تحميل طلباتك. لم يتم تغيير أي من معلوماتك.",
   "parent.requestsRetry": "حاول مجدداً",

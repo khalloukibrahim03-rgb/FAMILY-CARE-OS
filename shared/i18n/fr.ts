@@ -236,6 +236,8 @@ export const frStrings: Partial<Dictionary> = {
   "memories.photoCaption": "Ajouter une photo (facultatif)",
   "memories.photoLimit": "Photo privée JPG, PNG, WebP ou HEIC, jusqu’à 10 Mo.",
   "memories.photoError": "Impossible d’ajouter ou d’envoyer cette photo. Vérifiez les autorisations et réessayez.",
+  "care.checkinLoadError": "Impossible de vérifier votre statut de présence. Réessayez avant de confirmer votre présence.",
+  "care.familyCheckinsLoadError": "Impossible de charger les présences de la famille. Veuillez réessayer.",
   "parent.requestsLoading": "Chargement de vos demandes…",
   "parent.requestsError": "Impossible de charger vos demandes. Aucune information n’a été modifiée.",
   "parent.requestsRetry": "Réessayer",

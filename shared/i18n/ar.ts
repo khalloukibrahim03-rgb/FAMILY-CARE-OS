@@ -70,4 +70,7 @@ export const arStrings: Partial<Dictionary> = {
   "appointments.error.notesLength": "يجب ألا تتجاوز الملاحظات 1000 حرف.",
 
   "medications.responsibleNone": "لا يوجد فرد مسؤول محدد",
+  "medications.name": "اسم الدواء",
+  "appointments.titleField": "عنوان الموعد",
+
 };

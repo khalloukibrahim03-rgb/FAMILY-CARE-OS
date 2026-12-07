@@ -364,10 +364,9 @@ export const en = {
   "appointments.error.notesLength": "Notes must be 1000 characters or fewer.",
 
   "tasks.error.alreadyClaimed": "Someone already took this one.",
+  "medications.name": "Medication name",
+  "appointments.titleField": "Appointment title",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };
 export type StringKey = keyof typeof en;
-  "medications.name": "Medication name",
-  "appointments.titleField": "Appointment title",
-

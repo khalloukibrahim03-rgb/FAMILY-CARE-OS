@@ -8,7 +8,18 @@ const config: ExpoConfig = {
   userInterfaceStyle: "automatic",
   scheme: "familycareos",
   // Deep links: auth callback (email verification) + password recovery
-  plugins: ["expo-router", "expo-secure-store"],
+  plugins: [
+    "expo-router",
+    "expo-secure-store",
+    [
+      "expo-image-picker",
+      {
+        photosPermission: "Allow FAMILY CARE OS to add photos to your private family memory vault.",
+        cameraPermission: false,
+        microphonePermission: false,
+      },
+    ],
+  ],
   ios: {
     bundleIdentifier: "com.familycareos.app",
     supportsTablet: true,

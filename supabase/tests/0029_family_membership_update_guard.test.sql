@@ -35,6 +35,7 @@ select set_config(
   '{"sub":"a0290000-0000-4000-8000-000000000002","role":"authenticated"}',
   true
 );
+select set_config('request.jwt.claim.role', 'authenticated', true);
 
 select throws_ok(
   $$update public.family_members set role = 'admin'
@@ -101,6 +102,7 @@ select set_config(
   '{"sub":"a0290000-0000-4000-8000-000000000001","role":"authenticated"}',
   true
 );
+select set_config('request.jwt.claim.role', 'authenticated', true);
 
 update public.family_members
 set role = 'admin',

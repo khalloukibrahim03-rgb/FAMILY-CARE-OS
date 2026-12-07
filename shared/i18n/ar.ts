@@ -247,4 +247,10 @@ export const arStrings: Partial<Dictionary> = {
   "council.retry": "حاول مجدداً",
   "tasks.loadError": "تعذر تحميل مهام العائلة. لم يتم تغيير قائمة المهام.",
   "tasks.retry": "حاول مجدداً",
+  "medications.loadError": "تعذر تحميل قائمة الأدوية. لم يتم تغيير أي معلومات عن الأدوية.",
+  "medications.historyLoading": "جارٍ التحقق من سجل جرعات اليوم…",
+  "medications.historyError": "تعذر التحقق من سجل الجرعات. أوقفنا تسجيل الجرعات مؤقتاً لتجنب التكرار.",
+  "medications.retry": "حاول مجدداً",
+  "appointments.loadError": "تعذر تحميل مواعيد العائلة. لم يتم تغيير أي معلومات عن المواعيد.",
+  "appointments.retry": "حاول مجدداً",
 };

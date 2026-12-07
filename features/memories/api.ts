@@ -53,7 +53,7 @@ export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
   if (error) throw error;
 
   const rows = (data ?? []) as unknown as MemoryRecord[];
-  const paths = rows.flatMap((row) => row.storage_path ? [row.storage_path] : []);
+  const paths = rows.flatMap((row) => row.media_type === "photo" && row.storage_path ? [row.storage_path] : []);
   const signedUrls: Record<string, string> = {};
 
   if (paths.length > 0) {
@@ -77,7 +77,7 @@ export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
     createdBy: row.created_by,
     createdAt: row.created_at,
     mediaType: row.media_type === "photo" ? "photo" : "note",
-    imageUrl: row.storage_path ? signedUrls[row.storage_path] ?? null : null,
+    imageUrl: row.media_type === "photo" && row.storage_path ? signedUrls[row.storage_path] ?? null : null,
   }));
 }
 

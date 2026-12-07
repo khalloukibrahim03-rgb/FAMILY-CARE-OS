@@ -430,6 +430,7 @@ export const en = {
   "calendar.type.other": "Other",
   "calendar.once": "Repeats: never",
   "calendar.yearly": "Repeats: every year",
+  "calendar.yearlyBadge": "Yearly",
   "calendar.notes": "Notes",
   "nav.memories": "Memory Vault",
   "nav.calendar": "Family Calendar",

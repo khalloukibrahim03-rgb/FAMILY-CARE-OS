@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSession } from "@/features/auth/hooks";
 import { useMyFamily } from "@/features/family/hooks";
@@ -12,7 +12,6 @@ import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 import { isValidDateString } from "@/shared/utils/time";
-import { View } from "react-native";
 
 export default function NewFamilyEventScreen() {
   const router = useRouter();

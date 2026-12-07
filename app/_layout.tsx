@@ -15,19 +15,36 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 2, staleTime: 30_000 } },
 });
 
-function handleIncomingUrl(url: string, navigate: (path: string) => void): void {
-  const { path, queryParams } = ExpoLinking.parse(url);
-  const token = queryParams?.token ? String(queryParams.token) : null;
+async function handleIncomingUrl(
+  url: string,
+  navigate: (path: string) => void,
+): Promise<void> {
+  const parsed = ExpoLinking.parse(url);
+  // Custom-scheme URLs such as familycareos://invite put the route in
+  // hostname; triple-slash URLs put it in path. Normalize both forms.
+  const route = [parsed.hostname, parsed.path]
+    .filter(Boolean)
+    .join("/")
+    .replace(/^\\/+|\\/+$/g, "");
+  const tokenValue = parsed.queryParams?.token;
+  const token = typeof tokenValue === "string" ? tokenValue : null;
 
-  if ((path === "invite" || path === "/invite") && token) {
-    // Stash the invitation, then let onboarding take over (it requires a
-    // session first — unauthenticated users land on sign-in automatically).
+  if (route === "invite" && token) {
     usePendingInvite.getState().setToken(token);
     navigate("/onboarding/decide");
     return;
   }
-  // Password-recovery links: familycareos://reset-password#tokens...
-  void handleRecoveryUrl(url).catch(() => undefined);
+
+  if (route === "reset-password" || route === "auth/callback") {
+    try {
+      const handled = await handleRecoveryUrl(url);
+      if (handled) {
+        navigate(route === "reset-password" ? "/reset-password" : "/");
+      }
+    } catch {
+      // Invalid, expired, or already-used auth links must not create a session.
+    }
+  }
 }
 
 export default function RootLayout() {

@@ -135,7 +135,7 @@ export default function AdminScreen() {
                 {item.user_id ? t("admin.accountLinked") : t("admin.anonymous")}
               </AppText>
             </View>
-          )) : <EmptyState />}
+          )) : <EmptyState />
         ) : null}
 
         {tab === "features" ? (
@@ -172,7 +172,7 @@ export default function AdminScreen() {
                 </View>
               </View>
             );
-          }) : <EmptyState />}
+          }) : <EmptyState />
         ) : null}
 
         {tab === "bugs" ? (
@@ -196,7 +196,7 @@ export default function AdminScreen() {
                 ) : null}
               </View>
             </View>
-          )) : <EmptyState />}
+          )) : <EmptyState />
         ) : null}
 
         {tab === "ratings" ? (
@@ -206,7 +206,7 @@ export default function AdminScreen() {
               {item.comment ? <AppText>{item.comment}</AppText> : <AppText color="textSecondary" tKey="admin.noComment" />}
               <AppText variant="caption" color="textSecondary">{dateLabel(item.created_at)}</AppText>
             </View>
-          )) : <EmptyState />}
+          )) : <EmptyState />
         ) : null}
 
         <AppText variant="caption" color="textSecondary" tKey="admin.privacyNote" />

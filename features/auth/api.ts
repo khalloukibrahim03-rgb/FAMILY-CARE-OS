@@ -1,7 +1,6 @@
 // All Supabase Auth calls live here; screens never touch the client directly.
-import * as ExpoLinking from "expo-linking";
-
 import { supabase } from "@/services/supabase/client";
+import { getAuthCallbackParams } from "./deepLinks";
 import type {
   ResetPasswordInput,
   ResetRequestInput,
@@ -47,17 +46,17 @@ export async function signOut(): Promise<void> {
   if (error) throw error;
 }
 
-// Password recovery on native: the email link opens the app with tokens in
-// the URL; hand them to Supabase to establish the recovery session.
-// Full wiring (listener in root layout) lands with onboarding polish in Phase 2.
 export async function handleRecoveryUrl(url: string): Promise<boolean> {
-  const { queryParams } = ExpoLinking.parse(url);
-  const accessToken = queryParams?.access_token;
-  const refreshToken = queryParams?.refresh_token;
+  const { accessToken, refreshToken, code } = getAuthCallbackParams(url);
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) throw error;
+    return true;
+  }
   if (accessToken && refreshToken) {
     const { error } = await supabase.auth.setSession({
-      access_token: String(accessToken),
-      refresh_token: String(refreshToken),
+      access_token: accessToken,
+      refresh_token: refreshToken,
     });
     if (error) throw error;
     return true;

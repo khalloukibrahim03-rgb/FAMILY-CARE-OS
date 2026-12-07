@@ -2,11 +2,11 @@ import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import * as ExpoLinking from "expo-linking";
 import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { handleRecoveryUrl } from "@/features/auth/api";
+import { getDeepLinkQueryParam, getDeepLinkRoute } from "@/features/auth/deepLinks";
 import { SessionProvider } from "@/features/auth/hooks";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { theme } from "@/shared/theme";
@@ -15,19 +15,29 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 2, staleTime: 30_000 } },
 });
 
-function handleIncomingUrl(url: string, navigate: (path: string) => void): void {
-  const { path, queryParams } = ExpoLinking.parse(url);
-  const token = queryParams?.token ? String(queryParams.token) : null;
+async function handleIncomingUrl(
+  url: string,
+  navigate: (path: string) => void,
+): Promise<void> {
+  const route = getDeepLinkRoute(url);
+  const token = getDeepLinkQueryParam(url, "token");
 
-  if ((path === "invite" || path === "/invite") && token) {
-    // Stash the invitation, then let onboarding take over (it requires a
-    // session first — unauthenticated users land on sign-in automatically).
+  if (route === "invite" && token) {
     usePendingInvite.getState().setToken(token);
     navigate("/onboarding/decide");
     return;
   }
-  // Password-recovery links: familycareos://reset-password#tokens...
-  void handleRecoveryUrl(url).catch(() => undefined);
+
+  if (route === "reset-password" || route === "auth/callback") {
+    try {
+      const handled = await handleRecoveryUrl(url);
+      if (handled) {
+        navigate(route === "reset-password" ? "/reset-password" : "/");
+      }
+    } catch {
+      // Invalid, expired, or already-used auth links must not create a session.
+    }
+  }
 }
 
 export default function RootLayout() {

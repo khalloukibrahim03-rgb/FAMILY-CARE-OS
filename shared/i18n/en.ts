@@ -337,6 +337,8 @@ export const en = {
   "appointments.new": "Add appointment",
   "appointments.newTitle": "New appointment",
   "appointments.empty": "No appointments have been planned yet.",
+  "appointments.upcoming": "Upcoming",
+  "appointments.history": "History",
   "appointments.category": "Category",
   "appointments.category.medical": "Medical",
   "appointments.category.personal": "Personal",

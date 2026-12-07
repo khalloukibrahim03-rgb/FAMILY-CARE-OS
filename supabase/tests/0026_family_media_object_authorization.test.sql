@@ -98,6 +98,15 @@ select is(
 );
 
 select throws_ok(
+  $cmd$delete from storage.objects
+    where bucket_id = 'family-media'
+      and name = 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg'$cmd$,
+  '42501',
+  'Direct deletion from storage tables is not allowed. Use the Storage API instead.',
+  'Storage objects cannot be deleted through direct SQL'
+);
+
+select throws_ok(
   $cmd$insert into public.post_media
     (id, post_id, family_id, media_type, storage_path, mime_type)
     values (

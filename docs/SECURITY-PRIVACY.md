@@ -97,6 +97,13 @@ from downgrading a member who was added before they accepted it. Acceptance
 locks the invitation row and uses conflict-safe insertion without replacing
 an existing member's role or permissions.
 
+Migration `0029_lock_profiles_during_account_deletion.sql` locks the profile
+before Storage cleanup begins. Family access helpers treat the profile as
+inactive, membership insertion is blocked, and the user cannot keep creating
+family content while deletion runs. Direct deletion of `profiles` is revoked
+for client roles so the Storage-aware Auth deletion workflow cannot be
+bypassed.
+
 The account-deletion Edge Function also removes media attached to the
 departing user's authored posts, memories and albums in shared families
 before profile deletion cascades remove those rows. It validates that each
@@ -115,8 +122,9 @@ Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
 `0024_care_request_admin_claims.test.sql`,
 `0025_audit_log_data_minimization.test.sql`,
 `0026_family_media_object_authorization.test.sql`,
-`0027_active_membership_mutation_guards.test.sql`, and
-`0028_invitation_membership_integrity.test.sql`. GitHub Actions runs
+`0027_active_membership_mutation_guards.test.sql`,
+`0028_invitation_membership_integrity.test.sql`, and
+`0029_lock_profiles_during_account_deletion.test.sql`. GitHub Actions runs
 TypeScript/unit checks and the database migration + pgTAP suite against an
 isolated local Supabase stack. Hosted Supabase remains untouched until the
 full review is complete.

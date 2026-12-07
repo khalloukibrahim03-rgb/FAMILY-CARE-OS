@@ -1689,6 +1689,7 @@ export type Database = {
       }
     }
     Functions: {
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       accept_invitation: { Args: { p_token: string }; Returns: string }
       claim_due_care_reminders: {
         Args: { p_limit?: number }

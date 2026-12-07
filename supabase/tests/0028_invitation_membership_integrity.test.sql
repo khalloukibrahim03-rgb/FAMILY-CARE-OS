@@ -1,6 +1,23 @@
 begin;
 select * from no_plan();
 
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.create_invitation(uuid,citext,public.family_member_role)',
+    'EXECUTE'
+  ),
+  'anonymous users cannot execute invitation creation'
+);
+select ok(
+  not has_function_privilege(
+    'anon',
+    'public.accept_invitation(text)',
+    'EXECUTE'
+  ),
+  'anonymous users cannot execute invitation acceptance'
+);
+
 insert into auth.users (
   id, aud, role, email, encrypted_password,
   email_confirmed_at, created_at, updated_at

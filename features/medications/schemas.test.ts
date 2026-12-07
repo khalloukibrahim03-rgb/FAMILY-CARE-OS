@@ -1,4 +1,9 @@
-import { medicationSchema, parseScheduleTimes } from "./schemas";
+import {
+  medicationIsInDateRange,
+  medicationSchema,
+  parseScheduleTimes,
+  scheduleOccursOnDate,
+} from "./schemas";
 
 describe("medicationSchema", () => {
   const valid = {
@@ -37,5 +42,23 @@ describe("parseScheduleTimes", () => {
 
   it("allows a medication with no fixed schedule", () => {
     expect(parseScheduleTimes("")).toEqual([]);
+  });
+});
+
+
+describe("medication schedule calendar rules", () => {
+  it("includes the start and end dates in a medication's active date range", () => {
+    expect(medicationIsInDateRange("2026-12-07", "2026-12-10", "2026-12-07")).toBe(true);
+    expect(medicationIsInDateRange("2026-12-07", "2026-12-10", "2026-12-10")).toBe(true);
+    expect(medicationIsInDateRange("2026-12-07", "2026-12-10", "2026-12-11")).toBe(false);
+    expect(medicationIsInDateRange("2026-12-07", null, "2026-12-06")).toBe(false);
+  });
+
+  it("uses ISO weekdays (Monday=1, Sunday=7) for family-local calendar dates", () => {
+    expect(scheduleOccursOnDate("1,3,5", "2026-12-07")).toBe(true);
+    expect(scheduleOccursOnDate("1,3,5", "2026-12-08")).toBe(false);
+    expect(scheduleOccursOnDate("7", "2026-12-13")).toBe(true);
+    expect(scheduleOccursOnDate("", "2026-12-07")).toBe(false);
+    expect(scheduleOccursOnDate("1,3,5", "2026-02-30")).toBe(false);
   });
 });

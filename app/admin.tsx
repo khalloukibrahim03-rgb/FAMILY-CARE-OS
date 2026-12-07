@@ -169,8 +169,8 @@ export default function AdminScreen() {
                 <AppText variant="caption" color="forest">
                   {t(`admin.status.${item.status}` as StringKey)}
                 </AppText>
-                <Input
-                  label={t("admin.internalNote")}
+              <Input
+                label={t("admin.internalNote")}
                   value={noteDrafts[item.id] ?? item.admin_notes ?? ""}
                   onChangeText={(value) => setNoteDrafts((current) => ({ ...current, [item.id]: value }))}
                   multiline
@@ -225,15 +225,15 @@ export default function AdminScreen() {
                   onChangeText={(value) => setNoteDrafts((current) => ({ ...current, [item.id]: value }))}
                   multiline
                   maxLength={2000}
-                />
-                <Button
-                  title={t("admin.saveNote")}
-                  variant="secondary"
-                  size="md"
-                  loading={busyId === item.id}
-                  disabled={!!busyId}
-                  onPress={() => void saveNote(item.id, "bug", item.admin_notes)}
-                />
+              />
+              <Button
+                title={t("admin.saveNote")}
+                variant="secondary"
+                size="md"
+                loading={busyId === item.id}
+                disabled={!!busyId}
+                onPress={() => void saveNote(item.id, "bug", item.admin_notes)}
+              />
               <View style={styles.actions}>
                 {item.status === "received" ? (
                   <Button title={t("admin.review")} size="md" loading={busyId === item.id} disabled={!!busyId} onPress={() => void updateBug(item.id, "under_review")} />

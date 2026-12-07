@@ -1,14 +1,25 @@
-import * as ExpoLinking from "expo-linking";
+function parseDeepLink(url: string): URL | null {
+  try {
+    return new URL(url);
+  } catch {
+    return null;
+  }
+}
 
 export function getDeepLinkRoute(url: string): string {
-  const { hostname, path } = ExpoLinking.parse(url);
-  // familycareos://invite uses the hostname; familycareos:///invite uses path.
-  return [hostname, path]
-    .filter((part): part is string => Boolean(part))
+  const parsed = parseDeepLink(url);
+  if (!parsed) return "";
+  // familycareos://invite uses the hostname; triple-slash URLs use pathname.
+  return [parsed.hostname, parsed.pathname]
+    .filter(Boolean)
     .join("/")
     .split("/")
     .filter(Boolean)
     .join("/");
+}
+
+export function getDeepLinkQueryParam(url: string, key: string): string | null {
+  return parseDeepLink(url)?.searchParams.get(key) ?? null;
 }
 
 export function getAuthCallbackParams(url: string): {
@@ -16,17 +27,11 @@ export function getAuthCallbackParams(url: string): {
   refreshToken?: string;
   code?: string;
 } {
-  const parsed = ExpoLinking.parse(url);
-  // Expo's ParsedURL type omits the fragment, so read it from the raw URL.
-  const hashIndex = url.indexOf("#");
-  const fragment = hashIndex >= 0 ? url.slice(hashIndex + 1) : "";
-  const fragmentParams = new URLSearchParams(fragment.replace(/^[#?]/, ""));
-  const read = (key: string): string | undefined => {
-    const value = parsed.queryParams?.[key];
-    if (typeof value === "string" && value.length > 0) return value;
-    if (Array.isArray(value) && typeof value[0] === "string") return value[0];
-    return fragmentParams.get(key) ?? undefined;
-  };
+  const parsed = parseDeepLink(url);
+  if (!parsed) return {};
+  const fragmentParams = new URLSearchParams(parsed.hash.replace(/^#/, ""));
+  const read = (key: string): string | undefined =>
+    parsed.searchParams.get(key) ?? fragmentParams.get(key) ?? undefined;
   return {
     accessToken: read("access_token"),
     refreshToken: read("refresh_token"),

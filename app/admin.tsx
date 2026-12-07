@@ -4,11 +4,12 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { useSession } from "@/features/auth/hooks";
 import { useAdminOverview, useRefreshAdminOverview } from "@/features/admin/hooks";
-import { setBugReportStatus, setFeatureRequestStatus } from "@/features/admin/api";
+import { saveBugReportAdminNote, saveFeatureRequestAdminNote, setBugReportStatus, setFeatureRequestStatus } from "@/features/admin/api";
 import type { Enums } from "@/services/supabase/database.types";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
+import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
@@ -34,6 +35,7 @@ export default function AdminScreen() {
   const [tab, setTab] = useState<AdminTab>("feedback");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState(false);
+  const [noteDrafts, setNoteDrafts] = useState<Record<string, string>>({});
 
   if (initialized && !session) return <Redirect href="/sign-in" />;
 
@@ -55,6 +57,24 @@ export default function AdminScreen() {
     setActionError(false);
     try {
       await setBugReportStatus({ id, status });
+      refresh();
+    } catch {
+      setActionError(true);
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function saveNote(id: string, kind: "feature" | "bug", currentNote: string | null) {
+    setBusyId(id);
+    setActionError(false);
+    try {
+      const note = noteDrafts[id] ?? currentNote ?? "";
+      if (kind === "feature") {
+        await saveFeatureRequestAdminNote({ id, note });
+      } else {
+        await saveBugReportAdminNote({ id, note });
+      }
       refresh();
     } catch {
       setActionError(true);
@@ -149,6 +169,21 @@ export default function AdminScreen() {
                 <AppText variant="caption" color="forest">
                   {t(`admin.status.${item.status}` as StringKey)}
                 </AppText>
+                <Input
+                  label={t("admin.internalNote")}
+                  value={noteDrafts[item.id] ?? item.admin_notes ?? ""}
+                  onChangeText={(value) => setNoteDrafts((current) => ({ ...current, [item.id]: value }))}
+                  multiline
+                  maxLength={2000}
+                />
+                <Button
+                  title={t("admin.saveNote")}
+                  variant="secondary"
+                  size="md"
+                  loading={busyId === item.id}
+                  disabled={!!busyId}
+                  onPress={() => void saveNote(item.id, "feature", item.admin_notes)}
+                />
                 <View style={styles.actions}>
                   {next ? (
                     <Button
@@ -184,6 +219,21 @@ export default function AdminScreen() {
               <AppText variant="caption" color="forest">
                 {t(`admin.status.${item.status}` as StringKey)}
               </AppText>
+                <Input
+                  label={t("admin.internalNote")}
+                  value={noteDrafts[item.id] ?? item.admin_notes ?? ""}
+                  onChangeText={(value) => setNoteDrafts((current) => ({ ...current, [item.id]: value }))}
+                  multiline
+                  maxLength={2000}
+                />
+                <Button
+                  title={t("admin.saveNote")}
+                  variant="secondary"
+                  size="md"
+                  loading={busyId === item.id}
+                  disabled={!!busyId}
+                  onPress={() => void saveNote(item.id, "bug", item.admin_notes)}
+                />
               <View style={styles.actions}>
                 {item.status === "received" ? (
                   <Button title={t("admin.review")} size="md" loading={busyId === item.id} disabled={!!busyId} onPress={() => void updateBug(item.id, "under_review")} />

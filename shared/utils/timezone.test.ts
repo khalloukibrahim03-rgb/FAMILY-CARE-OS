@@ -14,6 +14,14 @@ describe("family time-zone helpers", () => {
     expect(zonedDateTimeToIso("2026-07-08", "09:30", "America/New_York")).toBe("2026-07-08T13:30:00.000Z");
   });
 
+  it("converts valid times immediately after the spring-forward gap", () => {
+    expect(zonedDateTimeToIso("2026-03-08", "03:30", "America/New_York")).toBe("2026-03-08T07:30:00.000Z");
+  });
+
+  it("chooses the earlier occurrence for an ambiguous fall-back time", () => {
+    expect(zonedDateTimeToIso("2026-11-01", "01:30", "America/New_York")).toBe("2026-11-01T05:30:00.000Z");
+  });
+
   it("rejects local times skipped by a daylight-saving transition", () => {
     expect(() => zonedDateTimeToIso("2026-03-08", "02:30", "America/New_York")).toThrow(RangeError);
   });

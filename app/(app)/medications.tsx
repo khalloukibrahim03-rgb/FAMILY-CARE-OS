@@ -11,14 +11,14 @@ import {Button} from "@/shared/ui/Button";
 import {Screen} from "@/shared/ui/Screen";
 import {Skeleton} from "@/shared/ui/Skeleton";
 import {AppText} from "@/shared/ui/Text";
-import {utcToday} from "@/shared/utils/time";
+import {dateInTimeZone,todayInTimeZone} from "@/shared/utils/timezone";
 
 export default function MedicationsScreen(){
  const router=useRouter();const {session}=useSession();const {family}=useMyFamily();const familyId=family?.family.id;const uid=session?.user.id;
- const meds=useMedications(familyId);const logs=useMedicationLogs(familyId);const invalidate=useInvalidateMedications();
- const [busyId,setBusyId]=useState<string|null>(null);const [error,setError]=useState(false);const today=utcToday();
+ const meds=useMedications(familyId);const logs=useMedicationLogs(familyId);const invalidate=useInvalidateMedications();const timezone=family?.family.timezone??"UTC";
+ const [busyId,setBusyId]=useState<string|null>(null);const [error,setError]=useState(false);const today=todayInTimeZone(timezone);
  async function run(id:string,action:()=>Promise<void>){setBusyId(id);setError(false);try{await action();invalidate();}catch{setError(true);}finally{setBusyId(null);}}
- const recorded=(medicationId:string,scheduleId:string|null)=>(logs.data??[]).some(log=>log.medicationId===medicationId&&log.scheduleId===scheduleId&&log.taken&&log.loggedAt.slice(0,10)===today);
+ const recorded=(medicationId:string,scheduleId:string|null)=>(logs.data??[]).some(log=>log.medicationId===medicationId&&log.scheduleId===scheduleId&&log.taken&&dateInTimeZone(log.loggedAt,timezone)===today);
  return <Screen><ScrollView contentContainerStyle={styles.content}>
   <View style={styles.header}><AppText variant="display" tKey="medications.title"/><AppText color="textSecondary" tKey="medications.subtitle"/><Button title={t("medications.new")} onPress={()=>router.push("/medications-new")}/></View>
   <View style={styles.notice}><AppText variant="caption" color="textSecondary" tKey="medications.familyInfoOnly"/></View>

@@ -24,6 +24,7 @@ export const frStrings: Partial<Dictionary> = {
   "notifications.type.appointment": "Rappel de rendez-vous",
   "notifications.type.checkin": "Rappel de nouvelles",
   "notifications.type.general": "Actualité familiale",
+  "onboarding.notifications.note": "Les rappels apparaissent dans la boîte de notifications de l’application. Les notifications push et e-mails seront activées après la configuration du fournisseur.",
   "medications.title": "Médicaments",
   "medications.subtitle": "Planning et confirmations de prise saisis par la famille.",
   "medications.new": "Ajouter un médicament",

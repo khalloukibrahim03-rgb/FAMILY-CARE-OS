@@ -1695,6 +1695,15 @@ export type Database = {
       }
     }
     Functions: {
+      get_admin_metrics: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          total_users: number
+          total_families: number
+          active_subscriptions: number
+          paid_subscriptions: number
+        }[]
+      }
       is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       accept_invitation: { Args: { p_token: string }; Returns: string }
       claim_due_care_reminders: {

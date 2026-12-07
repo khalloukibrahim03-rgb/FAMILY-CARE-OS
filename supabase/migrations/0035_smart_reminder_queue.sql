@@ -146,9 +146,9 @@ begin
     and m.start_date <= days.local_day::date
     and (m.end_date is null or m.end_date >= days.local_day::date)
     and s.days_of_week <> ''
-    and pg_catalog.position(
-      ',' || pg_catalog.extract(isodow from days.local_day)::int::text || ','
-      in ',' || s.days_of_week || ','
+    and pg_catalog.strpos(
+      ',' || s.days_of_week || ',',
+      ',' || extract(isodow from days.local_day)::int::text || ','
     ) > 0
     and ((days.local_day::date + s.time_of_day) at time zone f.timezone)
       > pg_catalog.now() - interval '15 minutes'

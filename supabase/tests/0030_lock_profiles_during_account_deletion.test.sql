@@ -161,5 +161,28 @@ select is(
   'profile deletion preparation is safe to retry'
 );
 
+select ok(
+  not app.is_profile_active('a0290000-0000-4000-8000-000000000002'),
+  'the profile activity helper marks the pending account inactive'
+);
+
+select ok(
+  (select qual like '%app.is_profile_active%'
+   from pg_policies
+   where schemaname = 'storage'
+     and tablename = 'objects'
+     and policyname = 'avatars_insert'),
+  'avatar uploads require an active profile'
+);
+
+select ok(
+  (select qual like '%app.is_profile_active%'
+   from pg_policies
+   where schemaname = 'storage'
+     and tablename = 'objects'
+     and policyname = 'feedback_shots_insert'),
+  'feedback screenshot uploads require an active profile'
+);
+
 select * from finish();
 rollback;

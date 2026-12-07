@@ -1,3 +1,24 @@
+-- Retain only the newest pending invitation for each family/email pair,
+-- then enforce the invariant under concurrent invitation creation.
+with ranked_pending as (
+  select id,
+         row_number() over (
+           partition by family_id, email
+           order by created_at desc, id desc
+         ) as position
+  from public.family_invitations
+  where status = 'pending'
+)
+update public.family_invitations invitations
+set status = 'revoked'
+from ranked_pending
+where invitations.id = ranked_pending.id
+  and ranked_pending.position > 1;
+
+create unique index if not exists family_invitations_one_pending_per_email
+  on public.family_invitations (family_id, email)
+  where status = 'pending';
+
 -- 0028_invitation_membership_integrity.sql
 -- Invitations must never downgrade an existing member's role. Lock the
 -- invitation while accepting it and leave an existing membership untouched.
@@ -108,3 +129,15 @@ begin
   return v_invite.family_id;
 end;
 $$;
+
+-- SECURITY DEFINER functions are not public APIs. Only authenticated family
+-- users may call them; the functions still enforce admin/email checks inside.
+revoke all on function public.create_invitation(uuid, citext, public.family_member_role)
+  from public, anon;
+revoke all on function public.accept_invitation(text)
+  from public, anon;
+
+grant execute on function public.create_invitation(uuid, citext, public.family_member_role)
+  to authenticated;
+grant execute on function public.accept_invitation(text)
+  to authenticated;

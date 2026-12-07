@@ -139,6 +139,7 @@ export const arStrings: Partial<Dictionary> = {
   "calendar.type.other": "أخرى",
   "calendar.once": "التكرار: مرة واحدة",
   "calendar.yearly": "التكرار: سنوياً",
+  "calendar.yearlyBadge": "سنوي",
   "calendar.notes": "ملاحظات",
   "nav.memories": "ذاكرة العائلة",
   "nav.calendar": "تقويم العائلة",

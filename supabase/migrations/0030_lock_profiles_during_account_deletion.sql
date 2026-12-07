@@ -256,6 +256,45 @@ begin
 end;
 $$;
 
+-- A member must never be able to change their own role or permissions,
+-- even if a future role helper is misconfigured. Admins may still manage
+-- other members; trusted service-role maintenance remains permitted.
+create or replace function app.guard_family_member_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $member_guard$
+begin
+  if new.family_id is distinct from old.family_id
+     or new.user_id is distinct from old.user_id then
+    raise exception 'family membership identity is immutable';
+  end if;
+
+  if auth.role() = 'service_role' then
+    return new;
+  end if;
+
+  if auth.uid() = old.user_id
+     and (
+       new.role is distinct from old.role
+       or new.permissions is distinct from old.permissions
+       or new.rotation_order is distinct from old.rotation_order
+       or new.joined_at is distinct from old.joined_at
+       or (new.invited_by is distinct from old.invited_by and new.invited_by is not null)
+     ) then
+    raise exception 'members may only change their display name';
+  end if;
+
+  if not app.is_family_admin(old.family_id)
+     and auth.uid() is distinct from old.user_id then
+    raise exception 'only family admins can manage memberships';
+  end if;
+
+  return new;
+end;
+$member_guard$;
+
 -- Prepare is idempotent and locks the profile before checking/locking families.
 -- The profile lock prevents further family access while the Edge Function
 -- removes authored Storage objects and finalizes Auth deletion.

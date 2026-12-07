@@ -50,6 +50,7 @@ export default function DashboardScreen() {
   const invalidateCare = useInvalidateCare();
   const invalidateTasks = useInvalidateTasks();
   const [errorKey, setErrorKey] = useState<StringKey | null>(null);
+  const [requestActionId, setRequestActionId] = useState<string | null>(null);
 
   const today = utcToday();
   const openTasks = tasks.filter((task) => task.status !== "done").slice(0, 3);
@@ -60,13 +61,17 @@ export default function DashboardScreen() {
       ),
   );
 
-  async function act(action: () => Promise<void>) {
+  async function act(action: () => Promise<void>, requestId?: string) {
+    if (requestActionId) return;
+    setRequestActionId(requestId ?? "dashboard-action");
     setErrorKey(null);
     try {
       await action();
       invalidateCare();
     } catch (error) {
       setErrorKey(mapCareError(error));
+    } finally {
+      setRequestActionId(null);
     }
   }
 
@@ -99,7 +104,6 @@ export default function DashboardScreen() {
           </>
         ) : (
           <>
-            {/* Today — check-ins */}
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.today" />
               <AppText variant="bodyStrong" color={myCheckin ? "success" : "warning"}>
@@ -120,14 +124,25 @@ export default function DashboardScreen() {
               />
             </View>
 
-            {/* Help requests — helpers claim and resolve (0017) */}
             {canSeeRequests ? (
               <View style={styles.card}>
                 <AppText variant="heading" tKey="dashboard.openRequests" />
-                {requests.length === 0 ? (
+                {requests.isPending ? (
+                  <AppText variant="body" color="textSecondary" tKey="parent.requestsLoading" />
+                ) : requests.isError ? (
+                  <View style={styles.requestFeedback}>
+                    <AppText variant="body" color="danger" tKey="parent.requestsError" />
+                    <Button
+                      title={t("parent.requestsRetry")}
+                      size="md"
+                      variant="secondary"
+                      onPress={() => void requests.refetch()}
+                    />
+                  </View>
+                ) : requests.requests.length === 0 ? (
                   <AppText variant="body" color="textSecondary" tKey="dashboard.noRequests" />
                 ) : (
-                  requests.slice(0, 3).map((r) => (
+                  requests.requests.slice(0, 3).map((r) => (
                     <View key={r.id} style={styles.rowItem}>
                       <View style={styles.rowText}>
                         <AppText variant="bodyStrong">{t(`care.type.${r.requestType}`)}</AppText>
@@ -147,9 +162,9 @@ export default function DashboardScreen() {
                           title={t("dashboard.claim")}
                           size="md"
                           variant="secondary"
-                          onPress={() =>
-                            void act(() => updateCareRequest(r.id, "claim", uid ?? ""))
-                          }
+                          loading={requestActionId === r.id}
+                          disabled={requestActionId !== null && requestActionId !== r.id}
+                          onPress={() => void act(() => updateCareRequest(r.id, "claim", uid ?? ""), r.id)}
                         />
                       ) : null}
                       {r.status === "claimed" && r.claimerName && r.isMine ? (
@@ -157,9 +172,9 @@ export default function DashboardScreen() {
                           title={t("dashboard.resolve")}
                           size="md"
                           variant="secondary"
-                          onPress={() =>
-                            void act(() => updateCareRequest(r.id, "resolve", uid ?? ""))
-                          }
+                          loading={requestActionId === r.id}
+                          disabled={requestActionId !== null && requestActionId !== r.id}
+                          onPress={() => void act(() => updateCareRequest(r.id, "resolve", uid ?? ""), r.id)}
                         />
                       ) : null}
                     </View>
@@ -168,7 +183,6 @@ export default function DashboardScreen() {
               </View>
             ) : null}
 
-            {/* Tasks — coordination engine */}
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.tasksToday" />
               {openTasks.length === 0 ? (
@@ -199,22 +213,11 @@ export default function DashboardScreen() {
                 })
               )}
               <View style={styles.buttonRow}>
-                <Button
-                  title={t("dashboard.openTasks")}
-                  size="md"
-                  variant="secondary"
-                  onPress={() => router.push("/tasks")}
-                />
-                <Button
-                  title={t("tasks.new")}
-                  size="md"
-                  variant="ghost"
-                  onPress={() => router.push("/tasks/new")}
-                />
+                <Button title={t("dashboard.openTasks")} size="md" variant="secondary" onPress={() => router.push("/tasks")} />
+                <Button title={t("tasks.new")} size="md" variant="ghost" onPress={() => router.push("/tasks/new")} />
               </View>
             </View>
 
-            {/* Family news — latest from the Council */}
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.news" />
               {latestPosts.length === 0 ? (
@@ -233,57 +236,20 @@ export default function DashboardScreen() {
                   </View>
                 ))
               )}
-              <Button
-                title={t("dashboard.openCouncil")}
-                size="md"
-                variant="ghost"
-                onPress={() => router.push("/council")}
-              />
+              <Button title={t("dashboard.openCouncil")} size="md" variant="ghost" onPress={() => router.push("/council")} />
             </View>
           </>
         )}
 
         <View style={styles.nav}>
-          <Button
-            title={t("nav.notifications")}
-            variant="secondary"
-            onPress={() => router.push("/notifications")}
-          />
-          <Button
-            title={t("nav.tasks")}
-            variant="secondary"
-            onPress={() => router.push("/tasks")}
-          />
-          <Button
-            title={t("nav.medications")}
-            variant="secondary"
-            onPress={() => router.push("/medications")}
-          />
-          <Button
-            title={t("nav.appointments")}
-            variant="secondary"
-            onPress={() => router.push("/appointments")}
-          />
-          <Button
-            title={t("nav.memories")}
-            variant="secondary"
-            onPress={() => router.push("/memories")}
-          />
-          <Button
-            title={t("nav.calendar")}
-            variant="secondary"
-            onPress={() => router.push("/calendar")}
-          />
-          <Button
-            title={t("nav.feedback")}
-            variant="secondary"
-            onPress={() => router.push("/feedback")}
-          />
-          <Button
-            title={t("nav.settings")}
-            variant="ghost"
-            onPress={() => router.push("/settings")}
-          />
+          <Button title={t("nav.notifications")} variant="secondary" onPress={() => router.push("/notifications")} />
+          <Button title={t("nav.tasks")} variant="secondary" onPress={() => router.push("/tasks")} />
+          <Button title={t("nav.medications")} variant="secondary" onPress={() => router.push("/medications")} />
+          <Button title={t("nav.appointments")} variant="secondary" onPress={() => router.push("/appointments")} />
+          <Button title={t("nav.memories")} variant="secondary" onPress={() => router.push("/memories")} />
+          <Button title={t("nav.calendar")} variant="secondary" onPress={() => router.push("/calendar")} />
+          <Button title={t("nav.feedback")} variant="secondary" onPress={() => router.push("/feedback")} />
+          <Button title={t("nav.settings")} variant="ghost" onPress={() => router.push("/settings")} />
         </View>
       </ScrollView>
     </Screen>
@@ -309,6 +275,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.s,
   },
   rowText: { flex: 1, gap: 2 },
+  requestFeedback: { gap: theme.spacing.s, alignItems: "flex-start" },
   buttonRow: {
     flexDirection: "row",
     flexWrap: "wrap",

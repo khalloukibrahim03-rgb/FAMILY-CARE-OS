@@ -21,7 +21,7 @@ function throwIfError(error: { message: string } | null): void {
 export async function checkPlatformAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc("is_platform_admin");
   throwIfError(error);
-  return data;
+  return data ?? false;
 }
 
 export async function fetchAdminOverview(): Promise<AdminOverview> {

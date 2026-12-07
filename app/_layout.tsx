@@ -7,6 +7,7 @@ import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { handleRecoveryUrl } from "@/features/auth/api";
+import { getDeepLinkRoute } from "@/features/auth/deepLinks";
 import { SessionProvider } from "@/features/auth/hooks";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { theme } from "@/shared/theme";
@@ -20,12 +21,7 @@ async function handleIncomingUrl(
   navigate: (path: string) => void,
 ): Promise<void> {
   const parsed = ExpoLinking.parse(url);
-  // Custom-scheme URLs such as familycareos://invite put the route in
-  // hostname; triple-slash URLs put it in path. Normalize both forms.
-  const route = [parsed.hostname, parsed.path]
-    .filter(Boolean)
-    .join("/")
-    .replace(/^\\/+|\\/+$/g, "");
+  const route = getDeepLinkRoute(url);
   const tokenValue = parsed.queryParams?.token;
   const token = typeof tokenValue === "string" ? tokenValue : null;
 

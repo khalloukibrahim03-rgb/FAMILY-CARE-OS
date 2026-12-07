@@ -15,6 +15,7 @@ describe("memory photo validation helpers", () => {
 
   it("rejects unsupported formats and unknown files", () => {
     expect(resolveMemoryPhotoMimeType("image/gif", "family.gif")).toBe(null);
+    expect(resolveMemoryPhotoMimeType("image/gif", "family.jpg")).toBe(null);
     expect(resolveMemoryPhotoMimeType(null, "family.pdf")).toBe(null);
     expect(resolveMemoryPhotoMimeType(null, null)).toBe(null);
   });

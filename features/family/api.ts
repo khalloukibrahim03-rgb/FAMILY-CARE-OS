@@ -131,7 +131,11 @@ export async function fetchInvitations(familyId: string): Promise<InvitationRow[
     if (row.status !== "pending" && row.status !== "accepted" && row.status !== "revoked") {
       throw new Error("Invalid status on a family invitation");
     }
-    return row;
+    return {
+      ...row,
+      role: row.role as InvitationRow["role"],
+      status: row.status as InvitationRow["status"],
+    };
   });
 }
 

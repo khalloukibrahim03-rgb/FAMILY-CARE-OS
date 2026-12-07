@@ -69,8 +69,17 @@ export default function SettingsScreen() {
     try {
       const { error } = await supabase.functions.invoke("delete-account", { body: {} });
       if (error) {
-        const message = String((error as { message?: string }).message ?? "");
-        if (/ownership_transfer_required|409/.test(message)) {
+        const context = (error as { context?: Response }).context;
+        let serverCode = "";
+        if (context) {
+          try {
+            const payload = await context.clone().json() as { error?: string };
+            serverCode = payload.error ?? "";
+          } catch {
+            // Keep the generic error path if the server did not return JSON.
+          }
+        }
+        if (serverCode === "ownership_transfer_required") {
           Alert.alert(t("settings.deleteTransferTitle"), t("settings.deleteTransferNote"));
           return;
         }

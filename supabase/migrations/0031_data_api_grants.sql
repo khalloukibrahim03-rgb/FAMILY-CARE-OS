@@ -8,6 +8,12 @@
 
 grant usage on schema public to anon, authenticated, service_role;
 
+-- Supabase's local/legacy default ACLs may grant access through PUBLIC. Remove
+-- inherited access first, then explicitly add only the documented exceptions.
+revoke all on all tables in schema public from public, anon;
+revoke all on all sequences in schema public from public, anon;
+revoke all on all functions in schema public from public, anon, authenticated;
+
 -- Internal authorization helpers are not part of the exposed Data API schema.
 revoke all on schema app from public, anon;
 grant usage on schema app to authenticated, service_role;

@@ -60,3 +60,31 @@ export function parseScheduleTimes(value: string): string[] {
     .sort()
     .map((time) => `${time}:00`);
 }
+
+
+export function medicationIsInDateRange(
+  startDate: string,
+  endDate: string | null,
+  today: string,
+): boolean {
+  return today >= startDate && (endDate === null || today <= endDate);
+}
+
+export function scheduleOccursOnDate(daysOfWeek: string, date: string): boolean {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(date);
+  if (!match) return false;
+  const [, yearText, monthText, dayText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const calendarDate = new Date(Date.UTC(year, month - 1, day));
+  if (
+    calendarDate.getUTCFullYear() !== year ||
+    calendarDate.getUTCMonth() !== month - 1 ||
+    calendarDate.getUTCDate() !== day
+  ) return false;
+
+  const weekday = calendarDate.getUTCDay();
+  const isoWeekday = weekday === 0 ? 7 : weekday;
+  return daysOfWeek.split(",").includes(String(isoWeekday));
+}

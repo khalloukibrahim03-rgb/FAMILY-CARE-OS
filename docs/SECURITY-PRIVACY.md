@@ -16,9 +16,11 @@
 - Authentication is provided by Supabase Auth.
 - Session material is stored using the platform secure-storage facilities.
 - Password recovery uses Supabase email templates and the configured app link.
-- Account deletion runs through the authenticated `delete-account` Edge
-  Function. It validates family ownership, purges private Storage objects,
-  finalizes eligible empty-family deletion, and deletes the auth user last.
+- The authenticated `delete-account` Edge Function implements the deletion
+  sequence: validate family ownership, purge private Storage objects, finalize
+  eligible empty-family deletion, and delete the auth user last. It is not yet
+  deployed to the hosted project, and the Settings screen is not yet wired to
+  invoke it.
 - If Storage cleanup fails, deletion stops and returns a retryable error;
   family rows and the auth account are retained for a safe retry.
 - Data export remains a separate release-readiness requirement.

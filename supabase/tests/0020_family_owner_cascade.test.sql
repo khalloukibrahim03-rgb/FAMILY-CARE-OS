@@ -112,7 +112,7 @@ select throws_ok(
 );
 
 select lives_ok(
-  $select public.finalize_account_deletion(
+  $cmd$select public.finalize_account_deletion(
     'a0200000-0000-4000-8000-000000000001'
   )$,
   'finalizing account deletion removes the eligible family and its owner membership'

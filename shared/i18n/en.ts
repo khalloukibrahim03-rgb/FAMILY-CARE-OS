@@ -85,7 +85,7 @@ export const en = {
   "feedback.bug": "Report a problem",
   "feedback.rating": "Rate the app",
   "feedback.anonymous": "Send anonymously",
-  "feedback.phaseNote": "Submission forms arrive in Phase 8.",
+  "feedback.phaseNote": "You can send feedback, feature ideas and bug reports here.",
   "feedback.titleField": "Short title",
   "feedback.messageField": "Tell us more",
   "feedback.commentOptional": "Comment (optional)",

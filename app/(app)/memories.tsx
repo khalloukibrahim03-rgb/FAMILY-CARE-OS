@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMyFamily } from "@/features/family/hooks";
+import { useSession } from "@/features/auth/hooks";
 import { useMemories, useInvalidateFamilySpace } from "@/features/memories/hooks";
 import { deleteMemory } from "@/features/memories/api";
 import { t } from "@/shared/i18n";
@@ -14,6 +15,7 @@ import { AppText } from "@/shared/ui/Text";
 export default function MemoriesScreen() {
   const router = useRouter();
   const { family } = useMyFamily();
+  const { session } = useSession();
   const query = useMemories(family?.family.id);
   const invalidate = useInvalidateFamilySpace();
   const [busy, setBusy] = useState<string | null>(null);
@@ -39,11 +41,13 @@ export default function MemoriesScreen() {
         <AppText variant="heading">{item.title}</AppText>
         <AppText variant="caption" color="textSecondary">{item.memoryDate}</AppText>
         {item.description ? <AppText>{item.description}</AppText> : null}
-        <Button title={t("memories.delete")} size="md" variant="ghost" loading={busy === item.id}
-          onPress={() => Alert.alert(t("memories.deleteTitle"), t("memories.deleteConfirm"), [
-            { text: t("common.cancel"), style: "cancel" },
-            { text: t("memories.delete"), style: "destructive", onPress: () => void remove(item.id) },
-          ])} />
+        {session?.user.id === item.createdBy || family?.role === "owner" || family?.role === "admin" ? (
+          <Button title={t("memories.delete")} size="md" variant="ghost" loading={busy === item.id}
+            onPress={() => Alert.alert(t("memories.deleteTitle"), t("memories.deleteConfirm"), [
+              { text: t("common.cancel"), style: "cancel" },
+              { text: t("memories.delete"), style: "destructive", onPress: () => void remove(item.id) },
+            ])} />
+        ) : null}
       </View>)}
   </ScrollView></Screen>;
 }

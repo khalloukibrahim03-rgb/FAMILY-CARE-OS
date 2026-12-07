@@ -12,6 +12,9 @@ drop policy if exists profiles_delete on public.profiles;
 revoke delete on public.profiles from public, anon, authenticated;
 -- Auth deletes users through its internal role; preserve the FK cascade path.
 grant delete on public.profiles to service_role, supabase_auth_admin;
+drop policy if exists profiles_delete_auth_admin on public.profiles;
+create policy profiles_delete_auth_admin on public.profiles
+  for delete to supabase_auth_admin using (true);
 
 create or replace function app.guard_profile_deletion_state()
 returns trigger

@@ -97,6 +97,21 @@ select is(
   'family members can read media attached to family-visible posts'
 );
 
+select throws_ok(
+  $cmd$insert into public.post_media
+    (id, post_id, family_id, media_type, storage_path, mime_type)
+    values (
+      'a0260000-0000-4000-8000-000000000203',
+      'a0260000-0000-4000-8000-000000000101',
+      'a0260000-0000-4000-8000-000000000010',
+      'image',
+      'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/other-member.jpg',
+      'image/jpeg'
+    )$cmd$,
+  '42501',
+  'a family member cannot attach new media to another member post'
+);
+
 delete from public.post_media
 where id = 'a0260000-0000-4000-8000-000000000201';
 

@@ -51,7 +51,7 @@ select ok(
     select 1 from pg_policies
     where schemaname = 'public'
       and tablename = 'system_settings'
-      and policyname = 'system_settings_public_anon_select'
+      and policyname = 'system_settings_public_config_select'
       and roles @> array['anon']::name[]
       and qual like '%payments_enabled%'
   ),

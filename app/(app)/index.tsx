@@ -107,7 +107,9 @@ export default function DashboardScreen() {
           <>
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.today" />
-              {myCheckinQuery.isError ? (
+              {myCheckinQuery.isPending ? (
+                <AppText variant="body" color="textSecondary" tKey="common.loading" />
+              ) : myCheckinQuery.isError ? (
                 <View style={styles.requestFeedback}>
                   <AppText variant="body" color="danger" tKey="care.checkinLoadError" />
                   <Button title={t("parent.requestsRetry")} size="md" variant="secondary" onPress={() => void myCheckinQuery.refetch()} />
@@ -120,7 +122,9 @@ export default function DashboardScreen() {
                 </AppText>
               )}
               {canSeeCheckins ? (
-                familyCheckinsQuery.isError ? (
+                familyCheckinsQuery.isPending ? (
+                  <AppText variant="body" color="textSecondary" tKey="common.loading" />
+                ) : familyCheckinsQuery.isError ? (
                   <View style={styles.requestFeedback}>
                     <AppText variant="body" color="danger" tKey="care.familyCheckinsLoadError" />
                     <Button title={t("parent.requestsRetry")} size="md" variant="secondary" onPress={() => void familyCheckinsQuery.refetch()} />

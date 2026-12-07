@@ -162,7 +162,7 @@ export const en = {
   "onboarding.notifications.quietStart": "Quiet hours start",
   "onboarding.notifications.quietEnd": "Quiet hours end",
   "onboarding.notifications.note":
-    "Delivery activates with the notification engine (Phase 6); your choices are stored now.",
+    "In-app reminders appear in Notifications. Push and email delivery will be enabled after provider setup.",
 
   "onboarding.done.title": "Your family home is ready",
   "onboarding.done.subtitle": "Here is what lives inside:",

@@ -20,7 +20,7 @@ export default function AppointmentsScreen(){
  return <Screen><ScrollView contentContainerStyle={styles.content}>
   <View style={styles.header}><AppText variant="display" tKey="appointments.title"/><AppText color="textSecondary" tKey="appointments.subtitle"/><Button title={t("appointments.new")} onPress={()=>router.push("/appointments-new")}/></View>
   <View style={styles.filters}><Button size="md" variant={filter==="upcoming"?"secondary":"ghost"} title={t("appointments.upcoming")} onPress={()=>setFilter("upcoming")}/><Button size="md" variant={filter==="history"?"secondary":"ghost"} title={t("appointments.history")} onPress={()=>setFilter("history")}/></View>
-  {error?<AppText color="danger" tKey="common.error"/>:null}
+  {error||query.isError?<AppText color="danger" tKey="common.error"/>:null}
   {query.isPending?<><Skeleton height={140} radius={theme.radius.l}/><Skeleton height={140} radius={theme.radius.l}/></>:!visible.length?<View style={styles.empty}><AppText color="textSecondary" tKey="appointments.empty"/></View>:visible.map(item=>{
    const canManage=!!uid&&(family?.role==="owner"||family?.role==="admin"||family?.permissions.manageAppointments||item.createdBy===uid||item.transportAssignedTo===uid);
    return <View key={item.id} style={styles.card}>

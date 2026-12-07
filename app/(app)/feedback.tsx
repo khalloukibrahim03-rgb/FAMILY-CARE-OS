@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { useSession } from "@/features/auth/hooks";
+import { useMyFeedbackSubmissions } from "@/features/feedback/hooks";
 import {
   submitAppRating,
   submitBugReport,
@@ -29,6 +31,12 @@ export default function FeedbackScreen() {
   const router = useRouter();
   const { session } = useSession();
   const userId = session?.user.id;
+  const queryClient = useQueryClient();
+  const history = useMyFeedbackSubmissions(userId);
+
+  function refreshHistory() {
+    if (userId) void queryClient.invalidateQueries({ queryKey: ["myFeedbackSubmissions", userId] });
+  }
   const [kind, setKind] = useState<FeedbackKind>("general");
   const [message, setMessage] = useState("");
   const [title, setTitle] = useState("");
@@ -53,6 +61,7 @@ export default function FeedbackScreen() {
         await submitGeneralFeedback({ userId, message: parsed.data.message });
         setSuccess(true);
         setMessage("");
+        refreshHistory();
       } catch {
         setError("feedback.error.submit");
       } finally {
@@ -78,6 +87,7 @@ export default function FeedbackScreen() {
         setSuccess(true);
         setTitle("");
         setMessage("");
+        refreshHistory();
       } catch {
         setError("feedback.error.submit");
       } finally {
@@ -96,6 +106,7 @@ export default function FeedbackScreen() {
       await submitAppRating({ userId, rating: parsed.data.rating, comment: parsed.data.comment });
       setSuccess(true);
       setMessage("");
+      refreshHistory();
     } catch {
       setError("feedback.error.ratingDuplicate");
     } finally {
@@ -171,6 +182,31 @@ export default function FeedbackScreen() {
         {success ? <AppText color="forest" accessibilityLiveRegion="polite" tKey="feedback.success" /> : null}
         {!userId ? <AppText color="danger" tKey="feedback.signInRequired" /> : null}
         <Button title={t("feedback.submit")} loading={busy} disabled={!userId || busy} onPress={() => void submit()} />
+
+        <View style={styles.history}>
+          <AppText variant="heading" tKey="feedback.mySubmissions" />
+          {history.isPending ? (
+            <AppText color="textSecondary" tKey="common.loading" />
+          ) : history.isError ? (
+            <AppText color="danger" tKey="feedback.historyError" />
+          ) : history.data?.length ? (
+            history.data.map((item) => (
+              <View key={item.id} style={styles.historyItem}>
+                <AppText variant="caption" color="textSecondary">
+                  {t(`feedback.history.${item.kind}` as StringKey)} · {new Date(item.createdAt).toLocaleDateString()}
+                </AppText>
+                <AppText>{item.title}</AppText>
+                {item.status ? (
+                  <AppText variant="caption" color="forest">
+                    {t(`feedback.status.${item.status}` as StringKey)}
+                  </AppText>
+                ) : null}
+              </View>
+            ))
+          ) : (
+            <AppText color="textSecondary" tKey="feedback.historyEmpty" />
+          )}
+        </View>
       </ScrollView>
     </Screen>
   );
@@ -186,4 +222,6 @@ const styles = StyleSheet.create({
   ratingChoices: { flexDirection: "row", gap: theme.spacing.s },
   ratingChoice: { width: 48, height: 48, borderRadius: theme.radius.m, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, alignItems: "center", justifyContent: "center" },
   message: { minHeight: 140, paddingTop: theme.spacing.m },
+  history: { gap: theme.spacing.s, marginTop: theme.spacing.l },
+  historyItem: { gap: theme.spacing.xs, padding: theme.spacing.m, borderRadius: theme.radius.m, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
 });

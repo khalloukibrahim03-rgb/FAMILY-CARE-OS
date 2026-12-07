@@ -27,7 +27,7 @@ export default function NewFamilyEventScreen() {
   const [error, setError] = useState(false);
 
   async function submit() {
-    if (!family || !session || !title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError(true); return; }
+    if (!family || !session || !title.trim() || !isValidDateString(date)) { setError(true); return; }
     setBusy(true); setError(false);
     try {
       await createFamilyEvent({ familyId: family.family.id, userId: session.user.id, title, eventType: type, eventDate: date, recurrence, notes });

@@ -94,8 +94,8 @@ export default function ParentHomeScreen() {
   const uid = session?.user.id;
   const { checkin: today } = useTodayCheckin(familyId, uid);
   const invalidateCare = useInvalidateCare();
-  const requests = useOpenRequests(familyId);
-  const myRequests = requests.filter((r) => r.isMine);
+  const requestsQuery = useOpenRequests(familyId);
+  const myRequests = requestsQuery.requests.filter((r) => r.isMine);
 
   const [note, setNote] = useState("");
   const [panelOpen, setPanelOpen] = useState(false);
@@ -104,6 +104,7 @@ export default function ParentHomeScreen() {
   const [message, setMessage] = useState<string | null>(null);
   const [errorKey, setErrorKey] = useState<StringKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const [requestActionId, setRequestActionId] = useState<string | null>(null);
 
   async function checkIn() {
     if (!familyId || !uid) return;
@@ -159,13 +160,16 @@ export default function ParentHomeScreen() {
   }
 
   async function changeRequest(id: string, action: "resolve" | "cancel") {
-    if (!uid) return;
+    if (!uid || requestActionId) return;
+    setRequestActionId(id);
     setErrorKey(null);
     try {
       await updateCareRequest(id, action, uid);
       invalidateCare();
     } catch (error) {
       setErrorKey(mapCareError(error));
+    } finally {
+      setRequestActionId(null);
     }
   }
 
@@ -271,6 +275,19 @@ export default function ParentHomeScreen() {
 
         <View style={styles.requestsBlock}>
           <AppText variant="heading" tKey="parent.myRequests" />
+          {requestsQuery.isPending ? (
+            <View style={styles.requestFeedback}>
+              <ActivityIndicator color={theme.colors.forest} />
+              <AppText variant="body" color="textSecondary" tKey="parent.requestsLoading" />
+            </View>
+          ) : requestsQuery.isError ? (
+            <View style={styles.requestFeedback}>
+              <AppText variant="body" color="danger" tKey="parent.requestsError" />
+              <Button title={t("parent.requestsRetry")} variant="secondary" onPress={() => void requestsQuery.refetch()} />
+            </View>
+          ) : myRequests.length === 0 ? (
+            <AppText variant="body" color="textSecondary" tKey="parent.requestsEmpty" />
+          ) : null}
           {myRequests.map((r) => (
             <View key={r.id} style={styles.requestRow}>
               <View style={styles.requestInfo}>
@@ -291,6 +308,8 @@ export default function ParentHomeScreen() {
                   title={t("parent.cancelRequest")}
                   variant="ghost"
                   size="md"
+                  loading={requestActionId === r.id}
+                  disabled={requestActionId !== null && requestActionId !== r.id}
                   onPress={() => void changeRequest(r.id, "cancel")}
                 />
               ) : null}
@@ -299,6 +318,8 @@ export default function ParentHomeScreen() {
                   title={t("parent.markDone")}
                   variant="secondary"
                   size="md"
+                  loading={requestActionId === r.id}
+                  disabled={requestActionId !== null && requestActionId !== r.id}
                   onPress={() => void changeRequest(r.id, "resolve")}
                 />
               ) : null}
@@ -368,6 +389,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.sageSoft,
   },
   requestsBlock: { gap: theme.spacing.s },
+  requestFeedback: { gap: theme.spacing.s, alignItems: "flex-start", paddingVertical: theme.spacing.s },
   requestRow: {
     flexDirection: "row",
     alignItems: "center",

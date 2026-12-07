@@ -38,16 +38,25 @@ export function useFamilyCheckinsToday(
   return data ?? [];
 }
 
-export function useOpenRequests(familyId: string | undefined): CareRequest[] {
+export function useOpenRequests(familyId: string | undefined): {
+  requests: CareRequest[];
+  isPending: boolean;
+  isError: boolean;
+  refetch: () => Promise<unknown>;
+} {
   const { session } = useSession();
-  const { data } = useQuery<CareRequest[]>({
+  const query = useQuery<CareRequest[]>({
     queryKey: ["careRequests", familyId],
-    queryFn: () =>
-      fetchOpenRequests(familyId as string, session?.user.id ?? ""),
+    queryFn: () => fetchOpenRequests(familyId as string, session?.user.id ?? ""),
     enabled: !!familyId && !!session,
     staleTime: 30_000,
   });
-  return data ?? [];
+  return {
+    requests: query.data ?? [],
+    isPending: query.isPending,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
 }
 
 export function useInvalidateCare(): () => void {

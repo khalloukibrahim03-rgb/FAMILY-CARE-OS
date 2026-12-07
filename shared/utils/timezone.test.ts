@@ -6,6 +6,11 @@ describe("family time-zone helpers", () => {
     expect(dateInTimeZone("2026-12-07T02:00:00.000Z", "America/New_York")).toBe("2026-12-06");
   });
 
+  it("assigns appointment instants to the correct family-local calendar day", () => {
+    expect(dateInTimeZone("2026-12-07T02:00:00.000Z", "America/New_York")).toBe("2026-12-06");
+    expect(dateInTimeZone("2026-12-07T02:00:00.000Z", "Asia/Tokyo")).toBe("2026-12-07");
+  });
+
   it("converts a winter family-local appointment time to UTC", () => {
     expect(zonedDateTimeToIso("2026-12-08", "09:30", "America/New_York")).toBe("2026-12-08T14:30:00.000Z");
   });

@@ -77,6 +77,10 @@ export const en = {
   "parent.checkIn": "I'M OK ❤️",
   "parent.share": "SHARE SOMETHING",
   "parent.need": "I NEED SOMETHING",
+  "parent.requestsLoading": "Loading your requests…",
+  "parent.requestsError": "Your requests could not be loaded. Your information has not been changed.",
+  "parent.requestsRetry": "Try again",
+  "parent.requestsEmpty": "You have no open requests right now.",
 
   "feedback.title": "YOUR VOICE MATTERS ❤️",
   "feedback.subtitle": "Tell us what would make this app better for your family.",

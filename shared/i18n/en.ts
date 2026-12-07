@@ -320,6 +320,8 @@ export const en = {
   "medications.responsibleNone": "No responsible member",
   "medications.recordDose": "Record dose taken",
   "medications.recordedToday": "Recorded today",
+  "medications.noDoseToday": "No dose is scheduled for today.",
+  "medications.outsideDateRange": "This medication is outside its start/end date range.",
   "medications.noSchedule": "No fixed times",
   "medications.markInactive": "Mark inactive",
   "medications.markActive": "Reactivate",

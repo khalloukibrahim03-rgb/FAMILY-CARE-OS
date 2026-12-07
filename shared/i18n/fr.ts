@@ -246,4 +246,5 @@ export const frStrings: Partial<Dictionary> = {
   "council.retry": "Réessayer",
   "tasks.loadError": "Impossible de charger les tâches familiales. Votre liste n’a pas été modifiée.",
   "tasks.retry": "Réessayer",
+  "feedback.historyRetry": "Réessayer",
 };

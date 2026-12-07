@@ -36,6 +36,43 @@ Deno.serve(async (req: Request) => {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // PostgREST commonly caps a response at 1,000 rows. Export in stable,
+  // ordered pages so larger family workspaces are not silently truncated.
+  // A hard ceiling fails explicitly rather than returning an incomplete file.
+  const exportPageSize = 500;
+  const exportMaxRowsPerTable = 20_000;
+  const exportOrder: Record<string, string[]> = {
+    family_members: ["family_id", "user_id"],
+    post_reactions: ["post_id", "user_id", "reaction"],
+    notification_preferences: ["family_id", "user_id"],
+  };
+
+  async function readAllVisibleRows(table: string): Promise<unknown[]> {
+    const rows: unknown[] = [];
+    const orderColumns = exportOrder[table] ?? ["id"];
+
+    for (let offset = 0; offset <= exportMaxRowsPerTable; offset += exportPageSize) {
+      let query = caller.from(table).select("*");
+      for (const column of orderColumns) {
+        query = query.order(column, { ascending: true });
+      }
+      const { data, error } = await query.range(offset, offset + exportPageSize - 1);
+      if (error) {
+        console.error("account export query failed", { table, code: error.code });
+        throw new Error("export_query_failed");
+      }
+
+      const page = data ?? [];
+      if (offset === exportMaxRowsPerTable && page.length > 0) {
+        throw new Error("export_table_limit_exceeded");
+      }
+      rows.push(...page);
+      if (page.length < exportPageSize) return rows;
+    }
+
+    throw new Error("export_table_limit_exceeded");
+  }
   const { data: { user }, error: authError } = await caller.auth.getUser();
   if (authError || !user) return response({ error: "unauthorized" }, 401);
 
@@ -75,23 +112,32 @@ Deno.serve(async (req: Request) => {
 
     const familyData: Record<string, unknown[]> = {};
     for (const table of tableNames) {
-      const { data, error } = await caller.from(table).select("*");
-      if (error) {
-        console.error("account export query failed", { table, code: error.code });
-        throw new Error("export_query_failed");
-      }
-      familyData[table] = data ?? [];
+      familyData[table] = await readAllVisibleRows(table);
     }
 
     // User-authored feedback and subscription metadata are private to the
     // account. They are queried with explicit user_id filters and RLS too.
     for (const table of ["feedback", "feature_requests", "bug_reports", "app_ratings", "subscriptions"] as const) {
-      const { data, error } = await caller.from(table).select("*").eq("user_id", user.id);
-      if (error) {
-        console.error("account export query failed", { table, code: error.code });
-        throw new Error("export_query_failed");
+      const rows: unknown[] = [];
+      for (let offset = 0; offset <= exportMaxRowsPerTable; offset += exportPageSize) {
+        const { data, error } = await caller
+          .from(table)
+          .select("*")
+          .eq("user_id", user.id)
+          .order("id", { ascending: true })
+          .range(offset, offset + exportPageSize - 1);
+        if (error) {
+          console.error("account export query failed", { table, code: error.code });
+          throw new Error("export_query_failed");
+        }
+        const page = data ?? [];
+        if (offset === exportMaxRowsPerTable && page.length > 0) {
+          throw new Error("export_table_limit_exceeded");
+        }
+        rows.push(...page);
+        if (page.length < exportPageSize) break;
       }
-      familyData[table] = data ?? [];
+      familyData[table] = rows;
     }
 
     return response({
@@ -105,6 +151,9 @@ Deno.serve(async (req: Request) => {
       },
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "export_table_limit_exceeded") {
+      return response({ error: "export_table_limit_exceeded", max_rows_per_table: exportMaxRowsPerTable }, 413);
+    }
     console.error("account export failed", error);
     return response({ error: "export_failed" }, 500);
   }

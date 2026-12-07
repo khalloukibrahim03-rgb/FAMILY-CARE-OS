@@ -15,27 +15,27 @@ import {
 export function useTodayCheckin(
   familyId: string | undefined,
   userId: string | undefined,
-): { checkin: TodayCheckin; isPending: boolean } {
+): { checkin: TodayCheckin; isPending: boolean; isError: boolean; refetch: () => Promise<unknown> } {
   const query = useQuery<TodayCheckin>({
     queryKey: ["myCheckin", familyId, userId],
     queryFn: () => fetchTodayCheckin(familyId as string, userId as string),
     enabled: !!familyId && !!userId,
     staleTime: 60_000,
   });
-  return { checkin: query.data ?? null, isPending: query.isPending };
+  return { checkin: query.data ?? null, isPending: query.isPending, isError: query.isError, refetch: query.refetch };
 }
 
 export function useFamilyCheckinsToday(
   familyId: string | undefined,
-): CheckinSummary[] {
+ ): { checkins: CheckinSummary[]; isPending: boolean; isError: boolean; refetch: () => Promise<unknown> } {
   const { session } = useSession();
-  const { data } = useQuery<CheckinSummary[]>({
+  const query = useQuery<CheckinSummary[]>({
     queryKey: ["familyCheckins", familyId],
     queryFn: () => fetchFamilyCheckinsToday(familyId as string),
     enabled: !!familyId && !!session,
     staleTime: 60_000,
   });
-  return data ?? [];
+  return { checkins: query.data ?? [], isPending: query.isPending, isError: query.isError, refetch: query.refetch };
 }
 
 export function useOpenRequests(familyId: string | undefined): {

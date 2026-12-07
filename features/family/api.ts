@@ -128,6 +128,9 @@ export async function fetchInvitations(familyId: string): Promise<InvitationRow[
     if (row.role === "owner") {
       throw new Error("Invalid owner role on a family invitation");
     }
+    if (row.status !== "pending" && row.status !== "accepted" && row.status !== "revoked") {
+      throw new Error("Invalid status on a family invitation");
+    }
     return row;
   });
 }

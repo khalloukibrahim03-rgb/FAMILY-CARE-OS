@@ -2,8 +2,8 @@ import { supabase } from "@/services/supabase/client";
 import type { Enums, Tables } from "@/services/supabase/database.types";
 
 export type AdminFeedback = Pick<Tables<"feedback">, "id" | "message" | "created_at" | "user_id">;
-export type AdminFeatureRequest = Pick<Tables<"feature_requests">, "id" | "title" | "description" | "status" | "admin_notes" | "created_at" | "user_id">;
-export type AdminBugReport = Pick<Tables<"bug_reports">, "id" | "title" | "description" | "status" | "admin_notes" | "created_at" | "user_id">;
+export type AdminFeatureRequest = Pick<Tables<"feature_requests">, "id" | "title" | "description" | "status" | "created_at" | "user_id">;
+export type AdminBugReport = Pick<Tables<"bug_reports">, "id" | "title" | "description" | "status" | "created_at" | "user_id">;
 export type AdminAppRating = Pick<Tables<"app_ratings">, "id" | "rating" | "comment" | "created_at">;
 
 export type AdminOverview = {
@@ -34,8 +34,8 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
 
   const [feedback, features, bugs, ratings] = await Promise.all([
     supabase.from("feedback").select("id,message,created_at,user_id").order("created_at", { ascending: false }).limit(100),
-    supabase.from("feature_requests").select("id,title,description,status,admin_notes,created_at,user_id").order("created_at", { ascending: false }).limit(100),
-    supabase.from("bug_reports").select("id,title,description,status,admin_notes,created_at,user_id").order("created_at", { ascending: false }).limit(100),
+    supabase.from("feature_requests").select("id,title,description,status,created_at,user_id").order("created_at", { ascending: false }).limit(100),
+    supabase.from("bug_reports").select("id,title,description,status,created_at,user_id").order("created_at", { ascending: false }).limit(100),
     supabase.from("app_ratings").select("id,rating,comment,created_at").order("created_at", { ascending: false }).limit(100),
   ]);
 
@@ -61,16 +61,6 @@ export async function setFeatureRequestStatus(input: {
     .from("feature_requests")
     .update({ status: input.status })
     .eq("id", input.id);
-  throwIfError(error);
-}
-
-export async function setFeatureRequestAdminNote(input: { id: string; note: string }): Promise<void> {
-  const { error } = await supabase.from("feature_requests").update({ admin_notes: input.note.trim() || null }).eq("id", input.id);
-  throwIfError(error);
-}
-
-export async function setBugReportAdminNote(input: { id: string; note: string }): Promise<void> {
-  const { error } = await supabase.from("bug_reports").update({ admin_notes: input.note.trim() || null }).eq("id", input.id);
   throwIfError(error);
 }
 

@@ -59,6 +59,19 @@ as $$
   );
 $$;
 
+create or replace function app.is_profile_active(p_user uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $
+  select exists (
+    select 1 from public.profiles p
+    where p.id = p_user and not p.deletion_pending
+  );
+$;
+
 create or replace function app.family_role(f_target uuid)
 returns text
 language sql
@@ -341,4 +354,63 @@ create policy family_media_insert on storage.objects
         and app.is_family_member(p.family_id)
         and p.author_id = auth.uid()
     )
+  );
+
+-- Profile-scoped buckets must also respect the account-deletion lock. This
+-- closes the race where a pending user could upload a new avatar or feedback
+-- screenshot after the Edge Function had already purged their folders.
+drop policy if exists avatars_select on storage.objects;
+create policy avatars_select on storage.objects
+  for select using (
+    bucket_id = 'avatars'
+    and app.is_profile_active(auth.uid())
+    and (
+      (storage.foldername(name))[1] = auth.uid()::text
+      or exists (
+        select 1
+        from public.family_members mine
+        join public.family_members theirs on mine.family_id = theirs.family_id
+        where mine.user_id = auth.uid()
+          and theirs.user_id = ((storage.foldername(name))[1])::uuid
+          and app.is_profile_active(theirs.user_id)
+          and app.is_family_member(mine.family_id)
+      )
+    )
+  );
+
+drop policy if exists avatars_insert on storage.objects;
+create policy avatars_insert on storage.objects
+  for insert with check (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and app.is_profile_active(auth.uid())
+  );
+
+drop policy if exists avatars_delete on storage.objects;
+create policy avatars_delete on storage.objects
+  for delete using (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and app.is_profile_active(auth.uid())
+  );
+
+drop policy if exists feedback_shots_select on storage.objects;
+create policy feedback_shots_select on storage.objects
+  for select using (
+    bucket_id = 'feedback-screenshots'
+    and (
+      (
+        (storage.foldername(name))[1] = auth.uid()::text
+        and app.is_profile_active(auth.uid())
+      )
+      or app.is_platform_admin()
+    )
+  );
+
+drop policy if exists feedback_shots_insert on storage.objects;
+create policy feedback_shots_insert on storage.objects
+  for insert with check (
+    bucket_id = 'feedback-screenshots'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and app.is_profile_active(auth.uid())
   );

@@ -14,6 +14,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { AppText } from "@/shared/ui/Text";
 import { formatDateTimeInTimeZone, todayInTimeZone } from "@/shared/utils/timezone";
 import { yearlyOccurrences } from "@/shared/utils/time";
+import { filterCalendarItems, type CalendarRange } from "@/shared/utils/calendar";
 
 export default function FamilyCalendarScreen() {
   const router = useRouter();
@@ -22,6 +23,7 @@ export default function FamilyCalendarScreen() {
   const invalidate = useInvalidateFamilySpace();
   const [busyEventId, setBusyEventId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState(false);
+  const [range, setRange] = useState<CalendarRange>("all");
   const familyId = family?.family.id;
   const timezone = family?.family.timezone ?? "UTC";
   const appointments = useAppointments(familyId);
@@ -39,6 +41,8 @@ export default function FamilyCalendarScreen() {
       detail: x.notes, recurring: x.recurrence === "yearly",
     }))),
   ].sort((a, b) => a.date.localeCompare(b.date)), [appointments.data, events.data, today]);
+
+  const visibleItems = useMemo(() => filterCalendarItems(items, range, today), [items, range, today]);
 
   async function removeEvent(id: string) {
     setBusyEventId(id);
@@ -61,10 +65,16 @@ export default function FamilyCalendarScreen() {
       <Button title={t("calendar.newEvent")} onPress={() => router.push("/calendar-new")} />
       <Button title={t("calendar.appointments")} variant="secondary" onPress={() => router.push("/appointments")} />
     </View>
+    <View style={styles.filters} accessibilityRole="tablist">
+      {(["all", "today", "week", "month"] as const).map(value => (
+        <Button key={value} size="md" variant={range === value ? "primary" : "secondary"}
+          title={t(`calendar.filter.${value}`)} onPress={() => setRange(value)} />
+      ))}
+    </View>
     {appointments.isError || events.isError || deleteError ? <AppText color="danger" tKey="common.error" /> : null}
     {appointments.isPending || events.isPending ? <><Skeleton height={100} /><Skeleton height={100} /></> :
-      !items.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="calendar.empty" /></View> :
-      items.map(item => <View key={item.type + item.id} style={styles.card}>
+      !visibleItems.length ? <View style={styles.empty}><AppText color="textSecondary">{items.length ? t("calendar.emptyRange") : t("calendar.empty")}</AppText></View> :
+      visibleItems.map(item => <View key={item.type + item.id} style={styles.card}>
         <AppText variant="caption" color="textSecondary">{item.type === "appointment" ? t("calendar.appointment") : t("calendar.familyEvent")}{item.type === "event" && item.recurring ? ` · ${t("calendar.yearlyBadge")}` : ""}</AppText>
         <AppText variant="heading">{item.title}</AppText>
         <AppText variant="bodyStrong">{item.type === "appointment" ? formatDateTimeInTimeZone(item.date, timezone) : item.date}</AppText>
@@ -84,6 +94,7 @@ export default function FamilyCalendarScreen() {
 const styles = StyleSheet.create({
   content: { gap: theme.spacing.m, paddingBottom: theme.spacing.xxl },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing.s },
+  filters: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing.xs },
   empty: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.l, padding: theme.spacing.l, alignItems: "center" },
   card: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.l, borderWidth: 1, borderColor: theme.colors.border, padding: theme.spacing.m, gap: theme.spacing.s },
 });

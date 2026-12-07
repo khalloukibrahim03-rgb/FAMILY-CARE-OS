@@ -56,6 +56,13 @@ The Supabase security advisor currently reports four authenticated-callable `SEC
 - Delivery is in-app only. Push and email delivery are not active.
 - The processor does not infer emergencies, adherence, or safety status from inactivity.
 
+## Platform administration metrics
+
+- The admin dashboard obtains platform totals through the `get_admin_metrics` database RPC.
+- The RPC returns aggregate counts only (users, families, active subscriptions, and paid subscriptions); it does not expose user, family, or subscription records.
+- The function is `SECURITY DEFINER`, checks platform-admin status inside the database, and is executable only by authenticated users. Table-level RLS remains the access boundary for detailed review queues.
+- Do not expand this endpoint to return personal or family-level data without a separate authorization and privacy review.
+
 ## Payments
 
 Payments remain disabled while `PAYMENTS_ENABLED=false`. Do not enable checkout or subscription gates without explicit product-owner approval.

@@ -14,7 +14,7 @@ The current codebase is consolidated on `main` through the account-lifecycle/sec
 | 7. Memory Vault + family calendar | **implemented; end-to-end validation pending** | Text memories, private photo uploads, author/admin deletion, shared appointment/event agenda, yearly recurrence, EN/AR/FR strings; photo upload security and database tests passed in PR #21 |
 | 8. Feedback & Suggestion Center | **partially implemented** | Feedback screen and schema exist; abuse/rate-limit and full lifecycle validation remain |
 | 9. Subscription infrastructure | **foundation only** | Plans/settings exist; payments and checkout remain disabled |
-| 10. Protected administration panel | **partially implemented** | Protected platform-admin area supports feedback, feature requests, bug reports, ratings, and status changes; platform-wide user/family/subscription metrics and operational controls remain |
+| 10. Protected administration panel | **partially implemented** | Protected platform-admin area supports feedback triage, internal notes, ratings, and aggregate-only user/family/active/paid subscription metrics; broader operational controls remain |
 | 11. Security, accessibility, testing, optimization | **in progress** | pgTAP suite and CI exist; security review and real-world tests remain |
 | 12. Android/iOS/web release preparation | **not complete** | Production URLs, device validation, privacy/legal materials, monitoring and store preparation remain |
 

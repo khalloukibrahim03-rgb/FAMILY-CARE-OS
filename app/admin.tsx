@@ -122,6 +122,10 @@ export default function AdminScreen() {
         </View>
 
         <View style={styles.metrics}>
+          <Metric label="admin.metricUsers" value={data.metrics.total_users} />
+          <Metric label="admin.metricFamilies" value={data.metrics.total_families} />
+          <Metric label="admin.metricActiveSubscriptions" value={data.metrics.active_subscriptions} />
+          <Metric label="admin.metricPaidSubscriptions" value={data.metrics.paid_subscriptions} />
           <Metric label="admin.metricFeedback" value={data.feedback.length} />
           <Metric label="admin.metricFeatures" value={data.featureRequests.length} />
           <Metric label="admin.metricBugs" value={data.bugReports.length} />

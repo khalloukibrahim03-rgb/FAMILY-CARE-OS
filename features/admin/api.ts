@@ -6,8 +6,16 @@ export type AdminFeatureRequest = Pick<Tables<"feature_requests">, "id" | "title
 export type AdminBugReport = Pick<Tables<"bug_reports">, "id" | "title" | "description" | "status" | "created_at" | "user_id" | "admin_notes">;
 export type AdminAppRating = Pick<Tables<"app_ratings">, "id" | "rating" | "comment" | "created_at">;
 
+export type AdminMetrics = {
+  total_users: number;
+  total_families: number;
+  active_subscriptions: number;
+  paid_subscriptions: number;
+};
+
 export type AdminOverview = {
   isAdmin: boolean;
+  metrics: AdminMetrics;
   feedback: AdminFeedback[];
   featureRequests: AdminFeatureRequest[];
   bugReports: AdminBugReport[];
@@ -29,23 +37,36 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
   throwIfError(authError);
 
   if (!isAdmin) {
-    return { isAdmin: false, feedback: [], featureRequests: [], bugReports: [], ratings: [] };
+    return {
+      isAdmin: false,
+      metrics: { total_users: 0, total_families: 0, active_subscriptions: 0, paid_subscriptions: 0 },
+      feedback: [],
+      featureRequests: [],
+      bugReports: [],
+      ratings: [],
+    };
   }
 
-  const [feedback, features, bugs, ratings] = await Promise.all([
+  const [metrics, feedback, features, bugs, ratings] = await Promise.all([
+    supabase.rpc("get_admin_metrics"),
     supabase.from("feedback").select("id,message,created_at,user_id").order("created_at", { ascending: false }).limit(100),
     supabase.from("feature_requests").select("id,title,description,status,created_at,user_id,admin_notes").order("created_at", { ascending: false }).limit(100),
     supabase.from("bug_reports").select("id,title,description,status,created_at,user_id,admin_notes").order("created_at", { ascending: false }).limit(100),
     supabase.from("app_ratings").select("id,rating,comment,created_at").order("created_at", { ascending: false }).limit(100),
   ]);
 
+  throwIfError(metrics.error);
   throwIfError(feedback.error);
   throwIfError(features.error);
   throwIfError(bugs.error);
   throwIfError(ratings.error);
 
+  const metricRow = metrics.data?.[0];
+  if (!metricRow) throw new Error("Admin metrics RPC returned no summary row.");
+
   return {
     isAdmin: true,
+    metrics: metricRow,
     feedback: feedback.data ?? [],
     featureRequests: features.data ?? [],
     bugReports: bugs.data ?? [],

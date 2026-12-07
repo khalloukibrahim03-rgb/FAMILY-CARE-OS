@@ -19,3 +19,8 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test -- --ci
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typecheck account deletion Edge Function
+        run: deno check supabase/functions/delete-account/index.ts

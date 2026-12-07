@@ -89,13 +89,17 @@ select set_config(
   'a0200000-0000-4000-8000-000000000001',
   true
 );
-select throws_ok(
+select lives_ok(
   'update public.families set deletion_pending = false where id = ''a0200000-0000-4000-8000-000000000010''',
-  '42501',
-  'deletion state is server-managed',
-  'family admins cannot clear the server-side deletion lock'
+  'a deletion-pending owner cannot clear the server-side lock through RLS'
 );
 reset role;
+
+select ok(
+  (select deletion_pending from public.families
+   where id = 'a0200000-0000-4000-8000-000000000010'),
+  'the family deletion lock remains set after the client update attempt'
+);
 
 
 select throws_ok(

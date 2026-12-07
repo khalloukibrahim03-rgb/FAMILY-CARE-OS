@@ -52,6 +52,21 @@ export const en = {
   "nav.parent": "Parent Home",
   "nav.feedback": "Your Voice Matters",
   "nav.settings": "Settings",
+  "nav.notifications": "Notifications",
+
+  "notifications.title": "Notifications",
+  "notifications.subtitle": "A private timeline of updates for your family.",
+  "notifications.unread": "unread",
+  "notifications.markAllRead": "Mark all as read",
+  "notifications.markRead": "Mark as read",
+  "notifications.read": "Read",
+  "notifications.empty": "You're all caught up",
+  "notifications.emptyNote": "New family reminders and updates will appear here.",
+  "notifications.error": "We couldn't update this notification. Please try again.",
+  "notifications.type.medication": "Medication reminder",
+  "notifications.type.appointment": "Appointment reminder",
+  "notifications.type.checkin": "Check-in reminder",
+  "notifications.type.general": "Family update",
 
   "dashboard.title": "Family Dashboard",
   "dashboard.phaseNote":
@@ -147,7 +162,7 @@ export const en = {
   "onboarding.notifications.quietStart": "Quiet hours start",
   "onboarding.notifications.quietEnd": "Quiet hours end",
   "onboarding.notifications.note":
-    "Delivery activates with the notification engine (Phase 6); your choices are stored now.",
+    "In-app reminders appear in Notifications. Push and email delivery will be enabled after provider setup.",
 
   "onboarding.done.title": "Your family home is ready",
   "onboarding.done.subtitle": "Here is what lives inside:",

@@ -78,16 +78,26 @@ false. When the product owner enables payments, the flow is:
 3. Webhooks write `payment_events` (idempotent by `external_id`) and update
    `subscriptions`.
 
-## Notifications and the Nudge Engine (Phase 6 design)
+## Notifications and the Nudge Engine (Phase 6)
 
-- **Local notifications** handle medication/daily schedules on-device —
-  works offline, zero server cost.
-- **Remote pushes** are sent by Edge Functions (Postgres `pg_cron` schedule →
-  Edge Function → Expo Push API) for: check-in nudges, care requests,
-  task/medication reminders, family events.
-- Escalation, quiet hours and dedupe rules live in
-  `notification_preferences` + `families.checkin_*` columns; dedupe via
-  `notifications.dedupe_key`.
+- The protected `/(app)/notifications` inbox reads only the signed-in
+  recipient's rows from `notifications`; users can mark one or all as read.
+- Appointment triggers queue 24-hour and 2-hour reminders. A server-only,
+  idempotent replenisher creates the next seven days of family-timezone
+  medication reminders.
+- `care_reminder_jobs` is RLS-enabled and inaccessible to anon/authenticated
+  clients. Atomic `SKIP LOCKED` claims, unique dedupe keys, bounded batches,
+  lease expiry, retry/backoff, and cancellation protect processing.
+- A Postgres `pg_cron` job runs the database processor every five minutes.
+  Quiet hours are applied using each recipient's preferences and the family's
+  timezone; reminders are deferred until the next quiet-hours end.
+- Queue and inbox payloads contain only reminder IDs and generic localized
+  text. Medication names, doses, appointment titles, notes, and addresses are
+  not copied into reminder payloads or logs.
+- Delivery in this phase is **in-app only**. Push/email switches remain
+  preferences, but external delivery is not activated until provider setup and
+  explicit consent are complete. No emergency inference or escalation from
+  inactivity is performed.
 
 ## Localization
 

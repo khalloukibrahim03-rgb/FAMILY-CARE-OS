@@ -11,6 +11,8 @@ import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
+import { isValidDateString } from "@/shared/utils/time";
+import { View } from "react-native";
 
 export default function NewFamilyEventScreen() {
   const router = useRouter();
@@ -19,7 +21,7 @@ export default function NewFamilyEventScreen() {
   const invalidate = useInvalidateFamilySpace();
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
-  const [type, setType] = useState("other");
+  const [type, setType] = useState<"birthday" | "anniversary" | "visit" | "refill" | "other">("other");
   const [recurrence, setRecurrence] = useState<"none" | "yearly">("none");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,13 @@ export default function NewFamilyEventScreen() {
     <AppText variant="display" tKey="calendar.newTitle" />
     <Input label={t("calendar.titleField")} value={title} onChangeText={setTitle} maxLength={200} />
     <Input label={t("calendar.date")} value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
-    <Input label={t("calendar.type")} value={type} onChangeText={setType} placeholder="birthday / anniversary / visit / refill / other" />
+    <AppText variant="bodyStrong">{t("calendar.type")}</AppText>
+    <View style={styles.typeOptions}>
+      {(["birthday", "anniversary", "visit", "refill", "other"] as const).map((value) => (
+        <Button key={value} title={t(`calendar.type.${value}`)} size="md"
+          variant={type === value ? "primary" : "secondary"} onPress={() => setType(value)} />
+      ))}
+    </View>
     <Button title={t(recurrence === "none" ? "calendar.once" : "calendar.yearly")} variant="secondary"
       onPress={() => setRecurrence(v => v === "none" ? "yearly" : "none")} />
     <Input label={t("calendar.notes")} value={notes} onChangeText={setNotes} multiline maxLength={500} />
@@ -47,4 +55,5 @@ export default function NewFamilyEventScreen() {
     <Button title={t("common.save")} loading={busy} disabled={busy} onPress={() => void submit()} />
   </ScrollView></Screen>;
 }
-const styles = StyleSheet.create({ content: { gap: theme.spacing.s, paddingBottom: theme.spacing.xxl } });
+const styles = StyleSheet.create({ content: { gap: theme.spacing.s, paddingBottom: theme.spacing.xxl },
+  typeOptions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing.xs } });

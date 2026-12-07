@@ -18,10 +18,10 @@ The work completed through the account-lifecycle/security-hardening milestone is
 | Account export and deletion workflows | Implemented; real-account end-to-end validation remains |
 | Database security | Migrations 0001–0039 applied to the connected Supabase project; RLS and tenant-isolation tests included |
 | Feedback screen | Present; end-to-end abuse/rate-limit review remains |
-| Memory Vault and family calendar UI | Not yet complete |
+| Memory Vault and family calendar UI | Implemented in PR #11; pending merge and real-account validation |
 | Admin panel and store release preparation | Not yet complete |
 
-This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
+The Memory Vault and family calendar implementation is currently on draft PR #11 and is not yet part of `main`. This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
 
 ## Quickstart
 

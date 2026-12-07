@@ -109,6 +109,7 @@ select throws_ok(
       'image/jpeg'
     )$cmd$,
   '42501',
+  'new row violates row-level security policy for table "post_media"',
   'a family member cannot attach new media to another member post'
 );
 

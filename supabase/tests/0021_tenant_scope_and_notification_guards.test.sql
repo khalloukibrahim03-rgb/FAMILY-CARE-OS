@@ -111,6 +111,74 @@ select throws_ok(
   'a medication schedule cannot cross family boundaries'
 );
 
+insert into public.medication_schedules
+  (id, family_id, medication_id, time_of_day)
+values (
+  'a0210000-0000-4000-8000-000000000401',
+  'a0210000-0000-4000-8000-000000000010',
+  'a0210000-0000-4000-8000-000000000400',
+  '08:00'
+);
+
+insert into public.medications (id, family_id, name, created_by)
+values (
+  'a0210000-0000-4000-8000-000000000402',
+  'a0210000-0000-4000-8000-000000000020',
+  'Tenant B medication',
+  'a0210000-0000-4000-8000-000000000002'
+);
+
+insert into public.medication_schedules
+  (id, family_id, medication_id, time_of_day)
+values (
+  'a0210000-0000-4000-8000-000000000403',
+  'a0210000-0000-4000-8000-000000000020',
+  'a0210000-0000-4000-8000-000000000402',
+  '09:00'
+);
+
+select throws_ok(
+  $cmd$insert into public.medication_logs
+    (family_id, medication_id, logged_by, taken)
+    values (
+      'a0210000-0000-4000-8000-000000000020',
+      'a0210000-0000-4000-8000-000000000400',
+      'a0210000-0000-4000-8000-000000000002',
+      true
+    )$cmd$,
+  'P0001',
+  'medication log family must match its medication',
+  'a medication log cannot reference another family medication'
+);
+
+select throws_ok(
+  $cmd$insert into public.medication_logs
+    (family_id, medication_id, schedule_id, logged_by, taken)
+    values (
+      'a0210000-0000-4000-8000-000000000010',
+      'a0210000-0000-4000-8000-000000000400',
+      'a0210000-0000-4000-8000-000000000403',
+      'a0210000-0000-4000-8000-000000000001',
+      true
+    )$cmd$,
+  'P0001',
+  'medication log schedule must match its medication and family',
+  'a medication log cannot reference another family schedule'
+);
+
+select lives_ok(
+  $cmd$insert into public.medication_logs
+    (family_id, medication_id, schedule_id, logged_by, taken)
+    values (
+      'a0210000-0000-4000-8000-000000000010',
+      'a0210000-0000-4000-8000-000000000400',
+      'a0210000-0000-4000-8000-000000000401',
+      'a0210000-0000-4000-8000-000000000001',
+      true
+    )$cmd$,
+  'a family member can record a dose for a matching medication schedule'
+);
+
 insert into public.family_albums (id, family_id, title, created_by)
 values (
   'a0210000-0000-4000-8000-000000000500',

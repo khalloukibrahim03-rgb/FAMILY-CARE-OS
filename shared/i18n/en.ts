@@ -368,3 +368,6 @@ export const en = {
 
 export type Dictionary = { [K in keyof typeof en]: string };
 export type StringKey = keyof typeof en;
+  "medications.name": "Medication name",
+  "appointments.titleField": "Appointment title",
+

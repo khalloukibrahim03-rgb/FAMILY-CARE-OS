@@ -48,7 +48,6 @@ type RawMedication = {
   responsible_member_id: string | null;
   created_by: string;
   is_active: boolean;
-  responsible: { full_name: string } | null;
   schedules:
     | {
         id: string;
@@ -69,26 +68,32 @@ type RawMedicationLog = {
   taken: boolean;
   note: string | null;
   logged_at: string;
-  logger: { full_name: string } | null;
 };
 
 export async function fetchMedications(
   familyId: string,
 ): Promise<MedicationRow[]> {
-  const { data, error } = await supabase
-    .from("medications")
-    .select(
-      "id, family_id, name, dosage, instructions, start_date, end_date, refill_due_date, " +
-        "responsible_member_id, created_by, is_active, " +
-        "responsible:profiles!medications_responsible_member_id_fkey(full_name), " +
-        "schedules:medication_schedules(id, time_of_day, days_of_week, dosage, is_active)",
-    )
-    .eq("family_id", familyId)
-    .order("is_active", { ascending: false })
-    .order("name");
+  const [{ data, error }, { data: members, error: membersError }] = await Promise.all([
+    supabase
+      .from("medications")
+      .select(
+        "id, family_id, name, dosage, instructions, start_date, end_date, refill_due_date, " +
+          "responsible_member_id, created_by, is_active, " +
+          "schedules:medication_schedules(id, time_of_day, days_of_week, dosage, is_active)",
+      )
+      .eq("family_id", familyId)
+      .order("is_active", { ascending: false })
+      .order("name"),
+    supabase
+      .from("family_members")
+      .select("user_id, display_name")
+      .eq("family_id", familyId),
+  ]);
 
   if (error) throw error;
+  if (membersError) throw membersError;
 
+  const memberNames = new Map((members ?? []).map((member) => [member.user_id, member.display_name]));
   return ((data ?? []) as unknown as RawMedication[]).map((row) => ({
     id: row.id,
     familyId: row.family_id,
@@ -99,7 +104,7 @@ export async function fetchMedications(
     endDate: row.end_date,
     refillDueDate: row.refill_due_date,
     responsibleMemberId: row.responsible_member_id,
-    responsibleName: row.responsible?.full_name ?? "",
+    responsibleName: row.responsible_member_id ? memberNames.get(row.responsible_member_id) ?? "" : "",
     createdBy: row.created_by,
     isActive: row.is_active,
     schedules: (row.schedules ?? [])
@@ -118,24 +123,29 @@ export async function fetchMedications(
 export async function fetchMedicationLogs(
   familyId: string,
 ): Promise<MedicationLogRow[]> {
-  const { data, error } = await supabase
-    .from("medication_logs")
-    .select(
-      "id, medication_id, schedule_id, logged_by, scheduled_for, taken, note, logged_at, " +
-        "logger:profiles!medication_logs_logged_by_fkey(full_name)",
-    )
-    .eq("family_id", familyId)
-    .order("logged_at", { ascending: false })
-    .limit(60);
+  const [{ data, error }, { data: members, error: membersError }] = await Promise.all([
+    supabase
+      .from("medication_logs")
+      .select("id, medication_id, schedule_id, logged_by, scheduled_for, taken, note, logged_at")
+      .eq("family_id", familyId)
+      .order("logged_at", { ascending: false })
+      .limit(60),
+    supabase
+      .from("family_members")
+      .select("user_id, display_name")
+      .eq("family_id", familyId),
+  ]);
 
   if (error) throw error;
+  if (membersError) throw membersError;
 
+  const memberNames = new Map((members ?? []).map((member) => [member.user_id, member.display_name]));
   return ((data ?? []) as unknown as RawMedicationLog[]).map((row) => ({
     id: row.id,
     medicationId: row.medication_id,
     scheduleId: row.schedule_id,
     loggedBy: row.logged_by,
-    loggedByName: row.logger?.full_name ?? "",
+    loggedByName: memberNames.get(row.logged_by) ?? "",
     scheduledFor: row.scheduled_for,
     taken: row.taken,
     note: row.note ?? "",

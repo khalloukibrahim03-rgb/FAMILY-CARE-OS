@@ -1,6 +1,12 @@
 begin;
 select * from no_plan();
 
+select ok(
+  has_table_privilege('service_role', 'public.profiles', 'DELETE')
+  and has_table_privilege('supabase_auth_admin', 'public.profiles', 'DELETE'),
+  'trusted Auth and service roles retain profile deletion privileges'
+);
+
 insert into auth.users (
   id, aud, role, email, encrypted_password,
   email_confirmed_at, created_at, updated_at

@@ -60,7 +60,9 @@ export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
     const { data: signed, error: signedError } = await supabase.storage
       .from("family-media")
       .createSignedUrls(paths, 3600);
-    if (signedError) throw signedError;
+    if (signedError) {
+      console.warn("Some private memory photos could not be signed", signedError);
+    }
     for (const entry of signed ?? []) {
       if (entry.path && entry.signedUrl) signedUrls[entry.path] = entry.signedUrl;
     }

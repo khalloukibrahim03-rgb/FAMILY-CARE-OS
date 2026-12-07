@@ -11,7 +11,7 @@ The current codebase is consolidated on `main` through the account-lifecycle/sec
 | 5. Medications + appointments | **implemented** | Schedules, dose confirmations, appointments, family timezone handling |
 | 6. Smart notifications | **implemented (in-app)** | Private inbox, reminder queue, quiet hours, scheduled processor; push/email disabled |
 | Account lifecycle and security hardening | **implemented; validation pending** | Export/delete functions deployed; migrations 0019–0039 and regression tests; real-account E2E tests remain |
-| 7. Memory Vault + family calendar | **implemented in PR #11; pending merge and end-to-end validation** | Text memories, author/admin deletion, shared appointment/event agenda, yearly recurrence, EN/AR/FR strings; media uploads intentionally deferred |
+| 7. Memory Vault + family calendar | **implemented across PR #11 and stacked photo-upload work; pending merge and end-to-end validation** | Text memories, private family-scoped photo upload/preview/deletion, shared appointment/event agenda, yearly recurrence, EN/AR/FR strings; video/audio uploads remain deferred |
 | 8. Feedback & Suggestion Center | **partially implemented** | Feedback screen and schema exist; abuse/rate-limit and full lifecycle validation remain |
 | 9. Subscription infrastructure | **foundation only** | Plans/settings exist; payments and checkout remain disabled |
 | 10. Protected administration panel | **not complete** | Admin data model exists; protected admin experience remains |

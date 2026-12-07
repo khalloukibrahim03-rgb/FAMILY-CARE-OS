@@ -1,5 +1,5 @@
 begin;
-select plan(5);
+select plan(7);
 
 select ok(
   has_function_privilege('authenticated', 'public.is_platform_admin()', 'EXECUTE'),
@@ -27,8 +27,11 @@ set app_role = 'admin'
 where id = 'a0410000-0000-4000-8000-000000000002';
 alter table public.profiles enable trigger profiles_guard_changes;
 
+select is((select app_role from public.profiles where id = 'a0410000-0000-4000-8000-000000000002'), 'admin', 'test fixture has a platform-admin profile');
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0410000-0000-4000-8000-000000000001', true);
+select is(auth.uid(), 'a0410000-0000-4000-8000-000000000001'::uuid, 'JWT subject resolves to the regular test user');
 select is(public.is_platform_admin(), false, 'regular authenticated users are not platform admins');
 
 select set_config('request.jwt.claim.sub', 'a0410000-0000-4000-8000-000000000002', true);

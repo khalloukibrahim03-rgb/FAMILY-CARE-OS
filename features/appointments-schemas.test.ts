@@ -37,6 +37,6 @@ describe("appointmentSchema", () => {
 
 describe("localAppointmentIso", () => {
   it("returns a valid ISO timestamp from the entered local date and time", () => {
-    expect(Number.isNaN(Date.parse(localAppointmentIso("2026-12-08", "09:30")))).toBe(false);
+    expect(Number.isNaN(Date.parse(localAppointmentIso("2026-12-08", "09:30", "America/New_York")))).toBe(false);
   });
 });

@@ -43,6 +43,7 @@ export const arStrings: Partial<Dictionary> = {
   "feedback.error.descriptionShort": "أضف تفاصيل لا تقل عن 20 حرفاً.",
   "feedback.error.descriptionLong": "يجب ألا تتجاوز التفاصيل 4000 حرف.",
   "feedback.error.commentLong": "يجب ألا يتجاوز التعليق 2000 حرف.",
+  "feedback.error.rateLimited": "وصلت إلى الحد اليومي لإرسال الملاحظات. يرجى المحاولة لاحقاً.",
   "feedback.error.submit": "تعذر إرسال ملاحظاتك. حاول مرة أخرى.",
   "feedback.error.ratingDuplicate": "لقد قيّمت التطبيق اليوم بالفعل، أو تعذّر حفظ التقييم.",
   "feedback.title": "صوتك يهمّنا ❤️",

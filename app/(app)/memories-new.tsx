@@ -113,7 +113,7 @@ export default function NewMemoryScreen() {
           {photo ? (
             <View style={styles.previewBlock}>
               <Image source={{ uri: photo.uri }} resizeMode="cover" style={styles.preview} />
-              <Button title={t("common.remove")} variant="ghost" size="md" onPress={() => setPhoto(null)} />
+              <Button title={t("memories.removePhoto")} variant="ghost" size="md" onPress={() => setPhoto(null)} />
             </View>
           ) : null}
           <AppText variant="caption" color="textSecondary" tKey="memories.photoLimit" />

@@ -21,8 +21,9 @@ export default function AppointmentsScreen(){
  return <Screen><ScrollView contentContainerStyle={styles.content}>
   <View style={styles.header}><Button title={t("common.back")} variant="ghost" onPress={()=>router.back()}/><AppText variant="display" tKey="appointments.title"/><AppText color="textSecondary" tKey="appointments.subtitle"/><Button title={t("appointments.new")} onPress={()=>router.push("/appointments-new")}/></View>
   <View style={styles.filters}><Button size="md" variant={filter==="upcoming"?"secondary":"ghost"} title={t("appointments.upcoming")} onPress={()=>setFilter("upcoming")}/><Button size="md" variant={filter==="history"?"secondary":"ghost"} title={t("appointments.history")} onPress={()=>setFilter("history")}/></View>
-  {error||query.isError?<AppText color="danger" tKey="common.error"/>:null}
-  {query.isPending?<><Skeleton height={140} radius={theme.radius.l}/><Skeleton height={140} radius={theme.radius.l}/></>:!visible.length?<View style={styles.empty}><AppText color="textSecondary" tKey="appointments.empty"/></View>:visible.map(item=>{
+  {error?<AppText color="danger" tKey="common.error"/>:null}
+  {query.isError?<View style={styles.empty}><AppText color="danger" tKey="appointments.loadError"/><Button title={t("appointments.retry")} variant="secondary" onPress={()=>void query.refetch()}/></View>:null}
+  {query.isPending?<><Skeleton height={140} radius={theme.radius.l}/><Skeleton height={140} radius={theme.radius.l}/></>:query.isError?null:!visible.length?<View style={styles.empty}><AppText color="textSecondary" tKey="appointments.empty"/></View>:visible.map(item=>{
    const canManage=!!uid&&(family?.role==="owner"||family?.role==="admin"||family?.permissions.manageAppointments||item.createdBy===uid||item.transportAssignedTo===uid);
    return <View key={item.id} style={styles.card}>
     <View style={styles.cardTop}><View style={styles.titleBlock}><AppText variant="heading">{item.title}</AppText><AppText variant="caption" color="textSecondary">{t(`appointments.category.${item.category}`)}</AppText></View><AppText variant="caption" color={item.status==="scheduled"?"forest":"textSecondary"}>{t(`appointments.status.${item.status}`)}</AppText></View>
@@ -31,7 +32,7 @@ export default function AppointmentsScreen(){
     {item.durationMinutes?<AppText variant="caption" color="textSecondary">{item.durationMinutes} min</AppText>:null}
     {item.transportName?<AppText variant="caption" color="textSecondary">{t("appointments.transport")}: {item.transportName}</AppText>:null}
     {item.notes?<AppText color="textSecondary">{item.notes}</AppText>:null}
-    {canManage&&item.status==="scheduled"?<View style={styles.actions}><Button title={t("appointments.complete")} size="md" variant="secondary" loading={busyId===item.id} onPress={()=>void change(item,"completed")}/><Button title={t("appointments.cancel")} size="md" variant="ghost" loading={busyId===item.id} onPress={()=>void change(item,"cancelled")}/></View>:null}
+    {canManage&&item.status==="scheduled"?<View style={styles.actions}><Button title={t("appointments.complete")} size="md" variant="secondary" loading={busyId===item.id} disabled={busyId!==null} onPress={()=>void change(item,"completed")}/><Button title={t("appointments.cancel")} size="md" variant="ghost" loading={busyId===item.id} disabled={busyId!==null} onPress={()=>void change(item,"cancelled")}/></View>:null}
    </View>;
   })}
  </ScrollView></Screen>;

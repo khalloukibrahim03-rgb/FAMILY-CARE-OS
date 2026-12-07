@@ -10,6 +10,8 @@ export const en = {
   "common.save": "Save",
   "common.loading": "Loading…",
   "common.comingSoon": "Coming in an upcoming release",
+  "council.retry": "Try again",
+  "council.loadError": "We couldn't load your family feed. Check your connection and try again.",
   "common.error": "Something went wrong. Please try again.",
   "common.back": "Back",
   "common.copy": "Copy",

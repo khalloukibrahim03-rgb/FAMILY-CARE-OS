@@ -94,8 +94,8 @@ describe("yearlyOccurrences", () => {
   });
   it("skips February 29 in non-leap years", () => {
     expect(yearlyOccurrences("2024-02-29", "yearly", "2026-01-01")).toEqual([
-      "2027-02-28".replace("28", "29"), "2028-02-29",
-    ].filter(isValidDateString));
+      "2028-02-29",
+    ]);
   });
   it("returns no occurrences for invalid source or current dates", () => {
     expect(yearlyOccurrences("2026-02-30", "yearly", "2026-01-01")).toEqual([]);

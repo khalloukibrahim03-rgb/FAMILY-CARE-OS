@@ -5,6 +5,7 @@ import { useRouter } from "expo-router";
 import { useSession } from "@/features/auth/hooks";
 import { useMyFamily } from "@/features/family/hooks";
 import { createMemory, createPhotoMemory } from "@/features/memories/api";
+import { MAX_MEMORY_PHOTO_BYTES, resolveMemoryPhotoMimeType } from "@/features/memories/media";
 import { useInvalidateFamilySpace } from "@/features/memories/hooks";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -14,25 +15,6 @@ import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 import { todayInTimeZone } from "@/shared/utils/timezone";
 import { isValidDateString } from "@/shared/utils/time";
-
-const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
-const SUPPORTED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
-
-function resolveMimeType(asset: ImagePicker.ImagePickerAsset): string | null {
-  const supplied = asset.mimeType?.toLowerCase();
-  if (supplied && SUPPORTED_PHOTO_TYPES.includes(supplied)) return supplied;
-
-  const extension = asset.fileName?.split(".").pop()?.toLowerCase();
-  const byExtension: Record<string, string> = {
-    jpg: "image/jpeg",
-    jpeg: "image/jpeg",
-    png: "image/png",
-    webp: "image/webp",
-    heic: "image/heic",
-  };
-  const inferred = extension ? byExtension[extension] : undefined;
-  return inferred ?? null;
-}
 
 export default function NewMemoryScreen() {
   const router = useRouter();
@@ -64,8 +46,8 @@ export default function NewMemoryScreen() {
       if (result.canceled) return;
 
       const asset = result.assets[0];
-      const mimeType = resolveMimeType(asset);
-      if (!mimeType || !asset.uri || (asset.fileSize != null && asset.fileSize > MAX_PHOTO_BYTES)) {
+      const mimeType = resolveMemoryPhotoMimeType(asset.mimeType, asset.fileName);
+      if (!mimeType || !asset.uri || (asset.fileSize != null && asset.fileSize > MAX_MEMORY_PHOTO_BYTES)) {
         setPhotoError(true);
         return;
       }

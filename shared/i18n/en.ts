@@ -116,6 +116,7 @@ export const en = {
   "feedback.error.descriptionShort": "Please add at least 20 characters of detail.",
   "feedback.error.descriptionLong": "Please keep the details under 4000 characters.",
   "feedback.error.commentLong": "Please keep your comment under 2000 characters.",
+  "feedback.error.rateLimited": "You’ve reached the feedback limit for today. Please try again later.",
   "feedback.error.submit": "We couldn't send your feedback. Please try again.",
   "feedback.error.ratingDuplicate": "You have already rated the app today, or the rating could not be saved.",
 

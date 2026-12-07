@@ -9,6 +9,7 @@ export function useMemories(familyId: string | undefined) {
     queryFn: () => fetchMemories(familyId as string),
     enabled: !!familyId && !!session,
     staleTime: 15_000,
+    refetchInterval: 55 * 60_000,
   });
 }
 

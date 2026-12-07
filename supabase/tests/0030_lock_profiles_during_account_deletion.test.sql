@@ -167,7 +167,7 @@ select ok(
 );
 
 select ok(
-  (select qual like '%app.is_profile_active%'
+  (select with_check like '%app.is_profile_active%'
    from pg_policies
    where schemaname = 'storage'
      and tablename = 'objects'
@@ -176,7 +176,7 @@ select ok(
 );
 
 select ok(
-  (select qual like '%app.is_profile_active%'
+  (select with_check like '%app.is_profile_active%'
    from pg_policies
    where schemaname = 'storage'
      and tablename = 'objects'

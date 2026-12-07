@@ -92,4 +92,19 @@ export const arStrings: Partial<Dictionary> = {
 
   "appointments.timezoneHint": "تُعرض تواريخ المواعيد وأوقاتها وفق المنطقة الزمنية للعائلة.",
   "appointments.error.nonexistentLocalTime": "هذا الوقت المحلي غير موجود بسبب تغيير التوقيت في المنطقة الزمنية للعائلة.",
+
+  "settings.dataTitle": "بياناتك",
+  "settings.dataNote": "نزّل نسخة JSON من ملفك الشخصي ومعلومات العائلة التي تملك صلاحية الوصول إليها.",
+  "settings.export": "تصدير بياناتي",
+  "settings.exportReady": "نسختك جاهزة",
+  "settings.exportReadyNote": "تم إعداد نسخة البيانات للتنزيل أو المشاركة.",
+  "settings.exportError": "تعذر إعداد نسخة بياناتك. حاول مرة أخرى.",
+  "settings.deleteAccountNote": "سيؤدي ذلك إلى حذف حسابك وبياناتك الشخصية المؤهلة نهائياً. يجب نقل ملكية العائلة المشتركة أولاً.",
+  "settings.deleteConfirmTitle": "هل تريد حذف حسابك نهائياً؟",
+  "settings.deleteConfirmNote": "لا يمكن التراجع عن هذا الإجراء. سيُحذف الحساب والبيانات الشخصية المؤهلة بعد تنظيف الملفات بأمان.",
+  "settings.deleteConfirmAction": "حذف الحساب نهائياً",
+  "settings.deleteError": "تعذر إكمال حذف الحساب. قد يكون الحساب مقفلاً لإعادة المحاولة بأمان؛ تواصل مع الدعم قبل تكرار المحاولة.",
+  "settings.deleteTransferTitle": "انقل ملكية العائلة أولاً",
+  "settings.deleteTransferNote": "أنت مالك مساحة عائلية تضم أعضاء آخرين. انقل الملكية قبل حذف حسابك.",
+
 };

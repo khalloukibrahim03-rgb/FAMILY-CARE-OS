@@ -91,4 +91,19 @@ export const frStrings: Partial<Dictionary> = {
 
   "appointments.timezoneHint": "Les dates et heures suivent le fuseau horaire de la famille.",
   "appointments.error.nonexistentLocalTime": "Cette heure locale n’existe pas en raison du changement d’heure dans le fuseau familial.",
+
+  "settings.dataTitle": "Vos données",
+  "settings.dataNote": "Téléchargez une copie JSON de votre profil et des informations familiales auxquelles vous avez accès.",
+  "settings.export": "Exporter mes données",
+  "settings.exportReady": "Votre export est prêt",
+  "settings.exportReadyNote": "L’export de vos données est prêt à être téléchargé ou partagé.",
+  "settings.exportError": "Impossible de préparer vos données. Veuillez réessayer.",
+  "settings.deleteAccountNote": "Cette action supprime définitivement votre compte et vos données personnelles admissibles. Le transfert de propriété familiale est requis au préalable.",
+  "settings.deleteConfirmTitle": "Supprimer définitivement votre compte ?",
+  "settings.deleteConfirmNote": "Cette action est irréversible. Votre compte et les données personnelles admissibles seront supprimés après le nettoyage sécurisé des fichiers.",
+  "settings.deleteConfirmAction": "Supprimer définitivement",
+  "settings.deleteError": "La suppression n’a pas pu être terminée. Votre compte peut être verrouillé pour une reprise sécurisée ; contactez le support avant de réessayer plusieurs fois.",
+  "settings.deleteTransferTitle": "Transférez d’abord la propriété familiale",
+  "settings.deleteTransferNote": "Vous êtes propriétaire d’un espace familial avec d’autres membres. Transférez la propriété avant de supprimer votre compte.",
+
 };

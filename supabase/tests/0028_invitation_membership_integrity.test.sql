@@ -4,7 +4,7 @@ select * from no_plan();
 select ok(
   not has_function_privilege(
     'anon',
-    'public.create_invitation(uuid,citext,public.family_member_role)',
+    'public.create_invitation(uuid,text,public.family_member_role)',
     'EXECUTE'
   ),
   'anonymous users cannot execute invitation creation'
@@ -63,7 +63,7 @@ select set_config(
   'test.invite_admin',
   public.create_invitation(
     'a0280000-0000-4000-8000-000000000010',
-    'existing-admin@example.invalid'::citext,
+    'existing-admin@example.invalid',
     'member'
   ),
   true
@@ -72,7 +72,7 @@ select set_config(
   'test.invite_new',
   public.create_invitation(
     'a0280000-0000-4000-8000-000000000010',
-    'new-invitee@example.invalid'::citext,
+    'new-invitee@example.invalid',
     'member'
   ),
   true
@@ -81,7 +81,7 @@ select set_config(
 select throws_ok(
   $cmd$select public.create_invitation(
     'a0280000-0000-4000-8000-000000000010',
-    'invite-owner@example.invalid'::citext,
+    'invite-owner@example.invalid',
     'member'
   )$cmd$,
   'P0001',
@@ -168,14 +168,14 @@ select is(
 
 select is(
   (select status from public.family_invitations
-   where email = 'existing-admin@example.invalid'::citext),
+   where email = 'existing-admin@example.invalid'),
   'accepted',
   'the existing member invitation is marked accepted'
 );
 
 select is(
   (select status from public.family_invitations
-   where email = 'new-invitee@example.invalid'::citext),
+   where email = 'new-invitee@example.invalid'),
   'accepted',
   'the new member invitation is marked accepted'
 );

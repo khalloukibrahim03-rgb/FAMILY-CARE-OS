@@ -91,7 +91,7 @@ export const en = {
   "settings.account": "Account",
   "settings.deleteAccount": "Delete my account",
   "settings.deleteAccountNote":
-    "Account deletion is prepared and will be enabled with onboarding (Phase 2).",
+    "This permanently deletes your account and eligible personal data. Shared family ownership must be transferred first.",
   "settings.language": "Language",
 
   "onboarding.welcome.title": "Welcome to your family home",
@@ -385,6 +385,19 @@ export const en = {
   "appointments.titleField": "Appointment title",
   "appointments.timezoneHint": "Appointment dates and times use the family time zone.",
   "appointments.error.nonexistentLocalTime": "That local time does not exist because clocks change in the family time zone.",
+
+  "settings.dataTitle": "Your data",
+  "settings.dataNote": "Download a JSON copy of your profile and the family information you are authorized to access.",
+  "settings.export": "Export my data",
+  "settings.exportReady": "Your export is ready",
+  "settings.exportReadyNote": "The data export has been prepared for download or sharing.",
+  "settings.exportError": "We couldn't prepare your data export. Please try again.",
+  "settings.deleteConfirmTitle": "Permanently delete your account?",
+  "settings.deleteConfirmNote": "This action cannot be undone. Your account and eligible personal data will be deleted after secure file cleanup.",
+  "settings.deleteConfirmAction": "Delete account permanently",
+  "settings.deleteError": "We couldn't complete account deletion. Your account may be locked for a safe retry; contact support before trying repeatedly.",
+  "settings.deleteTransferTitle": "Transfer family ownership first",
+  "settings.deleteTransferNote": "You own a family space with other members. Transfer ownership before deleting your account.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

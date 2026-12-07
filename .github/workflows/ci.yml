@@ -29,3 +29,5 @@ jobs:
           deno-version: v2.x
       - name: Typecheck account deletion Edge Function
         run: deno check supabase/functions/delete-account/index.ts
+      - name: Typecheck account export Edge Function
+        run: deno check supabase/functions/export-account/index.ts

@@ -3,7 +3,20 @@
 // Storage purge must succeed before family rows or the auth user are deleted.
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import { json, preflight } from "../_shared/cors.ts";
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+}
+function preflight(): Response {
+  return new Response("ok", { status: 204, headers: corsHeaders });
+}
 
 async function purgePrefix(admin: SupabaseClient, bucket: string, prefix: string): Promise<void> {
   for (let pass = 0; pass < 1000; pass++) {

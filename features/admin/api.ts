@@ -35,7 +35,7 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
   const [feedback, features, bugs, ratings] = await Promise.all([
     supabase.from("feedback").select("id,message,created_at,user_id").order("created_at", { ascending: false }).limit(100),
     supabase.from("feature_requests").select("id,title,description,status,admin_notes,created_at,user_id").order("created_at", { ascending: false }).limit(100),
-    supabase.from("bug_reports").select("id,title,description,status,created_at,user_id").order("created_at", { ascending: false }).limit(100),
+    supabase.from("bug_reports").select("id,title,description,status,admin_notes,created_at,user_id").order("created_at", { ascending: false }).limit(100),
     supabase.from("app_ratings").select("id,rating,comment,created_at").order("created_at", { ascending: false }).limit(100),
   ]);
 

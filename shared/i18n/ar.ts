@@ -73,4 +73,5 @@ export const arStrings: Partial<Dictionary> = {
   "medications.name": "اسم الدواء",
   "appointments.titleField": "عنوان الموعد",
 
+  "appointments.timezoneHint": "تُعرض تواريخ المواعيد وأوقاتها وفق المنطقة الزمنية للعائلة.",
 };

@@ -245,6 +245,11 @@ export default function DashboardScreen() {
 
         <View style={styles.nav}>
           <Button
+            title={t("nav.notifications")}
+            variant="secondary"
+            onPress={() => router.push("/notifications")}
+          />
+          <Button
             title={t("nav.tasks")}
             variant="secondary"
             onPress={() => router.push("/tasks")}

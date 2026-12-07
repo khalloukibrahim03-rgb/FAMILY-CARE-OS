@@ -226,6 +226,82 @@ export type Database = {
           },
         ]
       }
+      care_reminder_jobs: {
+        Row: {
+          attempt_count: number
+          available_at: string
+          created_at: string
+          dedupe_key: string
+          family_id: string
+          id: string
+          last_error_code: string | null
+          locked_until: string | null
+          payload: NonNullable<Json>
+          processed_at: string | null
+          recipient_id: string
+          reminder_kind: string
+          scheduled_for: string
+          source_id: string
+          source_type: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_count?: number
+          available_at: string
+          created_at?: string
+          dedupe_key: string
+          family_id: string
+          id?: string
+          last_error_code?: string | null
+          locked_until?: string | null
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          recipient_id: string
+          reminder_kind: string
+          scheduled_for: string
+          source_id: string
+          source_type: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          available_at?: string
+          created_at?: string
+          dedupe_key?: string
+          family_id?: string
+          id?: string
+          last_error_code?: string | null
+          locked_until?: string | null
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          recipient_id?: string
+          reminder_kind?: string
+          scheduled_for?: string
+          source_id?: string
+          source_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "care_reminder_jobs_family_id_fkey"
+            columns: ["family_id"]
+            isOneToOne: false
+            referencedRelation: "families"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "care_reminder_jobs_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       care_requests: {
         Row: {
           claimed_by: string | null
@@ -1614,6 +1690,34 @@ export type Database = {
     }
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: string }
+      claim_due_care_reminders: {
+        Args: { p_limit?: number }
+        Returns: {
+          attempt_count: number
+          available_at: string
+          created_at: string
+          dedupe_key: string
+          family_id: string
+          id: string
+          last_error_code: string | null
+          locked_until: string | null
+          payload: NonNullable<Json>
+          processed_at: string | null
+          recipient_id: string
+          reminder_kind: string
+          scheduled_for: string
+          source_id: string
+          source_type: string
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "care_reminder_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       create_family: {
         Args: { p_name: string; p_timezone?: string }
         Returns: string
@@ -1626,8 +1730,13 @@ export type Database = {
         }
         Returns: string
       }
+      enqueue_upcoming_medication_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       finalize_account_deletion: { Args: { p_user: string }; Returns: string[] }
       prepare_account_deletion: { Args: { p_user: string }; Returns: string[] }
+      process_due_care_reminders: { Args: { p_limit?: number }; Returns: Json }
       revoke_invitation: {
         Args: { p_invitation_id: string }
         Returns: undefined

@@ -129,8 +129,47 @@ Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
 `0028_invitation_membership_integrity.test.sql`, and
 `0030_lock_profiles_during_account_deletion.test.sql`. GitHub Actions runs
 TypeScript/unit checks and the database migration + pgTAP suite against an
-isolated local Supabase stack. Hosted Supabase remains untouched until the
-full review is complete.
+isolated local Supabase stack. The hosted project has the migrations applied;
+production family data and external notification providers are not yet in use.
+
+
+## Live Supabase connection and Data API grants
+
+Migrations `0001`–`0036` are applied to the connected Supabase project.
+The database currently contains the application schema and reference plan rows,
+but no family/member/medication/appointment user data has been seeded.
+
+Migrations `0031`–`0034` explicitly remove inherited anonymous/public
+Data API access, grant only the operations required by the app, and keep
+`app_config` as a security-invoker view. Anonymous access is limited to the
+approved feedback submission path and the single `payments_enabled` setting.
+The admin-only settings policy is scoped to authenticated users.
+
+## Phase 6 reminder queue
+
+Migrations `0035`–`0036` add a server-owned reminder queue and a five-minute
+Postgres Cron processor:
+
+- `care_reminder_jobs` has RLS enabled and intentionally has no client policy;
+  anon/authenticated receive no table privileges. Only the server role and
+  database-owned processor can operate it.
+- Queue deduplication, bounded atomic claims, short leases, retries, and
+  appointment cancellation/rescheduling safeguards prevent duplicate or stale
+  delivery.
+- Quiet hours use the recipient's preferences and the family's timezone.
+- Queue payloads and notification metadata contain only IDs and generic
+  reminder types. They do not copy medication names/doses, appointment titles,
+  notes, or addresses.
+- The inbox is in-app only. Push and email delivery are not active, and no
+  service-role key is stored in the Cron job.
+- The processor does not infer emergencies, medical adherence, or safety
+  status from inactivity.
+
+The hosted database was verified after deployment: RLS is enabled on the
+reminder queue; anon and authenticated cannot read it; service_role has the
+required processing privileges; the Cron job is registered every five
+minutes; and a manual processor run completed without errors. The project has
+no family data yet, so the queue and inbox are currently empty.
 
 ## Payments
 

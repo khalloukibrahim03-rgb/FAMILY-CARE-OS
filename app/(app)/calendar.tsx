@@ -11,6 +11,7 @@ import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { AppText } from "@/shared/ui/Text";
 import { formatDateTimeInTimeZone, todayInTimeZone } from "@/shared/utils/timezone";
+import { yearlyOccurrences } from "@/shared/utils/time";
 
 export default function FamilyCalendarScreen() {
   const router = useRouter();
@@ -25,10 +26,11 @@ export default function FamilyCalendarScreen() {
       id: x.id, title: x.title, date: x.appointmentAt, type: "appointment" as const,
       detail: x.location,
     })),
-    ...(events.data ?? []).map(x => ({
-      id: x.id, title: x.title, date: x.eventDate, type: "event" as const, detail: x.notes,
-    })),
-  ].sort((a, b) => a.date.localeCompare(b.date)), [appointments.data, events.data]);
+    ...(events.data ?? []).flatMap(x => yearlyOccurrences(x.eventDate, x.recurrence, today).map(date => ({
+      id: `${x.id}:${date}`, title: x.title, date, type: "event" as const,
+      detail: x.notes, recurring: x.recurrence === "yearly",
+    }))),
+  ].sort((a, b) => a.date.localeCompare(b.date)), [appointments.data, events.data, today]);
 
   return <Screen><ScrollView contentContainerStyle={styles.content}>
     <Button title={t("common.back")} variant="ghost" onPress={() => router.back()} />
@@ -42,7 +44,7 @@ export default function FamilyCalendarScreen() {
     {appointments.isPending || events.isPending ? <><Skeleton height={100} /><Skeleton height={100} /></> :
       !items.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="calendar.empty" /></View> :
       items.map(item => <View key={item.type + item.id} style={styles.card}>
-        <AppText variant="caption" color="textSecondary">{item.type === "appointment" ? t("calendar.appointment") : t("calendar.familyEvent")}</AppText>
+        <AppText variant="caption" color="textSecondary">{item.type === "appointment" ? t("calendar.appointment") : t("calendar.familyEvent")}{item.type === "event" && item.recurring ? ` · ${t("calendar.yearlyBadge")}` : ""}</AppText>
         <AppText variant="heading">{item.title}</AppText>
         <AppText variant="bodyStrong">{item.type === "appointment" ? formatDateTimeInTimeZone(item.date, timezone) : item.date}</AppText>
         {item.detail ? <AppText color="textSecondary">{item.detail}</AppText> : null}

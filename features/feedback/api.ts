@@ -55,3 +55,47 @@ export async function submitAppRating(input: {
   });
   if (error) throw error;
 }
+
+export type MyFeedbackSubmission = {
+  id: string;
+  kind: "general" | "feature" | "bug";
+  title: string;
+  createdAt: string;
+  status: string | null;
+};
+
+export async function fetchMyFeedbackSubmissions(userId: string): Promise<MyFeedbackSubmission[]> {
+  const [general, features, bugs] = await Promise.all([
+    supabase.from("feedback").select("id,message,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
+    supabase.from("feature_requests").select("id,title,status,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
+    supabase.from("bug_reports").select("id,title,status,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
+  ]);
+
+  if (general.error) throw general.error;
+  if (features.error) throw features.error;
+  if (bugs.error) throw bugs.error;
+
+  return [
+    ...(general.data ?? []).map((row) => ({
+      id: row.id,
+      kind: "general" as const,
+      title: row.message,
+      createdAt: row.created_at,
+      status: null,
+    })),
+    ...(features.data ?? []).map((row) => ({
+      id: row.id,
+      kind: "feature" as const,
+      title: row.title,
+      createdAt: row.created_at,
+      status: row.status,
+    })),
+    ...(bugs.data ?? []).map((row) => ({
+      id: row.id,
+      kind: "bug" as const,
+      title: row.title,
+      createdAt: row.created_at,
+      status: row.status,
+    })),
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}

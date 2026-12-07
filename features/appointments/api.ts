@@ -32,24 +32,30 @@ type RawAppointment = {
   notes: string | null;
   status: AppointmentStatus;
   created_by: string;
-  transport: { full_name: string } | null;
 };
 
 export async function fetchAppointments(
   familyId: string,
 ): Promise<AppointmentRow[]> {
-  const { data, error } = await supabase
-    .from("appointments")
-    .select(
-      "id, family_id, title, category, location, appointment_at, duration_minutes, " +
-        "transport_assigned_to, notes, status, created_by, " +
-        "transport:profiles!appointments_transport_assigned_to_fkey(full_name)",
-    )
-    .eq("family_id", familyId)
-    .order("appointment_at");
+  const [{ data, error }, { data: members, error: membersError }] = await Promise.all([
+    supabase
+      .from("appointments")
+      .select(
+        "id, family_id, title, category, location, appointment_at, duration_minutes, " +
+          "transport_assigned_to, notes, status, created_by",
+      )
+      .eq("family_id", familyId)
+      .order("appointment_at"),
+    supabase
+      .from("family_members")
+      .select("user_id, display_name")
+      .eq("family_id", familyId),
+  ]);
 
   if (error) throw error;
+  if (membersError) throw membersError;
 
+  const memberNames = new Map((members ?? []).map((member) => [member.user_id, member.display_name]));
   return ((data ?? []) as unknown as RawAppointment[]).map((row) => ({
     id: row.id,
     familyId: row.family_id,
@@ -59,7 +65,7 @@ export async function fetchAppointments(
     appointmentAt: row.appointment_at,
     durationMinutes: row.duration_minutes,
     transportAssignedTo: row.transport_assigned_to,
-    transportName: row.transport?.full_name ?? "",
+    transportName: row.transport_assigned_to ? memberNames.get(row.transport_assigned_to) ?? "" : "",
     notes: row.notes ?? "",
     status: row.status,
     createdBy: row.created_by,

@@ -370,3 +370,4 @@ export const en = {
 
 export type Dictionary = { [K in keyof typeof en]: string };
 export type StringKey = keyof typeof en;
+  "appointments.timezoneHint": "Appointment dates and times use the family time zone.",

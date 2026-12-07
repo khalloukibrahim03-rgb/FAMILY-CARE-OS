@@ -186,7 +186,16 @@ export async function uploadPostMedia(
         item.durationSeconds != null ? Math.round(item.durationSeconds) : null,
       position: index,
     });
-    if (dbError) throw dbError;
+    if (dbError) {
+      // Avoid leaving a private object behind if its metadata row was rejected.
+      const { error: cleanupError } = await supabase.storage
+        .from("family-media")
+        .remove([path]);
+      if (cleanupError) {
+        console.error("Failed to clean up an unlinked family-media object", cleanupError);
+      }
+      throw dbError;
+    }
   }
 }
 
@@ -278,9 +287,25 @@ export async function toggleReaction(input: {
 }
 
 export async function deletePost(postId: string): Promise<void> {
-  const { error } = await supabase
+  // Storage policies authorize deletion through the still-existing parent
+  // post. Remove objects first; only delete database rows after Storage succeeds.
+  const { data: media, error: mediaError } = await supabase
+    .from("post_media")
+    .select("storage_path")
+    .eq("post_id", postId);
+  if (mediaError) throw mediaError;
+
+  const paths = (media ?? []).map((item) => item.storage_path);
+  if (paths.length > 0) {
+    const { error: storageError } = await supabase.storage
+      .from("family-media")
+      .remove(paths);
+    if (storageError) throw storageError;
+  }
+
+  const { error: deleteError } = await supabase
     .from("family_posts")
     .delete()
     .eq("id", postId);
-  if (error) throw error;
+  if (deleteError) throw deleteError;
 }

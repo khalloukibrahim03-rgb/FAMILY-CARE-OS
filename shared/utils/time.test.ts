@@ -65,3 +65,18 @@ describe("normalizeMemberPermissions", () => {
     expect(normalizeMemberPermissions({ viewRequests: "true" }).viewRequests).toBe(false);
   });
 });
+
+
+describe("isValidDateString", () => {
+  it("accepts valid dates including leap days", () => {
+    expect(isValidDateString("2024-02-29")).toBe(true);
+    expect(isValidDateString("2026-12-07")).toBe(true);
+  });
+  it("rejects malformed and impossible dates", () => {
+    expect(isValidDateString("2026-02-29")).toBe(false);
+    expect(isValidDateString("2026-04-31")).toBe(false);
+    expect(isValidDateString("2026-13-01")).toBe(false);
+    expect(isValidDateString("2026-1-01")).toBe(false);
+    expect(isValidDateString("")).toBe(false);
+  });
+});

@@ -21,6 +21,13 @@ set app_role = 'admin'
 where id = 'a0430000-0000-4000-8000-000000000003';
 alter table public.profiles enable trigger profiles_guard_changes;
 
+-- Fixture rows are seeded as the database owner for multiple users. Bypass
+-- the authenticated-only rate-limit trigger during fixture setup; the dedicated
+-- 0042 test covers that trigger under anon/authenticated roles.
+alter table public.feedback disable trigger feedback_rate_limit;
+alter table public.feature_requests disable trigger feature_requests_rate_limit;
+alter table public.bug_reports disable trigger bug_reports_rate_limit;
+
 insert into public.feedback (id, user_id, message)
 values
   ('a0430000-0000-4000-8000-000000000101',
@@ -48,6 +55,10 @@ values
    'a0430000-0000-4000-8000-000000000001', 5, 'A rating'),
   ('a0430000-0000-4000-8000-000000000402',
    'a0430000-0000-4000-8000-000000000002', 3, 'B rating');
+
+alter table public.feedback enable trigger feedback_rate_limit;
+alter table public.feature_requests enable trigger feature_requests_rate_limit;
+alter table public.bug_reports enable trigger bug_reports_rate_limit;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0430000-0000-4000-8000-000000000001', true);

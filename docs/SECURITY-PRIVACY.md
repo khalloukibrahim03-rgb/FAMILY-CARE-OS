@@ -80,8 +80,9 @@ that already contains audit records.
 Migration `0026_family_media_object_authorization.sql` aligns Storage
 permissions with content visibility and ownership. Family members can read
 only media attached to posts they are allowed to view; admins-only post media
-stays hidden from ordinary members. Only the post author or a family admin
-can upload or delete post media. Memory and album media are authorized
+stays hidden from ordinary members. Only the post author can upload media
+into their post folder; the post author or a family admin can delete it.
+Memory and album media are authorized
 against their owning database records and creator/admin permissions. Media
 object paths are bound to the family and post IDs in their metadata rows.
 

@@ -26,7 +26,7 @@ export default function NewMemoryScreen() {
   const [error, setError] = useState(false);
 
   async function submit() {
-    if (!family || !session || !title.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError(true); return; }
+    if (!family || !session || !title.trim() || !isValidDateString(date)) { setError(true); return; }
     setBusy(true); setError(false);
     try {
       await createMemory({ familyId: family.family.id, userId: session.user.id, title, description, memoryDate: date });

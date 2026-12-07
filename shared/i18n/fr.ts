@@ -69,4 +69,7 @@ export const frStrings: Partial<Dictionary> = {
   "appointments.error.notesLength": "Les notes doivent contenir au maximum 1000 caractères.",
 
   "medications.responsibleNone": "Aucun membre responsable",
+  "medications.name": "Nom du médicament",
+  "appointments.titleField": "Titre du rendez-vous",
+
 };

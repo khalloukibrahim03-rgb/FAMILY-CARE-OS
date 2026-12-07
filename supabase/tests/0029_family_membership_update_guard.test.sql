@@ -47,7 +47,7 @@ select is(
 select throws_ok(
   $update public.family_members set role = 'admin'
     where family_id = 'a0290000-0000-4000-8000-000000000010'
-      and user_id = 'a0290000-0000-4000-8000-000000000002'$$,
+      and user_id = 'a0290000-0000-4000-8000-000000000002'$,
   'P0001',
   'members may only change their display name',
   'a member cannot promote themselves to family admin'

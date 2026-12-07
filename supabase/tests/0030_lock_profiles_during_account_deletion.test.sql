@@ -111,6 +111,7 @@ select throws_ok(
       'Must not be created during deletion'
     )$cmd$,
   '42501',
+  'new row violates row-level security policy for table "family_posts"',
   'a deletion-pending user cannot create new family content during cleanup'
 );
 

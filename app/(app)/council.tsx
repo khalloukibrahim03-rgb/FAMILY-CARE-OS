@@ -81,6 +81,11 @@ export default function CouncilScreen() {
         ListEmptyComponent={
           feed.isPending ? (
             <Skeleton height={120} radius={theme.radius.l} />
+          ) : feed.isError ? (
+            <View style={styles.empty}>
+              <AppText variant="body" color="danger" tKey="council.loadError" />
+              <Button title={t("common.retry")} variant="secondary" onPress={() => void feed.refetch()} />
+            </View>
           ) : (
             <View style={styles.empty}>
               <AppText variant="body" color="textSecondary" tKey="council.empty" />

@@ -1,5 +1,5 @@
 begin;
-select plan(3);
+select plan(5);
 
 select ok(
   has_function_privilege('authenticated', 'public.is_platform_admin()', 'EXECUTE'),
@@ -9,10 +9,32 @@ select ok(
   not has_function_privilege('anon', 'public.is_platform_admin()', 'EXECUTE'),
   'anonymous users cannot call the platform-admin status function'
 );
-select ok(
-  public.is_platform_admin() = false,
-  'an unauthenticated SQL test session is not a platform admin'
-);
+
+insert into auth.users (
+  id, aud, role, email, encrypted_password,
+  email_confirmed_at, created_at, updated_at
+) values
+  ('a0410000-0000-4000-8000-000000000001',
+   'authenticated', 'authenticated', 'regular-admin-check@example.invalid',
+   '', now(), now(), now()),
+  ('a0410000-0000-4000-8000-000000000002',
+   'authenticated', 'authenticated', 'platform-admin-check@example.invalid',
+   '', now(), now(), now());
+
+update public.profiles
+set app_role = 'admin'
+where id = 'a0410000-0000-4000-8000-000000000002';
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'a0410000-0000-4000-8000-000000000001', true);
+select is(public.is_platform_admin(), false, 'regular authenticated users are not platform admins');
+
+select set_config('request.jwt.claim.sub', 'a0410000-0000-4000-8000-000000000002', true);
+select is(public.is_platform_admin(), true, 'a platform admin is recognized by the RPC');
+
+reset role;
+select set_config('request.jwt.claim.sub', '', true);
+select is(public.is_platform_admin(), false, 'unauthenticated sessions are not platform admins');
 
 select * from finish();
 rollback;

@@ -1,7 +1,108 @@
-import {supabase} from "@/services/supabase/client";
-import type {AppointmentCategory,AppointmentStatus} from "./schemas";
-export type AppointmentRow={id:string;familyId:string;title:string;category:AppointmentCategory;location:string;appointmentAt:string;durationMinutes:number|null;transportAssignedTo:string|null;transportName:string;notes:string;status:AppointmentStatus;createdBy:string};
-type RawAppointment={id:string;family_id:string;title:string;category:AppointmentCategory;location:string|null;appointment_at:string;duration_minutes:number|null;transport_assigned_to:string|null;notes:string|null;status:AppointmentStatus;created_by:string;transport:{full_name:string}|null};
-export async function fetchAppointments(familyId:string):Promise<AppointmentRow[]>{const {data,error}=await supabase.from("appointments").select("id,family_id,title,category,location,appointment_at,duration_minutes,transport_assigned_to,notes,status,created_by,transport:profiles!appointments_transport_assigned_to_fkey(full_name)").eq("family_id",familyId).order("appointment_at");if(error)throw error;return ((data??[]) as unknown as RawAppointment[]).map(r=>({id:r.id,familyId:r.family_id,title:r.title,category:r.category,location:r.location??"",appointmentAt:r.appointment_at,durationMinutes:r.duration_minutes,transportAssignedTo:r.transport_assigned_to,transportName:r.transport?.full_name??"",notes:r.notes??"",status:r.status,createdBy:r.created_by}));}
-export async function createAppointment(i:{familyId:string;userId:string;title:string;category:AppointmentCategory;location:string;appointmentAt:string;durationMinutes:number|null;transportAssignedTo:string|null;notes:string}):Promise<void>{const {error}=await supabase.from("appointments").insert({family_id:i.familyId,created_by:i.userId,title:i.title,category:i.category,location:i.location,appointment_at:i.appointmentAt,duration_minutes:i.durationMinutes,transport_assigned_to:i.transportAssignedTo,notes:i.notes});if(error)throw error;}
-export async function setAppointmentStatus(id:string,status:AppointmentStatus):Promise<void>{const {data,error}=await supabase.from("appointments").update({status}).eq("id",id).select("id").maybeSingle();if(error)throw error;if(!data)throw new Error("not_allowed");}
+import { supabase } from "@/services/supabase/client";
+
+import type {
+  AppointmentCategory,
+  AppointmentStatus,
+} from "./schemas";
+
+export type AppointmentRow = {
+  id: string;
+  familyId: string;
+  title: string;
+  category: AppointmentCategory;
+  location: string;
+  appointmentAt: string;
+  durationMinutes: number | null;
+  transportAssignedTo: string | null;
+  transportName: string;
+  notes: string;
+  status: AppointmentStatus;
+  createdBy: string;
+};
+
+type RawAppointment = {
+  id: string;
+  family_id: string;
+  title: string;
+  category: AppointmentCategory;
+  location: string | null;
+  appointment_at: string;
+  duration_minutes: number | null;
+  transport_assigned_to: string | null;
+  notes: string | null;
+  status: AppointmentStatus;
+  created_by: string;
+  transport: { full_name: string } | null;
+};
+
+export async function fetchAppointments(
+  familyId: string,
+): Promise<AppointmentRow[]> {
+  const { data, error } = await supabase
+    .from("appointments")
+    .select(
+      "id, family_id, title, category, location, appointment_at, duration_minutes, " +
+        "transport_assigned_to, notes, status, created_by, " +
+        "transport:profiles!appointments_transport_assigned_to_fkey(full_name)",
+    )
+    .eq("family_id", familyId)
+    .order("appointment_at");
+
+  if (error) throw error;
+
+  return ((data ?? []) as unknown as RawAppointment[]).map((row) => ({
+    id: row.id,
+    familyId: row.family_id,
+    title: row.title,
+    category: row.category,
+    location: row.location ?? "",
+    appointmentAt: row.appointment_at,
+    durationMinutes: row.duration_minutes,
+    transportAssignedTo: row.transport_assigned_to,
+    transportName: row.transport?.full_name ?? "",
+    notes: row.notes ?? "",
+    status: row.status,
+    createdBy: row.created_by,
+  }));
+}
+
+export async function createAppointment(input: {
+  familyId: string;
+  userId: string;
+  title: string;
+  category: AppointmentCategory;
+  location: string;
+  appointmentAt: string;
+  durationMinutes: number | null;
+  transportAssignedTo: string | null;
+  notes: string;
+}): Promise<void> {
+  const { error } = await supabase.from("appointments").insert({
+    family_id: input.familyId,
+    created_by: input.userId,
+    title: input.title,
+    category: input.category,
+    location: input.location,
+    appointment_at: input.appointmentAt,
+    duration_minutes: input.durationMinutes,
+    transport_assigned_to: input.transportAssignedTo,
+    notes: input.notes,
+  });
+
+  if (error) throw error;
+}
+
+export async function setAppointmentStatus(
+  id: string,
+  status: AppointmentStatus,
+): Promise<void> {
+  const { data, error } = await supabase
+    .from("appointments")
+    .update({ status })
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) throw new Error("not_allowed");
+}

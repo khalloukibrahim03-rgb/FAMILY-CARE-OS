@@ -140,7 +140,10 @@ export const arStrings: Partial<Dictionary> = {
   "calendar.once": "التكرار: مرة واحدة",
   "calendar.yearly": "التكرار: سنوياً",
   "calendar.yearlyBadge": "سنوي",
-  "calendar.notes": "ملاحظات",\n  "calendar.deleteEvent": "حذف المناسبة",\n  "calendar.deleteTitle": "هل تريد حذف هذه المناسبة؟",\n  "calendar.deleteConfirm": "ستُحذف هذه المناسبة من تقويم العائلة المشترك.",
+  "calendar.notes": "ملاحظات",
+  "calendar.deleteEvent": "حذف المناسبة",
+  "calendar.deleteTitle": "هل تريد حذف هذه المناسبة؟",
+  "calendar.deleteConfirm": "ستُحذف هذه المناسبة من تقويم العائلة المشترك.",
   "nav.memories": "ذاكرة العائلة",
   "nav.calendar": "تقويم العائلة",
 };

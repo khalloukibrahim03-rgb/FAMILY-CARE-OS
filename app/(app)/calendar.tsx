@@ -1,9 +1,11 @@
-import { useMemo } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMyFamily } from "@/features/family/hooks";
 import { useAppointments } from "@/features/appointments/hooks";
-import { useFamilyEvents } from "@/features/memories/hooks";
+import { useFamilyEvents, useInvalidateFamilySpace } from "@/features/memories/hooks";
+import { deleteFamilyEvent } from "@/features/memories/api";
+import { useSession } from "@/features/auth/hooks";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
@@ -16,6 +18,10 @@ import { yearlyOccurrences } from "@/shared/utils/time";
 export default function FamilyCalendarScreen() {
   const router = useRouter();
   const { family } = useMyFamily();
+  const { session } = useSession();
+  const invalidate = useInvalidateFamilySpace();
+  const [busyEventId, setBusyEventId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState(false);
   const familyId = family?.family.id;
   const timezone = family?.family.timezone ?? "UTC";
   const appointments = useAppointments(familyId);
@@ -32,7 +38,7 @@ export default function FamilyCalendarScreen() {
     }))),
   ].sort((a, b) => a.date.localeCompare(b.date)), [appointments.data, events.data, today]);
 
-  return <Screen><ScrollView contentContainerStyle={styles.content}>
+  async function removeEvent(id: string) {\n    setBusyEventId(id); setDeleteError(false);\n    try { await deleteFamilyEvent(id); invalidate(); }\n    catch { setDeleteError(true); }\n    finally { setBusyEventId(null); }\n  }\n\n  return <Screen><ScrollView contentContainerStyle={styles.content}>
     <Button title={t("common.back")} variant="ghost" onPress={() => router.back()} />
     <AppText variant="display" tKey="calendar.title" />
     <AppText color="textSecondary" tKey="calendar.subtitle" />
@@ -40,7 +46,7 @@ export default function FamilyCalendarScreen() {
       <Button title={t("calendar.newEvent")} onPress={() => router.push("/calendar-new")} />
       <Button title={t("calendar.appointments")} variant="secondary" onPress={() => router.push("/appointments")} />
     </View>
-    {appointments.isError || events.isError ? <AppText color="danger" tKey="common.error" /> : null}
+    {appointments.isError || events.isError || deleteError ? <AppText color="danger" tKey="common.error" /> : null}
     {appointments.isPending || events.isPending ? <><Skeleton height={100} /><Skeleton height={100} /></> :
       !items.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="calendar.empty" /></View> :
       items.map(item => <View key={item.type + item.id} style={styles.card}>

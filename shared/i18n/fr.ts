@@ -25,6 +25,8 @@ export const frStrings: Partial<Dictionary> = {
   "medications.responsible": "Membre de la famille responsable",
   "medications.recordDose": "Confirmer la prise",
   "medications.recordedToday": "Enregistré aujourd’hui",
+  "medications.noDoseToday": "Aucune prise n’est prévue aujourd’hui.",
+  "medications.outsideDateRange": "Ce médicament est en dehors de sa période de traitement.",
   "medications.noSchedule": "Aucun horaire fixe",
   "medications.markInactive": "Désactiver",
   "medications.markActive": "Réactiver",

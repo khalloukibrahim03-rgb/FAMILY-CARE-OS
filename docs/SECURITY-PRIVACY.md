@@ -70,7 +70,7 @@ The RLS regression suite also includes
 authenticated-role reads and updates across two isolated families.
 
 Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
-`0020_family_owner_cascade.test.sql`, and
+`0020_family_owner_cascade.test.sql`,
 `0021_tenant_scope_and_notification_guards.test.sql`, and
 `0023_rls_family_isolation.test.sql`. GitHub Actions runs
 TypeScript/unit checks and the database migration + pgTAP suite against an

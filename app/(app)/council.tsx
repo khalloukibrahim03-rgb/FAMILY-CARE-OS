@@ -84,7 +84,7 @@ export default function CouncilScreen() {
           ) : feed.isError ? (
             <View style={styles.empty}>
               <AppText variant="body" color="danger" tKey="council.loadError" />
-              <Button title={t("common.retry")} variant="secondary" onPress={() => void feed.refetch()} />
+              <Button title={t("council.retry")} variant="secondary" onPress={() => void feed.refetch()} />
             </View>
           ) : (
             <View style={styles.empty}>

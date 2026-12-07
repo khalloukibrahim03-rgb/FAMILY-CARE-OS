@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { fetchAdminOverview } from "./api";
+import { checkPlatformAdmin, fetchAdminOverview } from "./api";
+import { useSession } from "@/features/auth/hooks";
 
 export function useAdminOverview(enabled = true) {
   return useQuery({
@@ -8,6 +9,17 @@ export function useAdminOverview(enabled = true) {
     queryFn: fetchAdminOverview,
     enabled,
     staleTime: 15_000,
+    retry: false,
+  });
+}
+
+export function useIsPlatformAdmin() {
+  const { session } = useSession();
+  return useQuery({
+    queryKey: ["isPlatformAdmin", session?.user.id],
+    queryFn: checkPlatformAdmin,
+    enabled: !!session,
+    staleTime: 60_000,
     retry: false,
   });
 }

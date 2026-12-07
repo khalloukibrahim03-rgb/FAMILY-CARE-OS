@@ -148,7 +148,7 @@ export const arStrings: Partial<Dictionary> = {
 
   "memories.title": "ذاكرة العائلة",
   "memories.subtitle": "احتفظوا باللحظات والملاحظات العائلية المهمة في مكان واحد.",
-  "memories.textOnlyNote": "في هذا الإصدار يمكن حفظ الذكريات النصية الخاصة. ستضاف الصور والفيديو بعد التحقق من مسار رفع الوسائط.",
+  "memories.textOnlyNote": "احفظ ذكرى نصية أو أرفق صورة خاصة. لا تظهر الصور إلا لأعضاء مساحة العائلة.",
   "memories.new": "إضافة ذكرى",
   "memories.newTitle": "حفظ ذكرى عائلية",
   "memories.titleField": "عنوان الذكرى",
@@ -184,4 +184,10 @@ export const arStrings: Partial<Dictionary> = {
   "calendar.deleteConfirm": "ستُحذف هذه المناسبة من تقويم العائلة المشترك.",
   "nav.memories": "ذاكرة العائلة",
   "nav.calendar": "تقويم العائلة",
+
+  "memories.choosePhoto": "اختيار صورة",
+  "memories.removePhoto": "إزالة الصورة",
+  "memories.photoCaption": "إضافة صورة (اختياري)",
+  "memories.photoLimit": "صورة خاصة بصيغة JPG أو PNG أو WebP أو HEIC، بحجم أقصى 10 ميغابايت.",
+  "memories.photoError": "تعذر إرفاق الصورة أو رفعها. تحقق من الأذونات وحاول مجدداً.",
 };

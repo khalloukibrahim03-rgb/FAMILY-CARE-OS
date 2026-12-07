@@ -89,8 +89,8 @@ export default function FeedbackScreen() {
         setTitle("");
         setMessage("");
         refreshHistory();
-      } catch {
-        setError("feedback.error.submit");
+      } catch (error) {
+        setError(mapFeedbackError(error));
       } finally {
         setBusy(false);
       }

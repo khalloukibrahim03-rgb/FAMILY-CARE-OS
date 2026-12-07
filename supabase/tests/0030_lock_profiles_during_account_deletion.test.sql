@@ -99,6 +99,7 @@ select throws_ok(
   $cmd$delete from public.profiles
     where id = 'a0290000-0000-4000-8000-000000000002'$cmd$,
   '42501',
+  'permission denied for table profiles',
   'authenticated users cannot bypass the Storage-aware account deletion workflow'
 );
 

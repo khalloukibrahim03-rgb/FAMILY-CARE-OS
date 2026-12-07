@@ -245,4 +245,6 @@ export const arStrings: Partial<Dictionary> = {
   "parent.requestsEmpty": "ليس لديك أي طلبات مفتوحة حالياً.",
   "council.loadError": "تعذر تحميل منشورات العائلة. تحقق من الاتصال وحاول مجدداً.",
   "council.retry": "حاول مجدداً",
+  "tasks.loadError": "تعذر تحميل مهام العائلة. لم يتم تغيير قائمة المهام.",
+  "tasks.retry": "حاول مجدداً",
 };

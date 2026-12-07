@@ -129,14 +129,16 @@ export async function createPhotoMemory(input: {
   if (insertError) throw insertError;
 
   const path = `${input.familyId}/memories/${memory.id}.${extension}`;
-  const { error: pathError } = await supabase
+  const { data: linkedMemory, error: pathError } = await supabase
     .from("family_memories")
     .update({ storage_path: path })
     .eq("id", memory.id)
-    .eq("created_by", input.userId);
-  if (pathError) {
+    .eq("created_by", input.userId)
+    .select("id")
+    .maybeSingle();
+  if (pathError || !linkedMemory) {
     await supabase.from("family_memories").delete().eq("id", memory.id);
-    throw pathError;
+    throw pathError ?? new Error("memory_storage_path_link_failed");
   }
 
   const { error: uploadError } = await supabase.storage

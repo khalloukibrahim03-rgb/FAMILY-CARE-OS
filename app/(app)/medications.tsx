@@ -22,7 +22,7 @@ export default function MedicationsScreen(){
  return <Screen><ScrollView contentContainerStyle={styles.content}>
   <View style={styles.header}><AppText variant="display" tKey="medications.title"/><AppText color="textSecondary" tKey="medications.subtitle"/><Button title={t("medications.new")} onPress={()=>router.push("/medications-new")}/></View>
   <View style={styles.notice}><AppText variant="caption" color="textSecondary" tKey="medications.familyInfoOnly"/></View>
-  {error?<AppText color="danger" tKey="common.error"/>:null}
+  {error||meds.isError||logs.isError?<AppText color="danger" tKey="common.error"/>:null}
   {meds.isPending?<><Skeleton height={150} radius={theme.radius.l}/><Skeleton height={150} radius={theme.radius.l}/></>:!meds.data?.length?<View style={styles.empty}><AppText color="textSecondary" tKey="medications.empty"/></View>:meds.data.map(m=><MedicationCard key={m.id} medication={m} busy={busyId===m.id} canManage={!!uid&&(family?.role==="owner"||family?.role==="admin"||family?.permissions.manageMedications||m.createdBy===uid||m.responsibleMemberId===uid)} recorded={recorded} onRecord={scheduleId=>uid&&familyId&&void run(m.id,()=>recordMedicationDose({medicationId:m.id,scheduleId,familyId,userId:uid}))} onToggle={()=>void run(m.id,()=>setMedicationActive(m.id,!m.isActive))}/>)}
  </ScrollView></Screen>;
 }

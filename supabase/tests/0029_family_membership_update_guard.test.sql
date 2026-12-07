@@ -37,8 +37,15 @@ select set_config(
 );
 select set_config('request.jwt.claim.role', 'authenticated', true);
 
+select is(auth.role(), 'authenticated', 'membership guard tests run with authenticated JWT role');
+select is(
+  auth.uid(),
+  'a0290000-0000-4000-8000-000000000002'::uuid,
+  'membership guard tests use the expected member identity'
+);
+
 select throws_ok(
-  $$update public.family_members set role = 'admin'
+  $update public.family_members set role = 'admin'
     where family_id = 'a0290000-0000-4000-8000-000000000010'
       and user_id = 'a0290000-0000-4000-8000-000000000002'$$,
   'P0001',

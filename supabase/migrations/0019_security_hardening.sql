@@ -35,14 +35,14 @@ create or replace function app.prevent_notification_id_change()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $function$
 begin
   if new.id is distinct from old.id then
     raise exception 'id is immutable on notifications' using errcode = '23514';
   end if;
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists notifications_id_immutable on public.notifications;
 create trigger notifications_id_immutable

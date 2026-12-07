@@ -4,6 +4,7 @@ import {useRouter} from "expo-router";
 import {useSession} from "@/features/auth/hooks";
 import {useMyFamily} from "@/features/family/hooks";
 import {recordMedicationDose,setMedicationActive,type MedicationRow} from "@/features/medications/api";
+import {medicationIsInDateRange,scheduleOccursOnDate} from "@/features/medications/schemas";
 import {useInvalidateMedications,useMedicationLogs,useMedications} from "@/features/medications/hooks";
 import {t} from "@/shared/i18n";
 import {theme} from "@/shared/theme";
@@ -11,27 +12,29 @@ import {Button} from "@/shared/ui/Button";
 import {Screen} from "@/shared/ui/Screen";
 import {Skeleton} from "@/shared/ui/Skeleton";
 import {AppText} from "@/shared/ui/Text";
-import {dateInTimeZone,todayInTimeZone} from "@/shared/utils/timezone";
+import {dateInTimeZone,todayInTimeZone,zonedDateTimeToIso} from "@/shared/utils/timezone";
 
 export default function MedicationsScreen(){
  const router=useRouter();const {session}=useSession();const {family}=useMyFamily();const familyId=family?.family.id;const uid=session?.user.id;
  const meds=useMedications(familyId);const logs=useMedicationLogs(familyId);const invalidate=useInvalidateMedications();const timezone=family?.family.timezone??"UTC";
  const [busyId,setBusyId]=useState<string|null>(null);const [error,setError]=useState(false);const today=todayInTimeZone(timezone);
  async function run(id:string,action:()=>Promise<void>){setBusyId(id);setError(false);try{await action();invalidate();}catch{setError(true);}finally{setBusyId(null);}}
- const recorded=(medicationId:string,scheduleId:string|null)=>(logs.data??[]).some(log=>log.medicationId===medicationId&&log.scheduleId===scheduleId&&log.taken&&dateInTimeZone(log.loggedAt,timezone)===today);
+ const recorded=(medicationId:string,scheduleId:string|null)=>(logs.data??[]).some(log=>log.medicationId===medicationId&&log.scheduleId===scheduleId&&log.taken&&dateInTimeZone(log.scheduledFor??log.loggedAt,timezone)===today);
  return <Screen><ScrollView contentContainerStyle={styles.content}>
   <View style={styles.header}><Button title={t("common.back")} variant="ghost" onPress={()=>router.back()}/><AppText variant="display" tKey="medications.title"/><AppText color="textSecondary" tKey="medications.subtitle"/><Button title={t("medications.new")} onPress={()=>router.push("/medications-new")}/></View>
   <View style={styles.notice}><AppText variant="caption" color="textSecondary" tKey="medications.familyInfoOnly"/></View>
   {error||meds.isError||logs.isError?<AppText color="danger" tKey="common.error"/>:null}
-  {meds.isPending?<><Skeleton height={150} radius={theme.radius.l}/><Skeleton height={150} radius={theme.radius.l}/></>:!meds.data?.length?<View style={styles.empty}><AppText color="textSecondary" tKey="medications.empty"/></View>:meds.data.map(m=><MedicationCard key={m.id} medication={m} busy={busyId===m.id} canManage={!!uid&&(family?.role==="owner"||family?.role==="admin"||family?.permissions.manageMedications||m.createdBy===uid||m.responsibleMemberId===uid)} recorded={recorded} onRecord={scheduleId=>uid&&familyId&&void run(m.id,()=>recordMedicationDose({medicationId:m.id,scheduleId,familyId,userId:uid}))} onToggle={()=>void run(m.id,()=>setMedicationActive(m.id,!m.isActive))}/>)}
+  {meds.isPending?<><Skeleton height={150} radius={theme.radius.l}/><Skeleton height={150} radius={theme.radius.l}/></>:!meds.data?.length?<View style={styles.empty}><AppText color="textSecondary" tKey="medications.empty"/></View>:meds.data.map(m=><MedicationCard key={m.id} medication={m} today={today} dateEligible={medicationIsInDateRange(m.startDate,m.endDate,today)} busy={busyId===m.id} canManage={!!uid&&(family?.role==="owner"||family?.role==="admin"||family?.permissions.manageMedications||m.createdBy===uid||m.responsibleMemberId===uid)} recorded={recorded} onRecord={(scheduleId,timeOfDay)=>{if(!uid||!familyId)return;let scheduledFor:string|null=null;if(timeOfDay){try{scheduledFor=zonedDateTimeToIso(today,timeOfDay,timezone);}catch{scheduledFor=new Date().toISOString();}}void run(m.id,()=>recordMedicationDose({medicationId:m.id,scheduleId,familyId,userId:uid,scheduledFor}));}} onToggle={()=>void run(m.id,()=>setMedicationActive(m.id,!m.isActive))}/>)}
  </ScrollView></Screen>;
 }
-function MedicationCard({medication:m,busy,canManage,recorded,onRecord,onToggle}:{medication:MedicationRow;busy:boolean;canManage:boolean;recorded:(id:string,scheduleId:string|null)=>boolean;onRecord:(id:string|null)=>void;onToggle:()=>void}){
+function MedicationCard({medication:m,today,dateEligible,busy,canManage,recorded,onRecord,onToggle}:{medication:MedicationRow;today:string;dateEligible:boolean;busy:boolean;canManage:boolean;recorded:(id:string,scheduleId:string|null)=>boolean;onRecord:(id:string|null,timeOfDay:string|null)=>void;onToggle:()=>void}){
+ const schedulesToday=m.schedules.filter(schedule=>scheduleOccursOnDate(schedule.daysOfWeek,today));
  return <View style={[styles.card,!m.isActive&&styles.inactive]}>
   <View style={styles.cardHeader}><View style={styles.titleBlock}><AppText variant="heading">{m.name}</AppText>{m.dosage?<AppText variant="bodyStrong">{m.dosage}</AppText>:null}</View>{!m.isActive?<AppText variant="caption" color="textSecondary" tKey="medications.inactive"/>:null}</View>
   {m.instructions?<AppText color="textSecondary">{m.instructions}</AppText>:null}
   {m.responsibleName?<AppText variant="caption" color="textSecondary">{t("medications.responsible")}: {m.responsibleName}</AppText>:null}
-  {m.schedules.length===0?<View style={styles.scheduleRow}><AppText variant="caption" color="textSecondary" tKey="medications.noSchedule"/>{m.isActive&&!recorded(m.id,null)?<Button title={t("medications.recordDose")} size="md" variant="secondary" loading={busy} onPress={()=>onRecord(null)}/>:m.isActive?<AppText variant="caption" color="success" tKey="medications.recordedToday"/>:null}</View>:m.schedules.map(s=><View key={s.id} style={styles.scheduleRow}><View style={styles.time}><AppText variant="bodyStrong">{s.timeOfDay}</AppText>{s.dosage?<AppText variant="caption" color="textSecondary">{s.dosage}</AppText>:null}</View>{m.isActive?(recorded(m.id,s.id)?<AppText variant="caption" color="success" tKey="medications.recordedToday"/>:<Button title={t("medications.recordDose")} size="md" variant="secondary" loading={busy} onPress={()=>onRecord(s.id)}/>):null}</View>)}
+  {m.isActive&&!dateEligible?<AppText variant="caption" color="textSecondary" tKey="medications.outsideDateRange"/>:null}
+  {m.schedules.length===0?<View style={styles.scheduleRow}><AppText variant="caption" color="textSecondary" tKey="medications.noSchedule"/>{m.isActive&&dateEligible&&!recorded(m.id,null)?<Button title={t("medications.recordDose")} size="md" variant="secondary" loading={busy} onPress={()=>onRecord(null,null)}/>:m.isActive&&dateEligible?<AppText variant="caption" color="success" tKey="medications.recordedToday"/>:null}</View>:schedulesToday.length===0&&dateEligible?<AppText variant="caption" color="textSecondary" tKey="medications.noDoseToday"/>:schedulesToday.map(s=><View key={s.id} style={styles.scheduleRow}><View style={styles.time}><AppText variant="bodyStrong">{s.timeOfDay}</AppText>{s.dosage?<AppText variant="caption" color="textSecondary">{s.dosage}</AppText>:null}</View>{m.isActive&&dateEligible?(recorded(m.id,s.id)?<AppText variant="caption" color="success" tKey="medications.recordedToday"/>:<Button title={t("medications.recordDose")} size="md" variant="secondary" loading={busy} onPress={()=>onRecord(s.id,s.timeOfDay)}/>):null}</View>)}
   {canManage?<Button title={t(m.isActive?"medications.markInactive":"medications.markActive")} size="md" variant="ghost" loading={busy} onPress={onToggle}/>:null}
  </View>;
 }

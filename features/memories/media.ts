@@ -20,7 +20,7 @@ export function resolveMemoryPhotoMimeType(
   fileName: string | null | undefined,
 ): string | null {
   const supplied = mimeType?.trim().toLowerCase();
-  if (supplied && supportedTypes[supplied]) return supportedTypes[supplied];
+  if (supplied) return supportedTypes[supplied] ?? null;
 
   const extension = fileName?.split(".").pop()?.toLowerCase();
   return extension ? extensionTypes[extension] ?? null : null;

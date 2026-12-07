@@ -72,4 +72,5 @@ export const frStrings: Partial<Dictionary> = {
   "medications.name": "Nom du médicament",
   "appointments.titleField": "Titre du rendez-vous",
 
+  "appointments.timezoneHint": "Les dates et heures suivent le fuseau horaire de la famille.",
 };

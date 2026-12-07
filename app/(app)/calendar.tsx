@@ -12,7 +12,7 @@ import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { AppText } from "@/shared/ui/Text";
-import { formatDateTimeInTimeZone, todayInTimeZone } from "@/shared/utils/timezone";
+import { dateInTimeZone, formatDateTimeInTimeZone, todayInTimeZone } from "@/shared/utils/timezone";
 import { yearlyOccurrences } from "@/shared/utils/time";
 import { filterCalendarItems, type CalendarRange } from "@/shared/utils/calendar";
 
@@ -32,7 +32,7 @@ export default function FamilyCalendarScreen() {
 
   const items = useMemo(() => [
     ...(appointments.data ?? []).filter(x => x.status !== "cancelled").map(x => ({
-      id: x.id, title: x.title, date: x.appointmentAt, type: "appointment" as const,
+      id: x.id, title: x.title, date: dateInTimeZone(x.appointmentAt, timezone), timestamp: x.appointmentAt, type: "appointment" as const,
       detail: x.location, recurring: false,
     })),
     ...(events.data ?? []).flatMap(x => yearlyOccurrences(x.eventDate, x.recurrence, today).map(date => ({
@@ -40,7 +40,7 @@ export default function FamilyCalendarScreen() {
       title: x.title, date, type: "event" as const,
       detail: x.notes, recurring: x.recurrence === "yearly",
     }))),
-  ].sort((a, b) => a.date.localeCompare(b.date)), [appointments.data, events.data, today]);
+  ].sort((a, b) => a.date.localeCompare(b.date)), [appointments.data, events.data, today, timezone]);
 
   const visibleItems = useMemo(() => filterCalendarItems(items, range, today), [items, range, today]);
 
@@ -77,7 +77,7 @@ export default function FamilyCalendarScreen() {
       visibleItems.map(item => <View key={item.type + item.id} style={styles.card}>
         <AppText variant="caption" color="textSecondary">{item.type === "appointment" ? t("calendar.appointment") : t("calendar.familyEvent")}{item.type === "event" && item.recurring ? ` · ${t("calendar.yearlyBadge")}` : ""}</AppText>
         <AppText variant="heading">{item.title}</AppText>
-        <AppText variant="bodyStrong">{item.type === "appointment" ? formatDateTimeInTimeZone(item.date, timezone) : item.date}</AppText>
+        <AppText variant="bodyStrong">{item.type === "appointment" ? formatDateTimeInTimeZone(item.timestamp, timezone) : item.date}</AppText>
         {item.detail ? <AppText color="textSecondary">{item.detail}</AppText> : null}
         {item.date.slice(0, 10) === today ? <AppText color="success" tKey="calendar.today" /> : null}
         {item.type === "event" && (session?.user.id === item.createdBy || family?.role === "owner" || family?.role === "admin") ? (

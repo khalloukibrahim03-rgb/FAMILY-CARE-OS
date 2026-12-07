@@ -97,7 +97,8 @@ begin
       v_invite.role,
       coalesce((select full_name from public.profiles where id = auth.uid()), ''),
       v_invite.invited_by
-    );
+    )
+    on conflict (family_id, user_id) do nothing;
   end if;
 
   update public.family_invitations

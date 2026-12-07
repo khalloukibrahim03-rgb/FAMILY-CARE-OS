@@ -1,0 +1,76 @@
+import { supabase } from "@/services/supabase/client";
+import type { Enums, Tables } from "@/services/supabase/database.types";
+
+export type AdminFeedback = Pick<Tables<"feedback">, "id" | "message" | "created_at" | "user_id">;
+export type AdminFeatureRequest = Pick<Tables<"feature_requests">, "id" | "title" | "description" | "status" | "created_at" | "user_id">;
+export type AdminBugReport = Pick<Tables<"bug_reports">, "id" | "title" | "description" | "status" | "created_at" | "user_id">;
+export type AdminAppRating = Pick<Tables<"app_ratings">, "id" | "rating" | "comment" | "created_at">;
+
+export type AdminOverview = {
+  isAdmin: boolean;
+  feedback: AdminFeedback[];
+  featureRequests: AdminFeatureRequest[];
+  bugReports: AdminBugReport[];
+  ratings: AdminAppRating[];
+};
+
+function throwIfError(error: { message: string } | null): void {
+  if (error) throw new Error(error.message);
+}
+
+export async function checkPlatformAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.rpc("is_platform_admin");
+  throwIfError(error);
+  return data ?? false;
+}
+
+export async function fetchAdminOverview(): Promise<AdminOverview> {
+  const { data: isAdmin, error: authError } = await supabase.rpc("is_platform_admin");
+  throwIfError(authError);
+
+  if (!isAdmin) {
+    return { isAdmin: false, feedback: [], featureRequests: [], bugReports: [], ratings: [] };
+  }
+
+  const [feedback, features, bugs, ratings] = await Promise.all([
+    supabase.from("feedback").select("id,message,created_at,user_id").order("created_at", { ascending: false }).limit(100),
+    supabase.from("feature_requests").select("id,title,description,status,created_at,user_id").order("created_at", { ascending: false }).limit(100),
+    supabase.from("bug_reports").select("id,title,description,status,created_at,user_id").order("created_at", { ascending: false }).limit(100),
+    supabase.from("app_ratings").select("id,rating,comment,created_at").order("created_at", { ascending: false }).limit(100),
+  ]);
+
+  throwIfError(feedback.error);
+  throwIfError(features.error);
+  throwIfError(bugs.error);
+  throwIfError(ratings.error);
+
+  return {
+    isAdmin: true,
+    feedback: feedback.data ?? [],
+    featureRequests: features.data ?? [],
+    bugReports: bugs.data ?? [],
+    ratings: ratings.data ?? [],
+  };
+}
+
+export async function setFeatureRequestStatus(input: {
+  id: string;
+  status: Enums<"feedback_status">;
+}): Promise<void> {
+  const { error } = await supabase
+    .from("feature_requests")
+    .update({ status: input.status })
+    .eq("id", input.id);
+  throwIfError(error);
+}
+
+export async function setBugReportStatus(input: {
+  id: string;
+  status: "received" | "under_review" | "fixed" | "wont_fix";
+}): Promise<void> {
+  const { error } = await supabase
+    .from("bug_reports")
+    .update({ status: input.status })
+    .eq("id", input.id);
+  throwIfError(error);
+}

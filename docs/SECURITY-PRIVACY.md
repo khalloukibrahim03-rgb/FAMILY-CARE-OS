@@ -42,9 +42,31 @@ Migration `0019_security_hardening.sql` adds:
 - Two-phase account deletion so Storage cleanup succeeds before database rows
   are removed.
 
-Regression tests are in `supabase/tests/0019_security_hardening.test.sql`.
-GitHub Actions runs the database test suite against an isolated local Supabase
-stack. These changes must pass CI before they are deployed to hosted Supabase.
+Migration `0020_family_owner_cascade.sql` strengthens the account lifecycle:
+
+- The family owner invariant is enforced for inserts, updates and deletes.
+- Family membership identity cannot be moved between families.
+- Account deletion marks an eligible empty family as `deletion_pending` while
+  holding its row lock. Membership changes take the same lock, preventing a
+  new member from joining after Storage has been purged.
+- A family cascade can remove its owner membership, while direct removal of
+  the only owner remains blocked.
+
+Migration `0021_tenant_scope_and_notification_guards.sql` adds tenant-boundary
+protections:
+
+- Mutable family-scoped records cannot change their `family_id` after creation.
+- Child records for posts, tasks, medications and memories are validated
+  against their parent family's identity.
+- Notification content and routing fields are server-owned; recipients may
+  only mark a notification as read.
+
+Regression tests are in `supabase/tests/0019_security_hardening.test.sql`,
+`0020_family_owner_cascade.test.sql`, and
+`0021_tenant_scope_and_notification_guards.test.sql`. GitHub Actions runs
+TypeScript/unit checks and the database migration + pgTAP suite against an
+isolated local Supabase stack. Hosted Supabase remains untouched until the
+full review is complete.
 
 ## Payments
 

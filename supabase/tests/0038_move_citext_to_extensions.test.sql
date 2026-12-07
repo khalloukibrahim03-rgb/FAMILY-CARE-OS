@@ -1,5 +1,5 @@
 begin;
-select plan(3);
+select plan(4);
 
 select is(
   (select n.nspname::text from pg_extension e join pg_namespace n on n.oid=e.extnamespace where e.extname='citext'),
@@ -17,3 +17,9 @@ select ok(
 
 select * from finish();
 rollback;
+
+select ok(
+  pg_get_functiondef('public.accept_invitation(text)'::regprocedure) like '%extensions.citext%'
+  and pg_get_functiondef('public.accept_invitation(text)'::regprocedure) not like '%public.citext%',
+  'invitation acceptance references citext in its new extension schema'
+);

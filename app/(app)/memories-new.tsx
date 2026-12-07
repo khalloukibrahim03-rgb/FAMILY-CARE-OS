@@ -45,29 +45,34 @@ export default function NewMemoryScreen() {
   const [photo, setPhoto] = useState<{ uri: string; mimeType: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
 
   async function choosePhoto() {
-    setError(false);
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setError(true);
-      return;
-    }
+    setPhotoError(false);
+    try {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        setPhotoError(true);
+        return;
+      }
 
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: false,
-      quality: 0.85,
-    });
-    if (result.canceled) return;
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 0.85,
+      });
+      if (result.canceled) return;
 
-    const asset = result.assets[0];
-    const mimeType = resolveMimeType(asset);
-    if (!mimeType || !asset.uri || (asset.fileSize != null && asset.fileSize > MAX_PHOTO_BYTES)) {
-      setError(true);
-      return;
+      const asset = result.assets[0];
+      const mimeType = resolveMimeType(asset);
+      if (!mimeType || !asset.uri || (asset.fileSize != null && asset.fileSize > MAX_PHOTO_BYTES)) {
+        setPhotoError(true);
+        return;
+      }
+      setPhoto({ uri: asset.uri, mimeType });
+    } catch {
+      setPhotoError(true);
     }
-    setPhoto({ uri: asset.uri, mimeType });
   }
 
   async function submit() {
@@ -94,7 +99,8 @@ export default function NewMemoryScreen() {
       invalidate();
       router.back();
     } catch {
-      setError(true);
+      if (photo) setPhotoError(true);
+      else setError(true);
       setBusy(false);
     }
   }
@@ -118,7 +124,8 @@ export default function NewMemoryScreen() {
           ) : null}
           <AppText variant="caption" color="textSecondary" tKey="memories.photoLimit" />
         </View>
-        {error ? <AppText color="danger" tKey="memories.photoError" /> : null}
+        {error ? <AppText color="danger" tKey="common.error" /> : null}
+        {photoError ? <AppText color="danger" tKey="memories.photoError" /> : null}
         <Button title={t("common.save")} loading={busy} disabled={busy} onPress={() => void submit()} />
       </ScrollView>
     </Screen>

@@ -533,6 +533,7 @@ export const en = {
   "memories.photoError": "We couldn't attach or upload that photo. Check permissions and try again.",
   "tasks.loadError": "We couldn’t load your family tasks. Your task list has not been changed.",
   "tasks.retry": "Try again",
+  "feedback.historyRetry": "Retry history",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

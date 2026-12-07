@@ -244,4 +244,6 @@ export const frStrings: Partial<Dictionary> = {
   "parent.requestsEmpty": "Vous n’avez aucune demande en cours.",
   "council.loadError": "Impossible de charger le fil familial. Vérifiez votre connexion et réessayez.",
   "council.retry": "Réessayer",
+  "tasks.loadError": "Impossible de charger les tâches familiales. Votre liste n’a pas été modifiée.",
+  "tasks.retry": "Réessayer",
 };

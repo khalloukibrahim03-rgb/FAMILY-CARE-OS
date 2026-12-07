@@ -13,7 +13,7 @@ import {
   type TaskRow,
 } from "@/features/tasks/api";
 import { mapTaskError } from "@/features/tasks/errors";
-import { useInvalidateTasks, useTasks } from "@/features/tasks/hooks";
+import { useInvalidateTasks, useTasksQuery } from "@/features/tasks/hooks";
 import type { TaskPriority } from "@/features/tasks/schemas";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -45,7 +45,8 @@ export default function TasksScreen() {
   const { family } = useMyFamily();
   const familyId = family?.family.id;
   const uid = session?.user.id;
-  const tasks = useTasks(familyId);
+  const tasksQuery = useTasksQuery(familyId);
+  const tasks = tasksQuery.data ?? [];
   const invalidateTasks = useInvalidateTasks();
   const isAdmin = family?.role === "owner" || family?.role === "admin";
 
@@ -118,11 +119,20 @@ export default function TasksScreen() {
           </AppText>
         ) : null}
 
-        {!familyId ? (
+        {!familyId || tasksQuery.isPending ? (
           <>
             <Skeleton height={96} radius={theme.radius.l} />
             <Skeleton height={96} radius={theme.radius.l} />
           </>
+        ) : tasksQuery.isError ? (
+          <View style={styles.empty}>
+            <AppText variant="body" color="danger" tKey="tasks.loadError" />
+            <Button
+              title={t("tasks.retry")}
+              variant="secondary"
+              onPress={() => void tasksQuery.refetch()}
+            />
+          </View>
         ) : visible.length === 0 ? (
           <View style={styles.empty}>
             <AppText variant="body" color="textSecondary" tKey={`tasks.empty.${filter}`} />

@@ -531,6 +531,8 @@ export const en = {
   "memories.photoCaption": "Add a photo (optional)",
   "memories.photoLimit": "Private JPG, PNG, WebP or HEIC photo, up to 10 MB.",
   "memories.photoError": "We couldn't attach or upload that photo. Check permissions and try again.",
+  "tasks.loadError": "We couldn’t load your family tasks. Your task list has not been changed.",
+  "tasks.retry": "Try again",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

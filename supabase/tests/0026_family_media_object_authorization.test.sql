@@ -136,15 +136,39 @@ select is(
   'a family member cannot delete another member post media metadata'
 );
 
+select throws_ok(
+  $cmd$delete from public.family_posts
+    where id = 'a0260000-0000-4000-8000-000000000101'$cmd$,
+  'P0001',
+  'remove storage object before deleting media metadata',
+  'a database cascade cannot delete a post while its Storage object exists'
+);
+
+select is(
+  (select count(*)::int from public.family_posts
+   where id = 'a0260000-0000-4000-8000-000000000101'),
+  1,
+  'the post remains when its Storage object has not been removed'
+);
+
+reset role;
+
+select set_config('storage.allow_delete_query', 'true', true);
+delete from storage.objects
+where bucket_id = 'family-media'
+  and name = 'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000101/family.jpg';
+select set_config('storage.allow_delete_query', 'false', true);
+
 set local role authenticated;
 select set_config(
   'request.jwt.claim.sub',
   'a0260000-0000-4000-8000-000000000001',
   true
 );
+select set_config('request.jwt.claim.role', 'authenticated', true);
 
-delete from public.post_media
-where id = 'a0260000-0000-4000-8000-000000000201';
+delete from public.family_posts
+where id = 'a0260000-0000-4000-8000-000000000101';
 
 reset role;
 
@@ -152,7 +176,7 @@ select is(
   (select count(*)::int from public.post_media
    where id = 'a0260000-0000-4000-8000-000000000201'),
   0,
-  'the post author can delete their own media metadata'
+  'the post author can delete the post after its Storage object is removed'
 );
 
 select * from finish();

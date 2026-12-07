@@ -101,9 +101,11 @@ an existing member's role or permissions.
 Migration `0030_lock_profiles_during_account_deletion.sql` locks the profile
 before Storage cleanup begins. Family access helpers treat the profile as
 inactive, membership insertion is blocked, and the user cannot keep creating
-family content while deletion runs. Direct deletion of `profiles` is revoked
-for client roles so the Storage-aware Auth deletion workflow cannot be
-bypassed.
+family content while deletion runs. Avatar and feedback-screenshot uploads
+also require an active profile, closing the remaining Storage upload race.
+Direct deletion of `profiles` is revoked for client roles so the
+Storage-aware Auth deletion workflow cannot be bypassed; only the trusted
+Auth/service roles retain the cascade path.
 
 The account-deletion Edge Function also removes media attached to the
 departing user's authored posts, memories and albums in shared families

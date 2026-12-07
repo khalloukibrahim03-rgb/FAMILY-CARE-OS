@@ -65,12 +65,12 @@ language sql
 stable
 security definer
 set search_path = public
-as $
+as $profile$
   select exists (
     select 1 from public.profiles p
     where p.id = p_user and not p.deletion_pending
   );
-$;
+$profile$;
 
 create or replace function app.family_role(f_target uuid)
 returns text

@@ -2,74 +2,64 @@
 
 ## Principles
 
-1. **RLS is the boundary.** The client is untrusted. Every table is
-   deny-by-default; access only through membership/admin helper functions.
-2. **Least privilege keys.** The app ships with the anon key only.
-   Service-role keys exist solely inside Edge Functions/secrets.
-3. **No hidden surveillance.** Parent check-ins and requests are visible
-   only to members with the corresponding permission flag; the parent sees
-   who can see their data (Phase 3 UI).
-4. **Data minimization.** No health metrics, no location tracking, no
-   contacts. The parent writes their own check-ins; nothing is inferred.
+1. **RLS is the access boundary.** Treat every client as untrusted and enforce
+   authorization in PostgreSQL policies and server-side functions.
+2. **Least-privilege keys.** The app uses the Supabase publishable key only.
+   Service-role keys belong only in server-side secrets.
+3. **Respect and independence.** Check-ins and care requests are voluntary
+   family coordination features, not surveillance or emergency monitoring.
+4. **Data minimization.** Collect only information needed for the requested
+   family features. Do not infer a person's health or safety from inactivity.
 
 ## Account lifecycle
 
-- Email + password auth (Supabase Auth), email verification enforced by the
-  project settings; sessions persisted in the device **Keychain/Keystore**
-  via `expo-secure-store` (chunked adapter for large sessions).
-- Password recovery through Supabase email; reset lands in
-  `familycareos://reset-password`.
-- **Account deletion**: Edge Function `delete-account` (service role)
-  anonymizes the profile and deletes the auth user; cascades remove family
-  memberships, sessions and preferences. Implemented in Phase 2 wiring.
-- **Data export**: user-initiated JSON export lands in Phase 11.
+- Authentication is provided by Supabase Auth.
+- Session material is stored using the platform secure-storage facilities.
+- Password recovery uses Supabase email templates and the configured app link.
+- Account deletion runs through the authenticated `delete-account` Edge
+  Function. It validates family ownership, purges private Storage objects,
+  finalizes eligible empty-family deletion, and deletes the auth user last.
+- If Storage cleanup fails, deletion stops and returns a retryable error;
+  family rows and the auth account are retained for a safe retry.
+- Data export remains a separate release-readiness requirement.
 
-## Invitation security
+## Invitation and membership security
 
-- Tokens are 32 random bytes (hex); the DB stores only the SHA-256 hash.
-- 7-day expiry, single pending invitation per family per email, revocable by
-  admins; acceptance requires the invitee to be signed in **as the invited
-  email**; handled by the `accept_invitation()` function, not client logic.
+- Invitation tokens are generated and validated server-side.
+- Invitation acceptance must match the signed-in user's invited email.
+- Membership roles and ownership changes must be enforced by database
+  functions and triggers, not client-side UI checks.
+- Ownership transfer must preserve exactly one family owner.
 
-## Single-owner & role integrity
+## Phase 1.1 database hardening
 
-- `family_members` trigger guarantees exactly one owner per family and
-  blocks demotion/removal of the last owner.
-- `profiles` trigger blocks self-promotion to `app_role='admin'` and email
-  changes through the profile table.
+Migration `0019_security_hardening.sql` adds:
+
+- A claimant requirement for every `open` to `claimed` care-request transition.
+- Immutable notification primary keys.
+- A separate admin-only table for internal feedback notes. Existing note text is
+  copied before the submitter-readable columns are dropped.
+- Two-phase account deletion so Storage cleanup succeeds before database rows
+  are removed.
+
+Regression tests are in `supabase/tests/0019_security_hardening.test.sql`.
+GitHub Actions runs the database test suite against an isolated local Supabase
+stack. These changes must pass CI before they are deployed to hosted Supabase.
 
 ## Payments
 
-- `payments_enabled` is a server-side setting (seeded `false`), exposed
-  read-only via `app_config`. Checkout, plan gates and provider calls are
-  all disabled while the flag is false.
-- No card data ever touches our systems: Stripe tokenizes; RevenueCat
-  manages store entitlements. `payment_events` stores provider webhook
-  payloads for audit; `subscriptions` is written only by webhooks/functions.
-
-## Abuse & rate limits
-
-- Supabase Auth ships per-IP rate limits for auth endpoints (baseline).
-- Sensitive functions (`accept_invitation`, `create_invitation`) validate
-  inputs and will gain per-user rate limits (Phase 11).
-- Audit logging (`audit_logs`) covers membership changes, task/medication
-  mutations and subscription changes.
+Payments remain disabled while `PAYMENTS_ENABLED=false`. Do not enable checkout
+or subscription gates without explicit product-owner approval.
 
 ## Regulatory posture
 
-- **HIPAA**: this is a consumer family app, not a covered-entity service; we
-  do **not** claim HIPAA compliance. We do not advertise care of patients;
-  medication fields are family-entered information. If a B2B covered-entity
-  channel is ever added, a formal HIPAA assessment (and BAA) is required
-  first.
-- **US state privacy laws** (e.g., California CPRA, Washington My Health My
-  Data): privacy policy, consent flows, "delete my data" and "export my
-  data" are first-class. My-Health-My-Data-style consent is handled by the
-  medication module being opt-in per family.
-- Both stores require a privacy policy URL and data-safety forms before
-  release (Phase 12 checklist).
+We do not claim HIPAA compliance. Assess legal, contractual, and jurisdictional
+requirements before handling regulated health information or entering a
+covered-entity/business-associate relationship.
 
-## Reporting
+## Remaining security work
 
-Security issues: contact the product owner directly (private channel);
-do not open public issues for vulnerabilities.
+This phase is not a complete security certification. Continue auditing every
+RLS policy, invitation and membership function, Storage policy, audit-log path,
+rate limit, account export/deletion path, and the product's multi-family
+membership design. Never commit `.env` or a service-role key.

@@ -89,8 +89,12 @@ CI where Docker is available.
   `expo-video`. Voice notes are recorded as AAC/`.m4a` (bucket allowlist);
   on **web** the record button is hidden (browser formats fall outside the
   bucket allowlist) — photos/videos work cross-platform.
-- Deleting a post removes its `post_media` rows; orphaned storage objects
-  are cleaned up later via an Edge Function (Phase 11 hardening).
+- Deleting a post now removes its linked Storage objects before deleting the
+  database row; if object cleanup fails, the post deletion is paused. Failed
+  metadata inserts also attempt to remove the just-uploaded object. Account
+  deletion separately purges authored post, memory and album media before
+  profile cascades. Unattached legacy orphan objects still need a safe
+  periodic cleanup job.
 - Signed media URLs are cached ~55 min (1 h server expiry); feeds refetch
   naturally.
 - Notification of new posts/requests is in-feed only until the Nudge

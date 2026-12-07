@@ -105,12 +105,15 @@ export async function fetchMembers(familyId: string): Promise<FamilyMemberRow[]>
   const { data, error } = await supabase
     .from("family_members")
     .select(
-      "user_id, role, display_name, permissions, rotation_order, joined_at, profile:profiles(email, full_name, avatar_path)",
+      "user_id, role, display_name, permissions, rotation_order, joined_at, profile:profiles!family_members_user_id_fkey(email, full_name, avatar_path)",
     )
     .eq("family_id", familyId)
     .order("joined_at");
   if (error) throw error;
-  return (data ?? []) as FamilyMemberRow[];
+  return (data ?? []).map((row) => ({
+    ...row,
+    permissions: normalizeMemberPermissions(row.permissions),
+  }));
 }
 
 export async function fetchInvitations(familyId: string): Promise<InvitationRow[]> {
@@ -121,7 +124,19 @@ export async function fetchInvitations(familyId: string): Promise<InvitationRow[
     .eq("status", "pending")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []).map((row) => {
+    if (row.role === "owner") {
+      throw new Error("Invalid owner role on a family invitation");
+    }
+    if (row.status !== "pending" && row.status !== "accepted" && row.status !== "revoked") {
+      throw new Error("Invalid status on a family invitation");
+    }
+    return {
+      ...row,
+      role: row.role as InvitationRow["role"],
+      status: row.status as InvitationRow["status"],
+    };
+  });
 }
 
 export async function updateMemberPermissions(input: {

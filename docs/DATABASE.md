@@ -22,6 +22,12 @@ migrations in `supabase/migrations/` — never by hand in the dashboard.
 | `0013_storage.sql` | buckets `family-media`, `avatars`, `feedback-screenshots` + storage policies |
 | `0014_audit.sql` | `audit_logs` + triggers on sensitive tables |
 | `0016_member_guard.sql` | trigger: non-admins can never change their own `role`/`permissions`/`rotation_order` (privilege-escalation guard) |
+| `0017_dashboard_coordination.sql` | request-claim update policy for permitted family helpers |
+| `0018_request_guard.sql` | field-level care-request transition and claimant guard |
+| `0019_security_hardening.sql` | notification ID guard, protected feedback admin notes, two-phase account deletion |
+| `0020_family_owner_cascade.sql` | owner invariants, family deletion lock, safe owner-membership cascade |
+| `0021_tenant_scope_and_notification_guards.sql` | immutable family tenant anchors and notification read-only guard |
+| `0022_protect_deletion_state.sql` | server-only control of the account-deletion lock |
 
 ## RLS model
 
@@ -43,7 +49,9 @@ Visibility rules worth noting:
   `permissions->>'viewRequests'`.
 - `notifications` and `notification_preferences` are recipient-only; nobody
   else can read them. Notification rows are inserted only by Edge Functions
-  (service role).
+  (service role), and recipients can only change `read_at`.
+- Family-scoped rows keep an immutable `family_id`; child rows are checked
+  against their parent family's identity.
 - Feedback (`feedback`, `feature_requests`, `bug_reports`, `app_ratings`)
   allows anonymous submissions (`user_id` NULL); platform admins can read
   all, users only their own. No family identifiers exist in feedback tables.

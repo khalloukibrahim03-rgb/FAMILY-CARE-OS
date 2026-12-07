@@ -31,13 +31,21 @@ values
    'a0260000-0000-4000-8000-000000000010',
    'a0260000-0000-4000-8000-000000000001', 'Admin-only post', 'admins');
 
+select is(
+  (select count(*)::int from public.family_posts
+   where id = 'a0260000-0000-4000-8000-000000000101'
+     and family_id = 'a0260000-0000-4000-8000-000000000010'),
+  1,
+  'media fixture parent post exists in the expected family'
+);
+
 select throws_ok(
   $cmd$insert into public.post_media
     (id, post_id, family_id, media_type, storage_path, mime_type)
     values (
       'a0260000-0000-4000-8000-000000000299',
       'a0260000-0000-4000-8000-000000000101',
-      'a0260000-0000-4000-8000-000000000010',
+      (select family_id from public.family_posts where id = 'a0260000-0000-4000-8000-000000000101'),
       'image',
       'a0260000-0000-4000-8000-000000000010/a0260000-0000-4000-8000-000000000102/wrong-post.jpg',
       'image/jpeg'

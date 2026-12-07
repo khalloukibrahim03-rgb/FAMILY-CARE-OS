@@ -8,6 +8,8 @@ export type FamilyMemory = {
   memoryDate: string;
   createdBy: string;
   createdAt: string;
+  mediaType: "note" | "photo";
+  imageUrl: string | null;
 };
 
 export type FamilyEvent = {
@@ -24,6 +26,7 @@ export type FamilyEvent = {
 type MemoryRecord = {
   id: string; family_id: string; title: string; description: string | null;
   memory_date: string; created_by: string; created_at: string;
+  media_type: string; storage_path: string | null;
 };
 
 type EventRecord = {
@@ -32,19 +35,49 @@ type EventRecord = {
   created_by: string;
 };
 
+const MAX_MEMORY_PHOTO_BYTES = 10 * 1024 * 1024;
+const MEMORY_PHOTO_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/heic": "heic",
+};
+
 export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
   const { data, error } = await supabase
     .from("family_memories")
-    .select("id,family_id,title,description,memory_date,created_by,created_at")
+    .select("id,family_id,title,description,memory_date,created_by,created_at,media_type,storage_path")
     .eq("family_id", familyId)
-    .eq("media_type", "note")
     .order("memory_date", { ascending: false })
     .limit(200);
   if (error) throw error;
-  return ((data ?? []) as unknown as MemoryRecord[]).map((row) => ({
-    id: row.id, familyId: row.family_id, title: row.title,
-    description: row.description ?? "", memoryDate: row.memory_date,
-    createdBy: row.created_by, createdAt: row.created_at,
+
+  const rows = (data ?? []) as unknown as MemoryRecord[];
+  const paths = rows.flatMap((row) => row.media_type === "photo" && row.storage_path ? [row.storage_path] : []);
+  const signedUrls: Record<string, string> = {};
+
+  if (paths.length > 0) {
+    const { data: signed, error: signedError } = await supabase.storage
+      .from("family-media")
+      .createSignedUrls(paths, 3600);
+    if (signedError) {
+      console.warn("Some private memory photos could not be signed", signedError);
+    }
+    for (const entry of signed ?? []) {
+      if (entry.path && entry.signedUrl) signedUrls[entry.path] = entry.signedUrl;
+    }
+  }
+
+  return rows.map((row) => ({
+    id: row.id,
+    familyId: row.family_id,
+    title: row.title,
+    description: row.description ?? "",
+    memoryDate: row.memory_date,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+    mediaType: row.media_type === "photo" ? "photo" : "note",
+    imageUrl: row.media_type === "photo" && row.storage_path ? signedUrls[row.storage_path] ?? null : null,
   }));
 }
 
@@ -59,7 +92,92 @@ export async function createMemory(input: {
   if (error) throw error;
 }
 
+export async function createPhotoMemory(input: {
+  familyId: string;
+  userId: string;
+  title: string;
+  description: string;
+  memoryDate: string;
+  uri: string;
+  mimeType: string;
+}): Promise<void> {
+  const extension = MEMORY_PHOTO_TYPES[input.mimeType];
+  if (!extension) throw new Error("unsupported_memory_photo_type");
+
+  const response = await fetch(input.uri);
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_MEMORY_PHOTO_BYTES) {
+    throw new Error("memory_photo_size_invalid");
+  }
+
+  // Create the metadata row first. Storage RLS requires a matching row whose
+  // creator and family match the object path before it allows the upload.
+  const { data: memory, error: insertError } = await supabase
+    .from("family_memories")
+    .insert({
+      family_id: input.familyId,
+      created_by: input.userId,
+      media_type: "photo",
+      title: input.title.trim(),
+      description: input.description.trim(),
+      memory_date: input.memoryDate,
+      storage_path: null,
+      album_id: null,
+    })
+    .select("id")
+    .single();
+  if (insertError) throw insertError;
+
+  const path = `${input.familyId}/memories/${memory.id}.${extension}`;
+  const { data: linkedMemory, error: pathError } = await supabase
+    .from("family_memories")
+    .update({ storage_path: path })
+    .eq("id", memory.id)
+    .eq("created_by", input.userId)
+    .select("id")
+    .maybeSingle();
+  if (pathError || !linkedMemory) {
+    await supabase.from("family_memories").delete().eq("id", memory.id);
+    throw pathError ?? new Error("memory_storage_path_link_failed");
+  }
+
+  const { error: uploadError } = await supabase.storage
+    .from("family-media")
+    .upload(path, bytes, {
+      contentType: input.mimeType,
+      cacheControl: "3600",
+      upsert: false,
+    });
+
+  if (uploadError) {
+    const { error: cleanupError } = await supabase.storage.from("family-media").remove([path]);
+    if (!cleanupError) {
+      await supabase.from("family_memories").delete().eq("id", memory.id);
+    } else {
+      console.error("Memory photo upload cleanup needs retry", cleanupError);
+    }
+    throw uploadError;
+  }
+}
+
 export async function deleteMemory(id: string): Promise<void> {
+  const { data: memory, error: readError } = await supabase
+    .from("family_memories")
+    .select("id,storage_path")
+    .eq("id", id)
+    .maybeSingle();
+  if (readError) throw readError;
+  if (!memory) throw new Error("not_allowed");
+
+  // The Storage delete policy is tied to the still-existing memory row.
+  // Remove the private object first, then remove its metadata.
+  if (memory.storage_path) {
+    const { error: storageError } = await supabase.storage
+      .from("family-media")
+      .remove([memory.storage_path]);
+    if (storageError) throw storageError;
+  }
+
   const { data, error } = await supabase.from("family_memories")
     .delete().eq("id", id).select("id").maybeSingle();
   if (error) throw error;

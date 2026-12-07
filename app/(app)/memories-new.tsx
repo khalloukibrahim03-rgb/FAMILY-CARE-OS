@@ -12,6 +12,7 @@ import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 import { todayInTimeZone } from "@/shared/utils/timezone";
+import { isValidDateString } from "@/shared/utils/time";
 
 export default function NewMemoryScreen() {
   const router = useRouter();

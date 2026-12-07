@@ -69,4 +69,5 @@ export const arStrings: Partial<Dictionary> = {
   "appointments.error.invalidDuration": "يجب أن تكون المدة بين 5 و1440 دقيقة.",
   "appointments.error.notesLength": "يجب ألا تتجاوز الملاحظات 1000 حرف.",
 
+  "medications.responsibleNone": "لا يوجد فرد مسؤول محدد",
 };

@@ -98,6 +98,8 @@ The replacement trigger accepts any insert for which the database sees auth.role
 
 The current Edge Function follows the intended sequence (consume IP quota, then insert), and anon/authenticated clients cannot execute the quota RPC or directly insert anonymous rows. However, any other server-side code holding the service-role credential could insert a null-user feedback row without consuming the IP quota. Service-role credentials therefore remain a critical trust boundary.
 
+**Accepted risk (not a blocker for this PR):** the service-role/null-user bypass is accepted for now because service-role credentials remain server-side only; this does not remove the need to keep that credential tightly restricted.
+
 Possible hardening for a later, separately approved change: combine quota consumption and row insertion behind one SECURITY DEFINER database function, or add a database-verifiable transaction-scoped authorization marker that the trigger checks. No such change is included here.
 
 Additional operational checks before enabling the Edge Function:

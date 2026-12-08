@@ -152,6 +152,26 @@ export async function updateMemberPermissions(input: {
   if (error) throw error;
 }
 
+export async function fetchNotificationPrefs(input: {
+  familyId: string;
+  userId: string;
+}): Promise<NotificationPrefs> {
+  const { data, error } = await supabase
+    .from("notification_preferences")
+    .select("prefs")
+    .eq("family_id", input.familyId)
+    .eq("user_id", input.userId)
+    .maybeSingle();
+  if (error) throw error;
+  const parsed = notificationPrefsSchema.safeParse(data?.prefs);
+  return parsed.success ? parsed.data : {
+    push: true,
+    email: false,
+    quietHoursStart: "22:00",
+    quietHoursEnd: "08:00",
+  };
+}
+
 export async function upsertNotificationPrefs(input: {
   familyId: string;
   userId: string;

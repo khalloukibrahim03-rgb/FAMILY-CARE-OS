@@ -226,6 +226,13 @@ select is(
   'second concurrent insert is rejected by the rolling-window rate limit'
 );
 
+select is(
+  (select count(*)::int
+   from dblink_get_result('feedback_rate_second') as result(result text)),
+  0,
+  'second asynchronous result is fully drained'
+);
+
 select dblink_exec('feedback_rate_second', 'rollback');
 
 select is(

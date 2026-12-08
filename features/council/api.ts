@@ -157,7 +157,7 @@ export async function createPost(input: {
 }
 
 // Storage path convention (0013): {family_id}/{post_id}/{file} inside the
-// `family-media` bucket; post_media insert RLS validates the first segment.
+// `family-media` bucket; post_media RLS and migration 0047 validate the family/post path and media metadata before upload.
 export async function uploadPostMedia(
   familyId: string,
   postId: string,

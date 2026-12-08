@@ -253,4 +253,7 @@ export const frStrings: Partial<Dictionary> = {
   "appointments.loadError": "Impossible de charger les rendez-vous familiaux. Aucune information n’a été modifiée.",
   "appointments.retry": "Réessayer",
   "feedback.historyRetry": "Réessayer",
+  "common.retry": "Réessayer",
+  "memories.loadError": "Impossible de charger les souvenirs familiaux. Aucun souvenir n’a été modifié.",
+  "calendar.loadError": "Impossible de charger tous les éléments du calendrier familial. Aucun événement n’a été modifié.",
 };

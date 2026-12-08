@@ -241,7 +241,7 @@ export default function DashboardScreen() {
                     </View>
                   );
                 })
-              )}
+              ) : null}
               <View style={styles.buttonRow}>
                 <Button title={t("dashboard.openTasks")} size="md" variant="secondary" onPress={() => router.push("/tasks")} />
                 <Button title={t("tasks.new")} size="md" variant="ghost" onPress={() => router.push("/tasks/new")} />
@@ -275,7 +275,7 @@ export default function DashboardScreen() {
                     </View>
                   </View>
                 ))
-              )}
+              ) : null}
               <Button title={t("dashboard.openCouncil")} size="md" variant="ghost" onPress={() => router.push("/council")} />
             </View>
           </>

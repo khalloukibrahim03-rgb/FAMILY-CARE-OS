@@ -43,8 +43,14 @@ export default function MemoriesScreen() {
         </View>
       ) : !query.data?.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="memories.empty" /></View> :
       query.data.map(item => <View key={item.id} style={styles.card}>
-        {item.imageUrl ? (
+        {item.mediaType === "photo" && item.imageUrl ? (
           <Image source={{ uri: item.imageUrl }} accessibilityLabel={item.title} resizeMode="cover" style={styles.memoryImage} />
+        ) : null}
+        {item.mediaType === "video" && item.mediaUrl ? (
+          <MemoryVideoPreview uri={item.mediaUrl} />
+        ) : null}
+        {item.mediaType === "audio" && item.mediaUrl ? (
+          <MemoryAudioPreview uri={item.mediaUrl} />
         ) : null}
         <AppText variant="heading">{item.title}</AppText>
         <AppText variant="caption" color="textSecondary">{item.memoryDate}</AppText>

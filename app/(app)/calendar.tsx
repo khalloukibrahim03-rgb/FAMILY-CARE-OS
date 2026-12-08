@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useMyFamily } from "@/features/family/hooks";
@@ -31,6 +31,10 @@ export default function FamilyCalendarScreen() {
   const events = useFamilyEvents(familyId);
   const today = todayInTimeZone(timezone);
   const locale = getLocale();
+
+  useEffect(() => {
+    setSelectedDate(today);
+  }, [timezone, today]);
 
   const items = useMemo(() => [
     ...(appointments.data ?? []).filter(x => x.status !== "cancelled").map(x => ({

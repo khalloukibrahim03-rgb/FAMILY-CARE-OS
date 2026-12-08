@@ -205,18 +205,27 @@ select is(
   'the second submission was not persisted'
 );
 
--- Disconnect commits/rollbacks are explicit above. Remove committed fixtures
--- before returning control to the pgTAP transaction.
+-- The fixture rows were committed by the independent session, so clean
+-- them up through that same session (the pgTAP transaction's final ROLLBACK
+-- cannot undo commits made by dblink connections).
+select dblink_exec(
+  'feedback_rate_first',
+  format(
+    'delete from public.feedback where user_id = %L::uuid',
+    (select user_id::text from feedback_concurrency_fixture)
+  )
+);
+
+select dblink_exec(
+  'feedback_rate_first',
+  format(
+    'delete from auth.users where id = %L::uuid',
+    (select user_id::text from feedback_concurrency_fixture)
+  )
+);
+
 select dblink_disconnect('feedback_rate_first');
 select dblink_disconnect('feedback_rate_second');
-
--- The first connection has been disconnected; use the test session (which is
--- the migration-test owner) to remove committed rows and the disposable user.
-delete from public.feedback
-where user_id = (select user_id from feedback_concurrency_fixture);
-
-delete from auth.users
-where id = (select user_id from feedback_concurrency_fixture);
 
 select * from finish();
 rollback;

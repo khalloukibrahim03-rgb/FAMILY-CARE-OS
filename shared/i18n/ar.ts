@@ -299,4 +299,5 @@ export const arStrings: Partial<Dictionary> = {
   "council.error.mediaSize": "حجم هذا الملف يتجاوز الحد المسموح.",
   "council.error.mediaDuration": "يجب ألا تتجاوز مدة الفيديو أو التسجيل الصوتي دقيقتين.",
   "council.error.mediaPermission": "اسمح بالوصول إلى الميكروفون لتسجيل رسالة صوتية.",
+  "council.error.cleanup": "تعذّر التراجع عن المنشور بالكامل بعد خطأ الرفع. حدّث صفحة المجلس قبل المحاولة مجدداً.",
 };

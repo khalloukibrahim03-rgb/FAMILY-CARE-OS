@@ -25,17 +25,18 @@
 
 ## Database hardening
 
-Migrations `0019`–`0039` add layered protections, including:
+Repository migrations `0019`–`0046` add layered protections, including:
 
 - Care-request transition and claimant validation; immutable notification identity and recipient-only read state.
 - Single-owner invariants, safe family deletion locking, immutable family tenant anchors, and active-membership checks.
 - Parent/child family consistency for family-scoped records and media authorization tied to the owning records.
+- Private memory photo/video/audio Storage uploads with per-media MIME/size limits; family-memory updates/deletes require active membership, and family identity, creator, media type and linked object path are guarded against tampering.
 - Audit data minimization: audit entries retain changed field names rather than full row snapshots or sensitive content.
 - Server-only reminder queue with RLS enabled and no client-role access.
 - Authenticated account lifecycle RPC guards, fixed search paths, and explicit execution grants.
 - Relocation of `citext` into the `extensions` schema and refreshed invitation function references.
 
-The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0044` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
+The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0046` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
 
 ## Automated tests
 
@@ -82,4 +83,4 @@ We do not claim HIPAA compliance. Assess legal, contractual, and jurisdictional 
 
 ## Remaining security and launch work
 
-Continue auditing deep-link/session handling, feedback abuse/rate limits, Auth URL configuration, profile visibility, and column-level mutation boundaries. Complete real-account export/deletion and two-account isolation tests. Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.
+Verify deep-link/session handling and memory-media playback on real devices; continue auditing feedback abuse/rate limits, Auth URL configuration, profile visibility, and remaining column-level mutation boundaries. Complete real-account export/deletion and two-account isolation tests. Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.

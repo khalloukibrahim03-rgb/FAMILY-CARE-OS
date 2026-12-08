@@ -125,5 +125,5 @@ Additional operational checks before enabling the Edge Function:
 - submit-anonymous-feedback Edge Function source: inspected.
 - Migration ordering: established from function/trigger dependencies.
 - Concurrency test requested for 0042: added as a separate pgTAP test in the companion PR.
-- GitHub Actions `database-tests` run 216 passed on commit `631cbad3606e130f0b214d9eed2096c485529bbc`: 30 test files, 299 assertions, including `0042_feedback_rate_limit_concurrency.test.sql` (`Result: PASS`). The `CI` workflow also passed on the same commit.
+- GitHub Actions `database-tests` run 226 passed on commit `631cbad3606e130f0b214d9eed2096c485529bbc`: 30 test files, 299 assertions, including `0042_feedback_rate_limit_concurrency.test.sql` (`Result: PASS`). The `CI` workflow run 367 also passed on the same commit.
 - Hosted migration execution, Edge Function deployment, secret access, and configuration changes: none.

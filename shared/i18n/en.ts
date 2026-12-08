@@ -542,6 +542,9 @@ export const en = {
   "feedback.historyRetry": "Retry history",
   "notifications.loadError": "We couldn’t load your family notifications. Your reminders have not been changed.",
   "notifications.retry": "Try again",
+  "common.retry": "Try again",
+  "memories.loadError": "We couldn’t load your family memories. No memories have been changed.",
+  "calendar.loadError": "We couldn’t load all family calendar items. Your events have not been changed.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

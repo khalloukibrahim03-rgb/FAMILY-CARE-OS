@@ -79,6 +79,7 @@ select throws_ok(
 );
 
 reset role;
+select set_config('request.jwt.claim.sub', 'a0460000-0000-4000-8000-000000000002', true);
 delete from public.family_members
 where family_id = 'a0460000-0000-4000-8000-000000000010'
   and user_id = 'a0460000-0000-4000-8000-000000000001';

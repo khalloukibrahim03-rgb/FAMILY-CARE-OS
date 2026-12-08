@@ -1,5 +1,23 @@
 import { supabase } from "@/services/supabase/client";
 
+export async function submitAnonymousFeedback(input:
+  | { kind: "general"; message: string }
+  | { kind: "feature" | "bug"; title: string; description: string }
+): Promise<void> {
+  const { data, error } = await supabase.functions.invoke("submit-anonymous-feedback", {
+    body: input,
+  });
+  if (error) {
+    const response = (error as { context?: Response }).context;
+    if (response) {
+      const payload = await response.clone().json().catch(() => null) as { error?: string } | null;
+      if (payload?.error) throw new Error(payload.error);
+    }
+    throw error;
+  }
+  if (data?.error) throw new Error(String(data.error));
+}
+
 export async function submitGeneralFeedback(input: {
   userId: string;
   message: string;
@@ -102,7 +120,7 @@ export async function fetchMyFeedbackSubmissions(userId: string): Promise<MyFeed
 
 export function mapFeedbackError(error: unknown): "feedback.error.rateLimited" | "feedback.error.submit" {
   const message = (error as { message?: string } | null)?.message ?? "";
-  return message.includes("feedback_rate_limit_exceeded")
+  return message.includes("feedback_rate_limit_exceeded") || message.includes("anonymous_feedback_rate_limit_exceeded")
     ? "feedback.error.rateLimited"
     : "feedback.error.submit";
 }

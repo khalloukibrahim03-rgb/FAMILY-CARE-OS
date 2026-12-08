@@ -31,3 +31,5 @@ jobs:
         run: deno check supabase/functions/delete-account/index.ts
       - name: Typecheck account export Edge Function
         run: deno check supabase/functions/export-account/index.ts
+      - name: Typecheck anonymous feedback Edge Function
+        run: deno check supabase/functions/submit-anonymous-feedback/index.ts

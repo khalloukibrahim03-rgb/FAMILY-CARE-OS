@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -8,6 +8,7 @@ import { useMyFeedbackSubmissions } from "@/features/feedback/hooks";
 import {
   mapFeedbackError,
   submitAppRating,
+  submitAnonymousFeedback,
   submitBugReport,
   submitFeatureRequest,
   submitGeneralFeedback,
@@ -45,9 +46,15 @@ export default function FeedbackScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<StringKey | null>(null);
   const [success, setSuccess] = useState(false);
+  const [anonymous, setAnonymous] = useState(!userId);
+
+  useEffect(() => {
+    if (!userId) setAnonymous(true);
+  }, [userId]);
 
   async function submit() {
-    if (!userId || busy) return;
+    const submitAnonymously = anonymous && kind !== "rating";
+    if ((!userId && !submitAnonymously) || busy) return;
     setError(null);
     setSuccess(false);
 
@@ -59,10 +66,14 @@ export default function FeedbackScreen() {
       }
       setBusy(true);
       try {
-        await submitGeneralFeedback({ userId, message: parsed.data.message });
+        if (submitAnonymously) {
+          await submitAnonymousFeedback({ kind: "general", message: parsed.data.message });
+        } else {
+          await submitGeneralFeedback({ userId: userId as string, message: parsed.data.message });
+        }
         setSuccess(true);
         setMessage("");
-        refreshHistory();
+        if (!submitAnonymously) refreshHistory();
       } catch (error) {
         setError(mapFeedbackError(error));
       } finally {
@@ -80,15 +91,21 @@ export default function FeedbackScreen() {
       }
       setBusy(true);
       try {
-        if (kind === "feature") {
-          await submitFeatureRequest({ userId, title: parsed.data.title, description: parsed.data.description });
+        if (submitAnonymously) {
+          await submitAnonymousFeedback({
+            kind,
+            title: parsed.data.title,
+            description: parsed.data.description,
+          });
+        } else if (kind === "feature") {
+          await submitFeatureRequest({ userId: userId as string, title: parsed.data.title, description: parsed.data.description });
         } else {
-          await submitBugReport({ userId, title: parsed.data.title, description: parsed.data.description });
+          await submitBugReport({ userId: userId as string, title: parsed.data.title, description: parsed.data.description });
         }
         setSuccess(true);
         setTitle("");
         setMessage("");
-        refreshHistory();
+        if (!submitAnonymously) refreshHistory();
       } catch (error) {
         setError(mapFeedbackError(error));
       } finally {
@@ -104,7 +121,7 @@ export default function FeedbackScreen() {
     }
     setBusy(true);
     try {
-      await submitAppRating({ userId, rating: parsed.data.rating, comment: parsed.data.comment });
+      await submitAppRating({ userId: userId as string, rating: parsed.data.rating, comment: parsed.data.comment });
       setSuccess(true);
       setMessage("");
       refreshHistory();
@@ -178,15 +195,38 @@ export default function FeedbackScreen() {
           textAlignVertical="top"
           style={styles.message}
         />
-        <AppText variant="caption" color="textSecondary" tKey="feedback.privacyNote" />
+        {kind !== "rating" ? (
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: anonymous }}
+            onPress={() => setAnonymous((value) => !value)}
+            style={styles.anonymousToggle}
+          >
+            <AppText variant="bodyStrong" color={anonymous ? "forest" : "textSecondary"}>
+              {t("feedback.anonymousToggle")}
+            </AppText>
+            <AppText variant="caption" color="textSecondary">
+              {t(anonymous ? "feedback.anonymousEnabled" : "feedback.anonymousDisabled")}
+            </AppText>
+          </Pressable>
+        ) : null}
+        <AppText variant="caption" color="textSecondary" tKey={
+          anonymous && kind !== "rating" ? "feedback.anonymousPrivacyNote" : "feedback.privacyNote"
+        } />
         {error ? <AppText color="danger" accessibilityLiveRegion="polite">{t(error)}</AppText> : null}
         {success ? <AppText color="forest" accessibilityLiveRegion="polite" tKey="feedback.success" /> : null}
-        {!userId ? <AppText color="danger" tKey="feedback.signInRequired" /> : null}
-        <Button title={t("feedback.submit")} loading={busy} disabled={!userId || busy} onPress={() => void submit()} />
+        {(!userId && (kind === "rating" || !anonymous)) ? (
+          <AppText color="danger" tKey="feedback.signInRequired" />
+        ) : null}
+        <Button title={t("feedback.submit")} loading={busy}
+          disabled={(!userId && (kind === "rating" || !anonymous)) || busy}
+          onPress={() => void submit()} />
 
         <View style={styles.history}>
           <AppText variant="heading" tKey="feedback.mySubmissions" />
-          {history.isPending ? (
+          {!userId ? (
+            <AppText color="textSecondary" tKey="feedback.anonymousHistoryNote" />
+          ) : history.isPending ? (
             <AppText color="textSecondary" tKey="common.loading" />
           ) : history.isError ? (
             <View>
@@ -227,5 +267,12 @@ const styles = StyleSheet.create({
   ratingChoice: { width: 48, height: 48, borderRadius: theme.radius.m, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, alignItems: "center", justifyContent: "center" },
   message: { minHeight: 140, paddingTop: theme.spacing.m },
   history: { gap: theme.spacing.s, marginTop: theme.spacing.l },
+  anonymousToggle: {
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.m,
+    padding: theme.spacing.m,
+    gap: theme.spacing.xs,
+  },
   historyItem: { gap: theme.spacing.xs, padding: theme.spacing.m, borderRadius: theme.radius.m, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
 });

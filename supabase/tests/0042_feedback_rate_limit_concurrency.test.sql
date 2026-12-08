@@ -206,7 +206,7 @@ select is(
   'second concurrent insert returns no row because the rate limit rejects it'
 );
 
-select like(
+select alike(
   dblink_error_message('feedback_rate_second'),
   '%feedback_rate_limit_exceeded%',
   'second concurrent insert fails with the expected rolling-window limit error'

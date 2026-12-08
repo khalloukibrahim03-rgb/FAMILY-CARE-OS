@@ -1,3 +1,5 @@
+import { isValidDateString } from "./time";
+
 export type CalendarRange = "all" | "today" | "week" | "month";
 
 type DatedCalendarItem = { date: string };
@@ -37,13 +39,13 @@ export type CalendarView = "agenda" | "day" | "week" | "month";
 export type CalendarNavigationUnit = "day" | "week" | "month";
 
 export function getCalendarWeekRange(date: string): [string, string] {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return ["", ""];
+  if (!isValidDateString(date)) return ["", ""];
   const start = startOfCalendarWeek(date);
   return [start, addCalendarDays(start, 6)];
 }
 
 export function getCalendarMonthGrid(date: string): string[] {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return [];
+  if (!isValidDateString(date)) return [];
   const firstOfMonth = date.slice(0, 7) + "-01";
   const weekday = new Date(firstOfMonth + "T00:00:00.000Z").getUTCDay();
   const offset = (weekday + 6) % 7;
@@ -60,7 +62,7 @@ export function shiftCalendarDate(
   unit: CalendarNavigationUnit,
   amount: number,
 ): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isInteger(amount)) return "";
+  if (!isValidDateString(date) || !Number.isInteger(amount)) return "";
   const value = new Date(date + "T00:00:00.000Z");
   if (Number.isNaN(value.getTime())) return "";
   if (unit === "day") value.setUTCDate(value.getUTCDate() + amount);

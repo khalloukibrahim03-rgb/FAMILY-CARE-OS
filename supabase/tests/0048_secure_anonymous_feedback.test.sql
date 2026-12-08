@@ -13,9 +13,14 @@ select throws_ok(
   'P0001', 'anonymous_feedback_rate_limit_exceeded',
   'sixth anonymous submission is rejected'
 );
+-- The service role intentionally has no direct table privileges; reset the
+-- test fixture as the migration owner, then return to service_role for the RPC.
+reset role;
 update public.anonymous_feedback_rate_limits
 set window_started_at = now() - interval '25 hours'
 where ip_hash = repeat('a', 64);
+set local role service_role;
+select set_config('request.jwt.claim.role', 'service_role', true);
 select is(app.consume_anonymous_feedback_rate_limit(repeat('a', 64)), 1, 'rate limit resets after 24 hours');
 select lives_ok(
   'insert into public.feedback (user_id, message) values (null, ''An anonymous feedback message for the family care team.'')',

@@ -8,6 +8,10 @@ insert into auth.users (
   'a0420000-0000-4000-8000-000000000001',
   'authenticated', 'authenticated', 'rate-limit@example.invalid',
   '', now(), now(), now()
+), (
+  'a0420000-0000-4000-8000-000000000002',
+  'authenticated', 'authenticated', 'other-user@example.invalid',
+  '', now(), now(), now()
 );
 
 set local role anon;
@@ -25,6 +29,13 @@ select set_config(
   'request.jwt.claim.sub',
   'a0420000-0000-4000-8000-000000000001',
   true
+);
+
+select throws_ok(
+  'insert into public.feedback (user_id, message) values (''a0420000-0000-4000-8000-000000000002'', ''Spoof another account'')',
+  '42501',
+  'feedback_auth_required',
+  'an authenticated user cannot submit feedback under another user ID'
 );
 
 insert into public.feedback (user_id, message)

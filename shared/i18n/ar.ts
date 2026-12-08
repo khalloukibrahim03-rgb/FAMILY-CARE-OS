@@ -259,4 +259,9 @@ export const arStrings: Partial<Dictionary> = {
   "common.retry": "حاول مجدداً",
   "memories.loadError": "تعذر تحميل ذكريات العائلة. لم يتم تغيير أي ذكرى.",
   "calendar.loadError": "تعذر تحميل جميع عناصر تقويم العائلة. لم يتم تغيير أي حدث.",
+  "settings.notificationsTitle": "تفضيلات الإشعارات",
+  "settings.notificationsNote": "تظهر التذكيرات داخل التطبيق. الإشعارات الفورية والبريد الإلكتروني غير مفعّلة حالياً؛ وسيتم اعتماد اختياراتك عند إعداد مزوّدي الخدمة.",
+  "settings.notificationsLoadError": "تعذر تحميل تفضيلات الإشعارات.",
+  "settings.notificationsSaveError": "تعذر حفظ تفضيلات الإشعارات. حاول مجدداً.",
+  "settings.notificationsSaved": "تم حفظ تفضيلات الإشعارات.",
 };

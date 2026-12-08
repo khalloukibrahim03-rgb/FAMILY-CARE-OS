@@ -1,7 +1,8 @@
 // All family-related Supabase calls live here; screens never touch the
 // client directly. Authorization is enforced server-side (RPCs + RLS).
 import { supabase } from "@/services/supabase/client";
-import { normalizeMemberPermissions, type MemberPermissions, type NotificationPrefs } from "./schemas";
+import type { Json } from "@/services/supabase/database.types";
+import { normalizeMemberPermissions, notificationPrefsSchema, type MemberPermissions, type NotificationPrefs } from "./schemas";
 
 export type FamilyRole = "owner" | "admin" | "parent" | "member";
 
@@ -152,6 +153,26 @@ export async function updateMemberPermissions(input: {
   if (error) throw error;
 }
 
+export async function fetchNotificationPrefs(input: {
+  familyId: string;
+  userId: string;
+}): Promise<NotificationPrefs> {
+  const { data, error } = await supabase
+    .from("notification_preferences")
+    .select("prefs")
+    .eq("family_id", input.familyId)
+    .eq("user_id", input.userId)
+    .maybeSingle();
+  if (error) throw error;
+  const parsed = notificationPrefsSchema.safeParse(data?.prefs);
+  return parsed.success ? parsed.data : {
+    push: true,
+    email: false,
+    quietHoursStart: "22:00",
+    quietHoursEnd: "08:00",
+  };
+}
+
 export async function upsertNotificationPrefs(input: {
   familyId: string;
   userId: string;
@@ -160,7 +181,12 @@ export async function upsertNotificationPrefs(input: {
   const { error } = await supabase.from("notification_preferences").upsert({
     user_id: input.userId,
     family_id: input.familyId,
-    prefs: input.prefs,
+    prefs: {
+      push: input.prefs.push,
+      email: input.prefs.email,
+      quietHoursStart: input.prefs.quietHoursStart,
+      quietHoursEnd: input.prefs.quietHoursEnd,
+    },
   });
   if (error) throw error;
 }

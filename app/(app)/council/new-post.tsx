@@ -238,7 +238,7 @@ export default function NewPostScreen() {
         <Button
           title={t("council.composer.addMedia")}
           variant="secondary"
-          disabled={uploading || recording}
+          disabled={uploading || recording || cleanupBlocked}
           onPress={() => void pickMedia()}
         />
 
@@ -253,7 +253,7 @@ export default function NewPostScreen() {
           <Button
             title={t("council.composer.recordVoice")}
             variant="secondary"
-            disabled={uploading}
+            disabled={uploading || cleanupBlocked}
             onPress={() => void startRecording()}
           />
         )}
@@ -286,7 +286,7 @@ export default function NewPostScreen() {
                   title={t("council.composer.remove")}
                   variant="ghost"
                   size="md"
-                  disabled={uploading || recording}
+                  disabled={uploading || recording || cleanupBlocked}
                   onPress={() => removeMedia(i)}
                 />
               </View>

@@ -71,9 +71,23 @@ export default function FamilyCalendarScreen() {
           title={t(`calendar.filter.${value}`)} onPress={() => setRange(value)} />
       ))}
     </View>
-    {appointments.isError || events.isError || deleteError ? <AppText color="danger" tKey="common.error" /> : null}
+    {deleteError ? <AppText color="danger" tKey="common.error" /> : null}
+    {appointments.isError || events.isError ? (
+      <View style={styles.empty}>
+        <AppText color="danger" tKey="calendar.loadError" />
+        <Button
+          title={t("common.retry")}
+          variant="secondary"
+          onPress={() => void Promise.all([
+            appointments.isError ? appointments.refetch() : Promise.resolve(),
+            events.isError ? events.refetch() : Promise.resolve(),
+          ])}
+          loading={appointments.isFetching || events.isFetching}
+        />
+      </View>
+    ) : null}
     {appointments.isPending || events.isPending ? <><Skeleton height={100} /><Skeleton height={100} /></> :
-      !visibleItems.length ? <View style={styles.empty}><AppText color="textSecondary">{items.length ? t("calendar.emptyRange") : t("calendar.empty")}</AppText></View> :
+      !visibleItems.length && !appointments.isError && !events.isError ? <View style={styles.empty}><AppText color="textSecondary">{items.length ? t("calendar.emptyRange") : t("calendar.empty")}</AppText></View> :
       visibleItems.map(item => <View key={item.type + item.id} style={styles.card}>
         <AppText variant="caption" color="textSecondary">{item.type === "appointment" ? t("calendar.appointment") : t("calendar.familyEvent")}{item.type === "event" && item.recurring ? ` · ${t("calendar.yearlyBadge")}` : ""}</AppText>
         <AppText variant="heading">{item.title}</AppText>

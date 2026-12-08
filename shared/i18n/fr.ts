@@ -298,4 +298,5 @@ export const frStrings: Partial<Dictionary> = {
   "council.error.mediaSize": "Ce fichier dépasse la taille autorisée.",
   "council.error.mediaDuration": "Les vidéos et messages vocaux doivent durer au maximum deux minutes.",
   "council.error.mediaPermission": "Autorisez l’accès au microphone pour enregistrer un message vocal.",
+  "council.error.cleanup": "La publication n’a pas pu être entièrement annulée après l’échec du téléversement. Actualisez le Conseil avant de réessayer.",
 };

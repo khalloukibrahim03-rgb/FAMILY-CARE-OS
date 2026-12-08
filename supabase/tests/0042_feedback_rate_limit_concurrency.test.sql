@@ -32,7 +32,7 @@ values (
 select is(
   dblink_connect(
     'feedback_rate_first',
-    'dbname=' || current_database() || ' user=postgres password=postgres host=' || split_part(current_setting('unix_socket_directories'), ',', 1) || ' connect_timeout=3 application_name=feedback_rate_first'
+    'dbname=' || current_database() || ' user=postgres password=postgres host=127.0.0.1 port=5432 connect_timeout=3 application_name=feedback_rate_first'
   ),
   'OK',
   'first independent database session connects'
@@ -41,7 +41,7 @@ select is(
 select is(
   dblink_connect(
     'feedback_rate_second',
-    'dbname=' || current_database() || ' user=postgres password=postgres host=' || split_part(current_setting('unix_socket_directories'), ',', 1) || ' connect_timeout=3 application_name=feedback_rate_second'
+    'dbname=' || current_database() || ' user=postgres password=postgres host=127.0.0.1 port=5432 connect_timeout=3 application_name=feedback_rate_second'
   ),
   'OK',
   'second independent database session connects'

@@ -258,4 +258,9 @@ export const frStrings: Partial<Dictionary> = {
   "common.retry": "Réessayer",
   "memories.loadError": "Impossible de charger les souvenirs familiaux. Aucun souvenir n’a été modifié.",
   "calendar.loadError": "Impossible de charger tous les éléments du calendrier familial. Aucun événement n’a été modifié.",
+  "settings.notificationsTitle": "Préférences de notification",
+  "settings.notificationsNote": "Les rappels apparaissent dans la boîte de réception de l’application. Les notifications push et e-mail ne sont pas encore actives ; vos choix seront appliqués lorsque les fournisseurs seront configurés.",
+  "settings.notificationsLoadError": "Impossible de charger vos préférences de notification.",
+  "settings.notificationsSaveError": "Impossible d’enregistrer vos préférences de notification. Réessayez.",
+  "settings.notificationsSaved": "Préférences de notification enregistrées.",
 };

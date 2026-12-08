@@ -75,4 +75,10 @@ describe("calendar view helpers", () => {
     expect(filterCalendarViewItems(sample, "week", "2026-12-09").map(x => x.id)).toEqual(["monday", "wednesday", "sunday"]);
     expect(filterCalendarViewItems(sample, "agenda", "2026-12-09")).toEqual(sample);
   });
+  it("rejects impossible calendar dates", () => {
+    expect(getCalendarMonthGrid("2026-02-31")).toEqual([]);
+    expect(getCalendarWeekRange("2026-02-31")).toEqual(["", ""]);
+    expect(shiftCalendarDate("2026-02-31", "day", 1)).toBe("");
+  });
+
 });

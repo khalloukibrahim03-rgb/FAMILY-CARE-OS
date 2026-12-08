@@ -16,7 +16,7 @@ import {
 } from "@/features/care/hooks";
 import { updateCareRequest } from "@/features/care/api";
 import { mapCareError } from "@/features/care/errors";
-import { useInvalidateTasks, useTasks } from "@/features/tasks/hooks";
+import { useInvalidateTasks, useTasksQuery } from "@/features/tasks/hooks";
 import { useFeed } from "@/features/council/hooks";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -44,7 +44,8 @@ export default function DashboardScreen() {
   const requests = useOpenRequests(
     canSeeRequests && familyId ? familyId : undefined,
   );
-  const tasks = useTasks(familyId);
+  const tasksQuery = useTasksQuery(familyId);
+  const tasks = tasksQuery.data ?? [];
   const feed = useFeed(familyId);
   const latestPosts = feed.data ? feed.data.pages.flat().slice(0, 2) : [];
 
@@ -204,9 +205,19 @@ export default function DashboardScreen() {
 
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.tasksToday" />
-              {openTasks.length === 0 ? (
+              {tasksQuery.isError ? (
+                <View style={styles.requestFeedback}>
+                  <AppText variant="body" color="danger" tKey="dashboard.tasksLoadError" />
+                  <Button title={t("parent.requestsRetry")} size="md" variant="secondary" onPress={() => void tasksQuery.refetch()} loading={tasksQuery.isFetching} />
+                </View>
+              ) : null}
+              {tasksQuery.isPending && !tasksQuery.data ? (
+                <AppText variant="body" color="textSecondary" tKey="common.loading" />
+              ) : null}
+              {tasksQuery.data && openTasks.length === 0 && !tasksQuery.isError ? (
                 <AppText variant="body" color="textSecondary" tKey="dashboard.noTasks" />
-              ) : (
+              ) : null}
+              {tasksQuery.data && openTasks.length > 0 ? (
                 openTasks.map((task) => {
                   const mine = myOpenTasks.some((mt) => mt.id === task.id);
                   return (
@@ -230,7 +241,7 @@ export default function DashboardScreen() {
                     </View>
                   );
                 })
-              )}
+              ) : null}
               <View style={styles.buttonRow}>
                 <Button title={t("dashboard.openTasks")} size="md" variant="secondary" onPress={() => router.push("/tasks")} />
                 <Button title={t("tasks.new")} size="md" variant="ghost" onPress={() => router.push("/tasks/new")} />
@@ -239,9 +250,19 @@ export default function DashboardScreen() {
 
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.news" />
-              {latestPosts.length === 0 ? (
+              {feed.isError ? (
+                <View style={styles.requestFeedback}>
+                  <AppText variant="body" color="danger" tKey="dashboard.newsLoadError" />
+                  <Button title={t("parent.requestsRetry")} size="md" variant="secondary" onPress={() => void feed.refetch()} loading={feed.isFetching} />
+                </View>
+              ) : null}
+              {feed.isPending && !feed.data ? (
+                <AppText variant="body" color="textSecondary" tKey="common.loading" />
+              ) : null}
+              {feed.data && latestPosts.length === 0 && !feed.isError ? (
                 <AppText variant="body" color="textSecondary" tKey="council.empty" />
-              ) : (
+              ) : null}
+              {feed.data && latestPosts.length > 0 ? (
                 latestPosts.map((post) => (
                   <View key={post.id} style={styles.rowItem}>
                     <View style={styles.rowText}>
@@ -254,7 +275,7 @@ export default function DashboardScreen() {
                     </View>
                   </View>
                 ))
-              )}
+              ) : null}
               <Button title={t("dashboard.openCouncil")} size="md" variant="ghost" onPress={() => router.push("/council")} />
             </View>
           </>

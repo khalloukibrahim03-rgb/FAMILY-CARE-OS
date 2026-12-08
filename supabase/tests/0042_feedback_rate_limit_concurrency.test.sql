@@ -8,7 +8,9 @@ select * from no_plan();
 set local search_path = public, extensions;
 
 -- dblink provides independent server sessions; a single pgTAP transaction
--- cannot reproduce a cross-session advisory-lock race.
+-- cannot reproduce a cross-session advisory-lock race. Create it only in this
+-- test database, inside the test transaction; the final ROLLBACK removes the
+-- extension setup as well. This is deliberately not a production migration.
 create extension if not exists dblink with schema extensions;
 
 create temporary table feedback_concurrency_fixture (

@@ -264,4 +264,6 @@ export const arStrings: Partial<Dictionary> = {
   "settings.notificationsLoadError": "تعذر تحميل تفضيلات الإشعارات.",
   "settings.notificationsSaveError": "تعذر حفظ تفضيلات الإشعارات. حاول مجدداً.",
   "settings.notificationsSaved": "تم حفظ تفضيلات الإشعارات.",
+  "dashboard.tasksLoadError": "تعذر تحديث مهام العائلة. قد تكون المعاينة غير محدثة.",
+  "dashboard.newsLoadError": "تعذر تحديث منشورات مجلس العائلة. قد تكون المعاينة غير محدثة.",
 };

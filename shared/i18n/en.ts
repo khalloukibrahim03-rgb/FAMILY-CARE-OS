@@ -550,6 +550,8 @@ export const en = {
   "settings.notificationsLoadError": "We couldn’t load your notification preferences.",
   "settings.notificationsSaveError": "Your notification preferences could not be saved. Please try again.",
   "settings.notificationsSaved": "Notification preferences saved.",
+  "dashboard.tasksLoadError": "We couldn’t refresh family tasks. The preview may be out of date.",
+  "dashboard.newsLoadError": "We couldn’t refresh Family Council updates. The preview may be out of date.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

@@ -62,6 +62,26 @@ select dblink_exec(
   )
 );
 
+-- Test-only invoker helper: catch the expected trigger exception remotely
+-- and return its message as a row, so the dblink result can be asserted
+-- without treating the expected rejection as a test-runner SQL failure.
+select dblink_exec(
+  'feedback_rate_first',
+  $ddl$create function public._pgtap_feedback_concurrency_attempt(p_user_id uuid, p_message text)
+      returns text
+      language plpgsql
+      set search_path = pg_catalog, public
+      as $body$
+      begin
+        insert into public.feedback (user_id, message) values (p_user_id, p_message);
+        return 'insert_succeeded';
+      exception when sqlstate 'P0001' then
+        return sqlerrm;
+      end;
+      $body$;
+      grant execute on function public._pgtap_feedback_concurrency_attempt(uuid, text) to authenticated;$ddl$
+);
+
 -- Seed the nine rows through the same authenticated trigger path as
 -- production. The auth.users fixture itself is created by the postgres role.
 select dblink_exec('feedback_rate_first', 'begin');
@@ -170,7 +190,7 @@ begin
       from pg_stat_activity
       where application_name = 'feedback_rate_second'
         and wait_event_type = 'Lock'
-        and query ilike 'insert into public.feedback%'
+        and query ilike 'select public._pgtap_feedback_concurrency_attempt%'
     )
     into v_waiting;
 
@@ -190,7 +210,7 @@ select ok(
     from pg_stat_activity
     where application_name = 'feedback_rate_second'
       and wait_event_type = 'Lock'
-      and query ilike 'insert into public.feedback%'
+      and query ilike 'select public._pgtap_feedback_concurrency_attempt%'
   ),
   'second session is waiting on the first transaction lock'
 );
@@ -199,9 +219,9 @@ select ok(
 -- transaction then acquires the same advisory lock and must reject its row.
 select dblink_exec('feedback_rate_first', 'commit');
 
-select throws_ok(
-  'select count(*)::int from dblink_get_result(''feedback_rate_second'') as result(message text)',
-  'P0001',
+select is(
+  (select result
+   from dblink_get_result('feedback_rate_second') as result(result text)),
   'feedback_rate_limit_exceeded',
   'second concurrent insert is rejected by the rolling-window rate limit'
 );
@@ -234,6 +254,11 @@ select dblink_exec(
     'delete from public.feedback where user_id = %L::uuid',
     (select user_id::text from feedback_concurrency_fixture)
   )
+);
+
+select dblink_exec(
+  'feedback_rate_first',
+  'drop function public._pgtap_feedback_concurrency_attempt(uuid, text)'
 );
 
 select dblink_exec(

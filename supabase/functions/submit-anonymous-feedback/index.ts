@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
     if (kind === "general") {
       ({ error: insertError } = await admin.from("feedback").insert({
         user_id: null,
-        message,
+        message: message as string,
         wants_reply: false,
         reply_email: null,
       }));
@@ -104,15 +104,15 @@ Deno.serve(async (req: Request) => {
       if (kind === "feature") {
         ({ error: insertError } = await admin.from("feature_requests").insert({
           user_id: null,
-          title,
-          description,
+          title: title as string,
+          description: description as string,
           category: "other",
         }));
       } else {
         ({ error: insertError } = await admin.from("bug_reports").insert({
           user_id: null,
-          title,
-          description,
+          title: title as string,
+          description: description as string,
           device_type: "",
           os_version: "",
           app_version: "",

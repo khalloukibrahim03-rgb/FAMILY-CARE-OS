@@ -226,23 +226,24 @@ export default function NewPostScreen() {
         />
 
         <Button
-          title={t("council.composer.addPhoto")}
+          title={t("council.composer.addMedia")}
           variant="secondary"
+          disabled={uploading || recording}
           onPress={() => void pickMedia()}
         />
 
-        {Platform.OS === "web" ? (
-          <AppText variant="caption" color="textSecondary" tKey="council.composer.voiceNoteWeb" />
-        ) : recording ? (
+        {recording ? (
           <Button
-            title={`${t("council.composer.stopRecording")} (${formatDuration(elapsed)})`}
+            title={t("council.composer.stopRecording") + " (" + formatDuration(elapsed) + ")"}
             variant="danger"
+            disabled={uploading}
             onPress={() => void stopRecording()}
           />
         ) : (
           <Button
             title={t("council.composer.recordVoice")}
             variant="secondary"
+            disabled={uploading}
             onPress={() => void startRecording()}
           />
         )}
@@ -295,7 +296,7 @@ export default function NewPostScreen() {
         <Button
           title={t("council.composer.submit")}
           loading={uploading}
-          disabled={uploading}
+          disabled={uploading || recording}
           onPress={() => void submit()}
         />
       </ScrollView>

@@ -1,6 +1,7 @@
 // All family-related Supabase calls live here; screens never touch the
 // client directly. Authorization is enforced server-side (RPCs + RLS).
 import { supabase } from "@/services/supabase/client";
+import type { Json } from "@/services/supabase/database.types";
 import { normalizeMemberPermissions, notificationPrefsSchema, type MemberPermissions, type NotificationPrefs } from "./schemas";
 
 export type FamilyRole = "owner" | "admin" | "parent" | "member";

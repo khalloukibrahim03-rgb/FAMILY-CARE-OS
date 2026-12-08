@@ -59,6 +59,18 @@ describe("notificationPrefsSchema", () => {
     ).toBe(true);
   });
 
+  it("preserves additional notification settings when validating preferences", () => {
+    const result = notificationPrefsSchema.safeParse({
+      push: true,
+      email: false,
+      quietHoursStart: "22:00",
+      quietHoursEnd: "08:00",
+      escalateAfterMinutes: 120,
+    });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.escalateAfterMinutes).toBe(120);
+  });
+
   it("rejects malformed quiet-hours times", () => {
     const result = notificationPrefsSchema.safeParse({
       push: true,

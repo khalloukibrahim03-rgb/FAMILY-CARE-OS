@@ -26,9 +26,9 @@ This document distinguishes **code present** from **verified product readiness**
 ## Verified repository and hosted-database facts
 
 - The hosted Supabase project currently records migrations through `0039`; migration `0023` is absent by design.
-- The repository contains migrations `0040`–`0047`, which are **not recorded as applied** on the hosted project at the last live check. Migrations `0045`–`0046` add Family Memory media and tenant protections; `0047` hardens Family Council media uploads.
-- Do not apply these migrations blindly or mark them as applied to silence the difference. Review their dependency order, test against a disposable database, take a backup, and prepare a rollback/recovery plan first.
-- The current Feedback UI and API submit authenticated records with a user ID. Migration `0042` deliberately rejects unauthenticated inserts. Anonymous feedback therefore remains unavailable.
+- The repository contains migrations `0040`–`0048`, which are **not recorded as applied** on the hosted project at the last live check. They passed a staged local rehearsal in order, from a local database reset through `0039`: each migration was applied individually and the cumulative pgTAP suite passed after each step; final result was 30 files and 299 assertions.
+- Do not apply these migrations blindly or mark them as applied to silence the difference. Take and verify a restorable backup, confirm the dry-run lists exactly `0040`–`0048`, and use the reviewed recovery plan. The project owner applies production migrations.
+- Authenticated feedback remains bound to `auth.uid()` and is rate-limited by `0042`. Anonymous feedback is available only through the dedicated `submit-anonymous-feedback` Edge Function with the HMAC-IP quota introduced by `0048`; direct anonymous table inserts remain denied.
 - The calendar route now provides agenda, day, week and month views with a Monday-first month grid; full real-account validation of create/edit/delete, recurrence, timezone and permissions remains.
 - In-app reminders exist, but push and email delivery are disabled.
 - `PAYMENTS_ENABLED=false`; do not enable payments without explicit product-owner approval.
@@ -36,11 +36,12 @@ This document distinguishes **code present** from **verified product readiness**
 
 ## Work remaining before a controlled family pilot
 
-1. **Database alignment:** review and test migrations `0040`–`0047`; verify schema compatibility; back up the hosted project; apply only after explicit approval and a documented recovery plan.
+1. **Database alignment:** local staged rehearsal of migrations `0040`–`0048` is complete and green. Verify a restorable production backup, inspect the exact dry-run, then have the project owner apply the ordered migrations and verify history/schema.
 2. **Core journey QA:** execute signup/recovery, create family, invite/join, Parent Home check-in/share/help, Family Council, tasks, medication, appointment, memory upload, calendar and feedback flows with at least two isolated family accounts.
 3. **Security and accessibility:** test RLS and Storage isolation across families and roles; verify parent-friendly touch targets, screen-reader labels, contrast, keyboard behavior and failure states.
 4. **Operational readiness:** verify reminder processor/cron and admin access; test account export/deletion using disposable accounts; configure production Auth URLs, secrets, monitoring and backups.
-5. **Installable beta:** produce and install an Android EAS build, run smoke tests on real devices, and prepare a rollback/support process.
+5. **Installable beta:** configure EAS production profiles and app assets, produce and install an Android build, run smoke tests on real devices, and prepare a rollback/support process.
+6. **Usage and cost baseline:** disclose privacy-safe operational measurement; track active users/families, coarse feature use, storage and request/error totals without collecting family content; separate fixed infrastructure costs from variable cost per active user.
 
 A closed pilot can omit nonessential paid checkout and external push/email delivery if this is clearly disclosed and the in-app coordination features work reliably. It must not be described as a public production launch.
 

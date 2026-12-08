@@ -32,8 +32,7 @@ select set_config(
 );
 
 select throws_ok(
-  $insert into public.feedback (user_id, message)
-    values ('a0420000-0000-4000-8000-000000000002', 'Spoof another account')$,
+  'insert into public.feedback (user_id, message) values (''a0420000-0000-4000-8000-000000000002'', ''Spoof another account'')',
   '42501',
   'feedback_auth_required',
   'an authenticated user cannot submit feedback under another user ID'

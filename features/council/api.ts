@@ -6,7 +6,6 @@ import type { MediaKind, PostType, ReactionKind } from "./schemas";
 import {
   computeReactions,
   mediaObjectPath,
-  mimeToExt,
   type ReactionCounts,
 } from "./reactions";
 

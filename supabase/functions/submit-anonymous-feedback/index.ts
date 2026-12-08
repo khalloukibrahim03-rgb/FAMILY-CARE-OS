@@ -68,6 +68,13 @@ Deno.serve(async (req: Request) => {
     return json({ error: "invalid_feedback_kind" }, 400);
   }
 
+  const message = kind === "general" ? textField(body.message, 10, 4000) : null;
+  const title = kind !== "general" ? textField(body.title, 5, 140) : null;
+  const description = kind !== "general" ? textField(body.description, 20, 4000) : null;
+  if ((kind === "general" && !message) || (kind !== "general" && (!title || !description))) {
+    return json({ error: "invalid_message" }, 400);
+  }
+
   const admin = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
@@ -87,8 +94,6 @@ Deno.serve(async (req: Request) => {
 
     let insertError: { message: string } | null = null;
     if (kind === "general") {
-      const message = textField(body.message, 10, 4000);
-      if (!message) return json({ error: "invalid_message" }, 400);
       ({ error: insertError } = await admin.from("feedback").insert({
         user_id: null,
         message,
@@ -96,9 +101,6 @@ Deno.serve(async (req: Request) => {
         reply_email: null,
       }));
     } else {
-      const title = textField(body.title, 5, 140);
-      const description = textField(body.description, 20, 4000);
-      if (!title || !description) return json({ error: "invalid_message" }, 400);
       if (kind === "feature") {
         ({ error: insertError } = await admin.from("feature_requests").insert({
           user_id: null,

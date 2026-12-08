@@ -32,6 +32,7 @@ const MIME_EXT: Record<string, string> = {
   "video/mp4": "mp4",
   "video/quicktime": "mov",
   "audio/m4a": "m4a",
+  "audio/webm": "webm",
   "audio/mpeg": "mp3",
   "audio/wav": "wav",
 };

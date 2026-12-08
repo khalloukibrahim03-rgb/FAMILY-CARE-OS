@@ -293,4 +293,11 @@ export const arStrings: Partial<Dictionary> = {
   "memories.mediaNote": "احتفظ بصور العائلة وفيديوهاتها وذكرياتها الصوتية في مساحة خاصة.",
   "memories.playAudio": "تشغيل الذكرى الصوتية",
   "memories.pauseAudio": "إيقاف الذكرى الصوتية مؤقتاً",
+  "council.composer.addMedia": "أضف صوراً أو فيديوهات",
+  "council.error.mediaLimit": "يمكن أن يحتوي المنشور على ستة مرفقات كحد أقصى.",
+  "council.error.mediaFormat": "صيغة هذا الملف غير مدعومة.",
+  "council.error.mediaSize": "حجم هذا الملف يتجاوز الحد المسموح.",
+  "council.error.mediaDuration": "يجب ألا تتجاوز مدة الفيديو أو التسجيل الصوتي دقيقتين.",
+  "council.error.mediaPermission": "اسمح بالوصول إلى الميكروفون لتسجيل رسالة صوتية.",
+  "council.error.cleanup": "تعذّر التراجع عن المنشور بالكامل بعد خطأ الرفع. حدّث صفحة المجلس قبل المحاولة مجدداً.",
 };

@@ -1,6 +1,5 @@
-// Composer (§5): text + photos/videos + voice notes (native only — web
-// browsers record formats outside the storage bucket allowlist).
-import { useEffect, useState } from "react";
+// Composer (§5): text + photos/videos + bounded voice notes on native and web.
+import { useEffect, useRef, useState } from "react";
 import {
   Image,
   Platform,
@@ -11,13 +10,14 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
-import { AudioModule, RecordingPresets, useAudioRecorder } from "expo-audio";
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from "expo-audio";
 
 import { useSession } from "@/features/auth/hooks";
-import { createPost, uploadPostMedia, type PendingMedia } from "@/features/council/api";
+import { createPost, deletePost, uploadPostMedia, type PendingMedia } from "@/features/council/api";
 import { mapCouncilError } from "@/features/council/errors";
 import { useInvalidateCouncil } from "@/features/council/hooks";
 import { postContentSchema } from "@/features/council/schemas";
+import { getCouncilMediaMaxBytes, MAX_COUNCIL_MEDIA_DURATION_SECONDS, MAX_COUNCIL_MEDIA_ITEMS, resolveCouncilMediaMimeType } from "@/features/council/media";
 import { useMyFamily } from "@/features/family/hooks";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -27,7 +27,7 @@ import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 import { formatDuration } from "@/shared/utils/time";
 
-// AAC in an .m4a container — matches the family-media bucket allowlist.
+// Native recording uses M4A; browser recording uses WebM. Both are allowlisted.
 const RECORD_OPTIONS = RecordingPresets.HIGH_QUALITY;
 
 export default function NewPostScreen() {
@@ -42,10 +42,13 @@ export default function NewPostScreen() {
   const [media, setMedia] = useState<PendingMedia[]>([]);
   const [errorKey, setErrorKey] = useState<StringKey | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [cleanupBlocked, setCleanupBlocked] = useState(false);
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
   const recorder = useAudioRecorder(RECORD_OPTIONS);
+  const recorderState = useAudioRecorderState(recorder);
+  const recordingStarted = useRef(false);
 
   useEffect(() => {
     if (!recording) return;
@@ -54,69 +57,130 @@ export default function NewPostScreen() {
   }, [recording]);
 
   async function pickMedia() {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images", "videos"],
-      allowsMultipleSelection: true,
-      selectionLimit: 6,
-      quality: 0.7,
-    });
-    if (result.canceled) return;
-    setMedia((prev) => [
-      ...prev,
-      ...result.assets.map(
-        (a): PendingMedia => ({
-          uri: a.uri,
-          mimeType:
-            a.mimeType ?? (a.type === "video" ? "video/mp4" : "image/jpeg"),
-          mediaType: a.type === "video" ? "video" : "image",
-          width: a.width ?? null,
-          height: a.height ?? null,
-          durationSeconds: a.duration ?? null,
-          fileName: a.fileName ?? null,
-        }),
-      ),
-    ]);
+    setErrorKey(null);
+    if (media.length >= MAX_COUNCIL_MEDIA_ITEMS) {
+      setErrorKey("council.error.mediaLimit");
+      return;
+    }
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images", "videos"],
+        allowsMultipleSelection: true,
+        selectionLimit: MAX_COUNCIL_MEDIA_ITEMS - media.length,
+        videoMaxDuration: MAX_COUNCIL_MEDIA_DURATION_SECONDS,
+        quality: 0.7,
+      });
+      if (result.canceled) return;
+
+      const additions: PendingMedia[] = [];
+      for (const asset of result.assets) {
+        const mediaType = asset.type === "video" ? "video" : "image";
+        const mimeType = resolveCouncilMediaMimeType(mediaType, asset.mimeType, asset.fileName);
+        if (!mimeType) {
+          setErrorKey("council.error.mediaFormat");
+          return;
+        }
+        if (asset.fileSize != null && asset.fileSize > getCouncilMediaMaxBytes(mediaType)) {
+          setErrorKey("council.error.mediaSize");
+          return;
+        }
+        if (mediaType === "video" && asset.duration != null &&
+          asset.duration > MAX_COUNCIL_MEDIA_DURATION_SECONDS * 1000) {
+          setErrorKey("council.error.mediaDuration");
+          return;
+        }
+        additions.push({
+          uri: asset.uri,
+          mimeType,
+          mediaType,
+          width: asset.width ?? null,
+          height: asset.height ?? null,
+          durationSeconds: asset.duration != null ? Math.round(asset.duration / 1000) : null,
+          fileName: asset.fileName ?? null,
+          fileSize: asset.fileSize ?? null,
+        });
+      }
+      if (media.length + additions.length > MAX_COUNCIL_MEDIA_ITEMS) {
+        setErrorKey("council.error.mediaLimit");
+        return;
+      }
+      setMedia((prev) => [...prev, ...additions]);
+    } catch {
+      setErrorKey("council.error.media");
+    }
   }
 
   async function startRecording() {
     setErrorKey(null);
-    const permission = await AudioModule.requestRecordingPermissionsAsync();
-    if (!permission.granted) {
-      setErrorKey("council.error.media");
+    if (media.length >= MAX_COUNCIL_MEDIA_ITEMS) {
+      setErrorKey("council.error.mediaLimit");
       return;
     }
-    setElapsed(0);
-    await recorder.prepareToRecordAsync();
-    recorder.record();
-    setRecording(true);
+    try {
+      const permission = await AudioModule.requestRecordingPermissionsAsync();
+      if (!permission.granted) {
+        setErrorKey("council.error.mediaPermission");
+        return;
+      }
+      setElapsed(0);
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record({ forDuration: MAX_COUNCIL_MEDIA_DURATION_SECONDS });
+      setRecording(true);
+    } catch {
+      setErrorKey("council.error.media");
+      setRecording(false);
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    }
   }
 
   async function stopRecording() {
     try {
       await recorder.stop();
-      const uri = recorder.uri;
-      if (uri) {
-        setMedia((prev) => [
-          ...prev,
-          {
-            uri,
-            mimeType: "audio/m4a",
-            mediaType: "audio",
-            durationSeconds: elapsed,
-          },
-        ]);
-      }
-    } finally {
       setRecording(false);
+    } catch {
+      setErrorKey("council.error.media");
+      setRecording(false);
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
     }
   }
+
+  useEffect(() => {
+    if (recorderState.isRecording) {
+      recordingStarted.current = true;
+      return;
+    }
+    if (recordingStarted.current && recorder.uri) {
+      recordingStarted.current = false;
+      const mimeType = Platform.OS === "web" ? "audio/webm" : "audio/m4a";
+      setMedia((prev) => {
+        if (prev.length >= MAX_COUNCIL_MEDIA_ITEMS) return prev;
+        return [...prev, {
+          uri: recorder.uri as string,
+          mimeType,
+          mediaType: "audio",
+          durationSeconds: Math.min(elapsed, MAX_COUNCIL_MEDIA_DURATION_SECONDS),
+          fileSize: null,
+        }];
+      });
+      setRecording(false);
+      void setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    }
+  }, [elapsed, recorder, recorderState.isRecording, recorder.uri]);
+
+  useEffect(() => () => {
+    if (recorder.isRecording) {
+      void recorder.stop();
+      void setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    }
+  }, [recorder]);
 
   function removeMedia(index: number) {
     setMedia((prev) => prev.filter((_, i) => i !== index));
   }
 
   async function submit() {
-    if (!familyId || !uid) return;
+    if (!familyId || !uid || recording || cleanupBlocked) return;
     setErrorKey(null);
     const parsed = postContentSchema.safeParse(content);
     if (!parsed.success) {
@@ -129,17 +193,27 @@ export default function NewPostScreen() {
       return;
     }
     setUploading(true);
+    let createdPostId: string | null = null;
     try {
-      const postId = await createPost({
+      createdPostId = await createPost({
         familyId,
         authorId: uid,
         content: contentText,
       });
-      if (media.length > 0) await uploadPostMedia(familyId, postId, media);
+      if (media.length > 0) await uploadPostMedia(familyId, createdPostId, media);
       invalidateCouncil();
       router.replace("/council");
     } catch (error) {
-      setErrorKey(mapCouncilError(error));
+      let cleanupFailed = false;
+      if (createdPostId) {
+        try {
+          await deletePost(createdPostId);
+        } catch {
+          cleanupFailed = true;
+        }
+      }
+      setCleanupBlocked(cleanupFailed);
+      setErrorKey(cleanupFailed ? "council.error.cleanup" : mapCouncilError(error));
       setUploading(false);
     }
   }
@@ -162,23 +236,24 @@ export default function NewPostScreen() {
         />
 
         <Button
-          title={t("council.composer.addPhoto")}
+          title={t("council.composer.addMedia")}
           variant="secondary"
+          disabled={uploading || recording || cleanupBlocked}
           onPress={() => void pickMedia()}
         />
 
-        {Platform.OS === "web" ? (
-          <AppText variant="caption" color="textSecondary" tKey="council.composer.voiceNoteWeb" />
-        ) : recording ? (
+        {recording ? (
           <Button
-            title={`${t("council.composer.stopRecording")} (${formatDuration(elapsed)})`}
+            title={t("council.composer.stopRecording") + " (" + formatDuration(elapsed) + ")"}
             variant="danger"
+            disabled={uploading}
             onPress={() => void stopRecording()}
           />
         ) : (
           <Button
             title={t("council.composer.recordVoice")}
             variant="secondary"
+            disabled={uploading || cleanupBlocked}
             onPress={() => void startRecording()}
           />
         )}
@@ -211,6 +286,7 @@ export default function NewPostScreen() {
                   title={t("council.composer.remove")}
                   variant="ghost"
                   size="md"
+                  disabled={uploading || recording || cleanupBlocked}
                   onPress={() => removeMedia(i)}
                 />
               </View>
@@ -231,7 +307,7 @@ export default function NewPostScreen() {
         <Button
           title={t("council.composer.submit")}
           loading={uploading}
-          disabled={uploading}
+          disabled={uploading || recording || cleanupBlocked}
           onPress={() => void submit()}
         />
       </ScrollView>

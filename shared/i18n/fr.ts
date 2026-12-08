@@ -292,4 +292,11 @@ export const frStrings: Partial<Dictionary> = {
   "memories.mediaNote": "Conservez les photos, vidéos et souvenirs vocaux de la famille dans un espace privé.",
   "memories.playAudio": "Lire le souvenir vocal",
   "memories.pauseAudio": "Mettre le souvenir vocal en pause",
+  "council.composer.addMedia": "Ajouter des photos ou vidéos",
+  "council.error.mediaLimit": "Une publication peut contenir jusqu’à six pièces jointes.",
+  "council.error.mediaFormat": "Ce format de fichier n’est pas pris en charge.",
+  "council.error.mediaSize": "Ce fichier dépasse la taille autorisée.",
+  "council.error.mediaDuration": "Les vidéos et messages vocaux doivent durer au maximum deux minutes.",
+  "council.error.mediaPermission": "Autorisez l’accès au microphone pour enregistrer un message vocal.",
+  "council.error.cleanup": "La publication n’a pas pu être entièrement annulée après l’échec du téléversement. Actualisez le Conseil avant de réessayer.",
 };

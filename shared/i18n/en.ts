@@ -579,6 +579,13 @@ export const en = {
   "memories.mediaNote": "Keep family photos, videos and voice memories together in a private space.",
   "memories.playAudio": "Play voice memory",
   "memories.pauseAudio": "Pause voice memory",
+  "council.composer.addMedia": "Add photos or videos",
+  "council.error.mediaLimit": "A post can include up to six attachments.",
+  "council.error.mediaFormat": "This file format is not supported.",
+  "council.error.mediaSize": "This file is larger than the allowed limit.",
+  "council.error.mediaDuration": "Videos and voice notes must be two minutes or shorter.",
+  "council.error.mediaPermission": "Allow microphone access to record a voice note.",
+  "council.error.cleanup": "The post could not be fully rolled back after an upload error. Refresh the Council before trying again.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

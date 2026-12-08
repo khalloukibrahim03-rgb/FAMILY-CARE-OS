@@ -1,11 +1,11 @@
 // Family Council (§5): posts, media, comments, reactions.
 // All authorization is server-side (RLS + app.can_view_post()).
 import { supabase } from "@/services/supabase/client";
+import { councilMediaExtension, getCouncilMediaMaxBytes, resolveCouncilMediaMimeType, type CouncilMediaType } from "./media";
 import type { MediaKind, PostType, ReactionKind } from "./schemas";
 import {
   computeReactions,
   mediaObjectPath,
-  mimeToExt,
   type ReactionCounts,
 } from "./reactions";
 
@@ -50,6 +50,7 @@ export type PendingMedia = {
   height?: number | null;
   durationSeconds?: number | null;
   fileName?: string | null;
+  fileSize?: number | null;
 };
 
 type RawPostRow = {
@@ -156,45 +157,66 @@ export async function createPost(input: {
 }
 
 // Storage path convention (0013): {family_id}/{post_id}/{file} inside the
-// `family-media` bucket; post_media insert RLS validates the first segment.
+// `family-media` bucket; post_media RLS and migration 0047 validate the family/post path and media metadata before upload.
 export async function uploadPostMedia(
   familyId: string,
   postId: string,
   items: PendingMedia[],
 ): Promise<void> {
+  if (items.length > 6) throw new Error("post_media_limit_exceeded");
+
   for (const [index, item] of items.entries()) {
-    const ext = mimeToExt(item.mimeType, item.fileName);
-    const path = mediaObjectPath(familyId, postId, ext);
+    const mediaType = item.mediaType as CouncilMediaType;
+    const mimeType = resolveCouncilMediaMimeType(mediaType, item.mimeType, item.fileName);
+    const extension = mimeType ? councilMediaExtension(mimeType) : null;
+    if (!mimeType || !extension) throw new Error("post_media_mime_type_invalid");
+
     const blob = await (await fetch(item.uri)).blob();
+    if (blob.size === 0 || blob.size > getCouncilMediaMaxBytes(mediaType)) {
+      throw new Error("post_media_size_limit_exceeded");
+    }
+    if (item.durationSeconds != null && item.durationSeconds > 120) {
+      throw new Error("post_media_duration_limit_exceeded");
+    }
+
+    const path = mediaObjectPath(familyId, postId, extension);
+    const { data: mediaRow, error: dbError } = await supabase
+      .from("post_media")
+      .insert({
+        post_id: postId,
+        family_id: familyId,
+        media_type: mediaType,
+        storage_path: path,
+        mime_type: mimeType,
+        width: item.width ?? null,
+        height: item.height ?? null,
+        duration_seconds:
+          item.durationSeconds != null ? Math.round(item.durationSeconds) : null,
+        position: index,
+      })
+      .select("id")
+      .single();
+    if (dbError) throw dbError;
+
     const { error: uploadError } = await supabase.storage
       .from("family-media")
       .upload(path, blob, {
-        contentType: item.mimeType,
+        contentType: mimeType,
         cacheControl: "3600",
         upsert: false,
       });
-    if (uploadError) throw uploadError;
-    const { error: dbError } = await supabase.from("post_media").insert({
-      post_id: postId,
-      family_id: familyId,
-      media_type: item.mediaType,
-      storage_path: path,
-      mime_type: item.mimeType,
-      width: item.width ?? null,
-      height: item.height ?? null,
-      duration_seconds:
-        item.durationSeconds != null ? Math.round(item.durationSeconds) : null,
-      position: index,
-    });
-    if (dbError) {
-      // Avoid leaving a private object behind if its metadata row was rejected.
+
+    if (uploadError) {
+      // Keep metadata only if Storage cleanup fails so the orphan remains traceable.
       const { error: cleanupError } = await supabase.storage
         .from("family-media")
         .remove([path]);
-      if (cleanupError) {
+      if (!cleanupError) {
+        await supabase.from("post_media").delete().eq("id", mediaRow.id);
+      } else {
         console.error("Failed to clean up an unlinked family-media object", cleanupError);
       }
-      throw dbError;
+      throw uploadError;
     }
   }
 }

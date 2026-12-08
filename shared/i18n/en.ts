@@ -540,6 +540,9 @@ export const en = {
   "appointments.loadError": "We couldn’t load family appointments. No appointment information has been changed.",
   "appointments.retry": "Try again",
   "feedback.historyRetry": "Retry history",
+  "common.retry": "Try again",
+  "memories.loadError": "We couldn’t load your family memories. No memories have been changed.",
+  "calendar.loadError": "We couldn’t load all family calendar items. Your events have not been changed.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

@@ -37,8 +37,8 @@ select throws_ok(
 );
 select throws_ok(
   'select app.consume_anonymous_feedback_rate_limit(repeat(''b'', 64))',
-  '42501', 'permission denied for function consume_anonymous_feedback_rate_limit',
-  'anonymous clients cannot consume rate-limit slots'
+  '42501', 'permission denied for schema app',
+  'anonymous clients cannot access the rate-limit RPC schema'
 );
 
 reset role;

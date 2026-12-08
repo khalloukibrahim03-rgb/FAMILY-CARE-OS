@@ -1,5 +1,5 @@
 import { supabase } from "@/services/supabase/client";
-import { getMaxMemoryMediaBytes, resolveMemoryMediaExtension, type MemoryMediaType } from "./media";
+import { getMaxMemoryMediaBytes, MEMORY_SIGNED_URL_TTL_SECONDS, resolveMemoryMediaExtension, type MemoryMediaType } from "./media";
 
 export type FamilyMemory = {
   id: string;
@@ -53,7 +53,7 @@ export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
   if (paths.length > 0) {
     const { data: signed, error: signedError } = await supabase.storage
       .from("family-media")
-      .createSignedUrls(paths, 3600);
+      .createSignedUrls(paths, MEMORY_SIGNED_URL_TTL_SECONDS);
     if (signedError) {
       console.warn("Some private memory media could not be signed", signedError);
     }

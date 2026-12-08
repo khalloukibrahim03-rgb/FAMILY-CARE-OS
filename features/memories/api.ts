@@ -111,7 +111,6 @@ export async function createMediaMemory(input: {
   if (!extension) throw new Error("unsupported_memory_media_type");
 
   const response = await fetch(input.uri);
-  if (!response.ok) throw new Error("memory_media_read_failed");
   const bytes = await response.arrayBuffer();
   if (bytes.byteLength === 0 || bytes.byteLength > getMaxMemoryMediaBytes(input.mediaType)) {
     throw new Error("memory_media_size_invalid");

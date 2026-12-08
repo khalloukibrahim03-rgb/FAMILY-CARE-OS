@@ -9,7 +9,7 @@ This document distinguishes **code present** from **verified product readiness**
 | Core architecture | Present | Build and deployment workflow still needs a release rehearsal |
 | Supabase connection and schema | Connected; migrations 0001–0039 are recorded on the hosted project | Repository contains later migrations; hosted schema is behind and must be reconciled before deploying newer code |
 | Authentication, profiles, families, invitations, permissions | Core flows and database guards exist | Full signup, recovery, invitation acceptance/revocation, multi-family and role-boundary E2E tests remain |
-| Family Council | Feed, posts and related interaction code exist | Verify create/read/update/delete, media, comments/reactions, permissions, pagination and cross-family isolation on real accounts |
+| Family Council | Feed, posts, comments/reactions, photo/video/voice composer and metadata-bound private uploads exist | Server limits: 10 MiB images, 50 MiB videos, 15 MiB audio, up to 6 attachments and 2-minute media metadata; verify native/web playback, permissions and full post rollback on real accounts |
 | Parent Home | Parent route and actions exist | Not accepted as complete until large-button accessibility, check-in, share, help request, loading/error/empty states and role permissions pass end-to-end |
 | Family Dashboard | Main dashboard and core data cards exist | Validate combined data loading, permissions, claim/resolve flows and error handling on real accounts |
 | Tasks and care requests | Core creation, assignment, claim and completion code exists | Validate recurrence, reassignment, concurrency, ownership and family isolation |
@@ -26,7 +26,7 @@ This document distinguishes **code present** from **verified product readiness**
 ## Verified repository and hosted-database facts
 
 - The hosted Supabase project currently records migrations through `0039`; migration `0023` is absent by design.
-- The repository contains migrations `0040`–`0046`, which are **not recorded as applied** on the hosted project at the last live check. Migrations `0045`–`0046` add media upload and family-memory tenant protections.
+- The repository contains migrations `0040`–`0047`, which are **not recorded as applied** on the hosted project at the last live check. Migrations `0045`–`0046` add Family Memory media and tenant protections; `0047` hardens Family Council media uploads.
 - Do not apply these migrations blindly or mark them as applied to silence the difference. Review their dependency order, test against a disposable database, take a backup, and prepare a rollback/recovery plan first.
 - The current Feedback UI and API submit authenticated records with a user ID. Migration `0042` deliberately rejects unauthenticated inserts. Anonymous feedback therefore remains unavailable.
 - The calendar route now provides agenda, day, week and month views with a Monday-first month grid; full real-account validation of create/edit/delete, recurrence, timezone and permissions remains.
@@ -36,7 +36,7 @@ This document distinguishes **code present** from **verified product readiness**
 
 ## Work remaining before a controlled family pilot
 
-1. **Database alignment:** review and test migrations `0040`–`0046`; verify schema compatibility; back up the hosted project; apply only after explicit approval and a documented recovery plan.
+1. **Database alignment:** review and test migrations `0040`–`0047`; verify schema compatibility; back up the hosted project; apply only after explicit approval and a documented recovery plan.
 2. **Core journey QA:** execute signup/recovery, create family, invite/join, Parent Home check-in/share/help, Family Council, tasks, medication, appointment, memory upload, calendar and feedback flows with at least two isolated family accounts.
 3. **Security and accessibility:** test RLS and Storage isolation across families and roles; verify parent-friendly touch targets, screen-reader labels, contrast, keyboard behavior and failure states.
 4. **Operational readiness:** verify reminder processor/cron and admin access; test account export/deletion using disposable accounts; configure production Auth URLs, secrets, monitoring and backups.

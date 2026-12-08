@@ -5,11 +5,13 @@ import {
   fetchInvitations,
   fetchMembers,
   fetchMyFamily,
+  fetchNotificationPrefs,
   type FamilyMemberRow,
   type InvitationRow,
   type MyFamily,
 } from "./api";
 import { useSession } from "@/features/auth/hooks";
+import type { NotificationPrefs } from "./schemas";
 
 export function useMyFamily(): { family: MyFamily | null | undefined; isPending: boolean } {
   const { session } = useSession();
@@ -50,5 +52,22 @@ export function useInvalidateFamily(): () => void {
     void queryClient.invalidateQueries({ queryKey: ["myFamily"] });
     void queryClient.invalidateQueries({ queryKey: ["familyMembers"] });
     void queryClient.invalidateQueries({ queryKey: ["familyInvitations"] });
+  };
+}
+
+export function useNotificationPrefs(familyId: string | undefined) {
+  const { session } = useSession();
+  return useQuery<NotificationPrefs>({
+    queryKey: ["notificationPrefs", familyId, session?.user.id],
+    queryFn: () => fetchNotificationPrefs({ familyId: familyId as string, userId: session!.user.id }),
+    enabled: !!familyId && !!session,
+    staleTime: 30_000,
+  });
+}
+
+export function useInvalidateNotificationPrefs(): () => void {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ["notificationPrefs"] });
   };
 }

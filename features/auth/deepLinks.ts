@@ -1,6 +1,9 @@
 function parseDeepLink(url: string): URL | null {
   try {
-    return new URL(url);
+    const parsed = new URL(url);
+    // Only accept links addressed to this app's registered custom scheme.
+    if (parsed.protocol !== "familycareos:") return null;
+    return parsed;
   } catch {
     return null;
   }

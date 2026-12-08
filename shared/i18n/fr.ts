@@ -299,4 +299,9 @@ export const frStrings: Partial<Dictionary> = {
   "council.error.mediaDuration": "Les vidéos et messages vocaux doivent durer au maximum deux minutes.",
   "council.error.mediaPermission": "Autorisez l’accès au microphone pour enregistrer un message vocal.",
   "council.error.cleanup": "La publication n’a pas pu être entièrement annulée après l’échec du téléversement. Actualisez le Conseil avant de réessayer.",
+  "feedback.anonymousToggle": "Envoyer sans associer votre compte",
+  "feedback.anonymousEnabled": "Votre compte ne sera pas associé. Un HMAC temporaire de votre adresse réseau sert uniquement à prévenir les abus ; l’adresse brute n’est pas conservée.",
+  "feedback.anonymousDisabled": "Cet envoi est lié à votre compte connecté et peut apparaître dans votre historique.",
+  "feedback.anonymousPrivacyNote": "Aucun identifiant de compte n’est associé. Un HMAC temporaire de votre adresse réseau sert uniquement à limiter les abus ; l’adresse brute n’est pas conservée. Les envois anonymes n’apparaissent pas dans l’historique de votre compte.",
+  "feedback.anonymousHistoryNote": "Les envois anonymes ne sont pas liés à votre compte et n’apparaîtront donc pas dans votre historique.",
 };

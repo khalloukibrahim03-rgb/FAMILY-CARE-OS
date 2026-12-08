@@ -1,7 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 
 const config: ExpoConfig = {
-  owner: "Brahim_kh",
+  owner: "family-care-os",
   name: "FAMILY CARE OS",
   slug: "family-care-os",
   version: "0.1.0",

@@ -4,6 +4,7 @@ export const MAX_MEMORY_PHOTO_BYTES = 10 * 1024 * 1024;
 export const MAX_MEMORY_VIDEO_BYTES = 50 * 1024 * 1024;
 export const MAX_MEMORY_AUDIO_BYTES = 15 * 1024 * 1024;
 export const MAX_MEMORY_AUDIO_DURATION_SECONDS = 120;
+export const MAX_MEMORY_VIDEO_DURATION_SECONDS = 120;
 
 const supportedMedia: Record<MemoryMediaType, Record<string, string>> = {
   photo: {

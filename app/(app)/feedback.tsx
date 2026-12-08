@@ -105,7 +105,7 @@ export default function FeedbackScreen() {
         setSuccess(true);
         setTitle("");
         setMessage("");
-        refreshHistory();
+        if (!submitAnonymously) refreshHistory();
       } catch (error) {
         setError(mapFeedbackError(error));
       } finally {
@@ -267,5 +267,12 @@ const styles = StyleSheet.create({
   ratingChoice: { width: 48, height: 48, borderRadius: theme.radius.m, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, alignItems: "center", justifyContent: "center" },
   message: { minHeight: 140, paddingTop: theme.spacing.m },
   history: { gap: theme.spacing.s, marginTop: theme.spacing.l },
+  anonymousToggle: {
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.m,
+    padding: theme.spacing.m,
+    gap: theme.spacing.xs,
+  },
   historyItem: { gap: theme.spacing.xs, padding: theme.spacing.m, borderRadius: theme.radius.m, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface },
 });

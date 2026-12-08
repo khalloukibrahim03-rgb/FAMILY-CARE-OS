@@ -263,4 +263,6 @@ export const frStrings: Partial<Dictionary> = {
   "settings.notificationsLoadError": "Impossible de charger vos préférences de notification.",
   "settings.notificationsSaveError": "Impossible d’enregistrer vos préférences de notification. Réessayez.",
   "settings.notificationsSaved": "Préférences de notification enregistrées.",
+  "dashboard.tasksLoadError": "Impossible d’actualiser les tâches familiales. L’aperçu peut être obsolète.",
+  "dashboard.newsLoadError": "Impossible d’actualiser les nouvelles du Conseil familial. L’aperçu peut être obsolète.",
 };

@@ -254,4 +254,7 @@ export const arStrings: Partial<Dictionary> = {
   "appointments.loadError": "تعذر تحميل مواعيد العائلة. لم يتم تغيير أي معلومات عن المواعيد.",
   "appointments.retry": "حاول مجدداً",
   "feedback.historyRetry": "إعادة تحميل السجل",
+  "common.retry": "حاول مجدداً",
+  "memories.loadError": "تعذر تحميل ذكريات العائلة. لم يتم تغيير أي ذكرى.",
+  "calendar.loadError": "تعذر تحميل جميع عناصر تقويم العائلة. لم يتم تغيير أي حدث.",
 };

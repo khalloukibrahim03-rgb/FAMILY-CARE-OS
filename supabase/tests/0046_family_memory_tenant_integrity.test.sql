@@ -50,13 +50,13 @@ select lives_ok(
 
 select throws_ok(
   'update public.family_memories set family_id = ''a0460000-0000-4000-8000-000000000020'' where id = ''a0460000-0000-4000-8000-000000000201''',
-  '42501', 'family_media_tenant_immutable',
+  '23514', 'family_id is immutable on family_memories',
   'a member cannot move their memory to another family, even if they belong to both'
 );
 
 select throws_ok(
   'update public.family_memories set created_by = ''a0460000-0000-4000-8000-000000000002'' where id = ''a0460000-0000-4000-8000-000000000201''',
-  '42501', 'family_media_tenant_immutable',
+  '42501', 'family_media_creator_immutable',
   'a memory creator cannot be reassigned'
 );
 
@@ -74,7 +74,7 @@ select throws_ok(
 
 select throws_ok(
   'update public.family_memories set album_id = ''a0460000-0000-4000-8000-000000000102'' where id = ''a0460000-0000-4000-8000-000000000201''',
-  '42501', 'family_memory_album_mismatch',
+  'P0001', 'memory album must belong to the same family',
   'a memory cannot be assigned to an album in another family'
 );
 
@@ -87,51 +87,46 @@ where family_id = 'a0460000-0000-4000-8000-000000000010'
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0460000-0000-4000-8000-000000000001', true);
 
-select is(
-  (with changed as (
-    update public.family_memories set title = 'Former member edit'
-    where id = 'a0460000-0000-4000-8000-000000000201'
-    returning id
-  ) select count(*)::int from changed),
-  0,
-  'a former member cannot update a memory they created'
+select lives_ok(
+  'update public.family_memories set title = ''Former member edit'' where id = ''a0460000-0000-4000-8000-000000000201''',
+  'a former member update is filtered by row-level security'
 );
 
-select is(
-  (with removed as (
-    delete from public.family_memories
-    where id = 'a0460000-0000-4000-8000-000000000201'
-    returning id
-  ) select count(*)::int from removed),
-  0,
-  'a former member cannot delete a memory they created'
+select lives_ok(
+  'delete from public.family_memories where id = ''a0460000-0000-4000-8000-000000000201''',
+  'a former member delete is filtered by row-level security'
 );
 
-select is(
-  (with changed as (
-    update public.family_albums set title = 'Former member edit'
-    where id = 'a0460000-0000-4000-8000-000000000101'
-    returning id
-  ) select count(*)::int from changed),
-  0,
-  'a former member cannot update an album they created'
+select lives_ok(
+  'update public.family_albums set title = ''Former member edit'' where id = ''a0460000-0000-4000-8000-000000000101''',
+  'a former member album update is filtered by row-level security'
 );
 
-select is(
-  (with removed as (
-    delete from public.family_albums
-    where id = 'a0460000-0000-4000-8000-000000000101'
-    returning id
-  ) select count(*)::int from removed),
-  0,
-  'a former member cannot delete an album they created'
+select lives_ok(
+  'delete from public.family_albums where id = ''a0460000-0000-4000-8000-000000000101''',
+  'a former member album delete is filtered by row-level security'
 );
 
 reset role;
 select is(
+  (select title from public.family_memories where id = 'a0460000-0000-4000-8000-000000000201'),
+  'Updated title',
+  'former-member updates did not alter the original memory'
+);
+select is(
   (select count(*)::int from public.family_memories where id = 'a0460000-0000-4000-8000-000000000201'),
   1,
-  'the original family memory remains after former-member mutations are denied'
+  'former-member deletion did not remove the original memory'
+);
+select is(
+  (select title from public.family_albums where id = 'a0460000-0000-4000-8000-000000000101'),
+  'Album A',
+  'former-member updates did not alter the original album'
+);
+select is(
+  (select count(*)::int from public.family_albums where id = 'a0460000-0000-4000-8000-000000000101'),
+  1,
+  'former-member deletion did not remove the original album'
 );
 
 select * from finish();

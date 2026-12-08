@@ -37,14 +37,6 @@ type EventRecord = {
   created_by: string;
 };
 
-const MAX_MEMORY_PHOTO_BYTES = 10 * 1024 * 1024;
-const MEMORY_PHOTO_TYPES: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/heic": "heic",
-};
-
 export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
   const { data, error } = await supabase
     .from("family_memories")
@@ -63,7 +55,7 @@ export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
       .from("family-media")
       .createSignedUrls(paths, 3600);
     if (signedError) {
-      console.warn("Some private memory photos could not be signed", signedError);
+      console.warn("Some private memory media could not be signed", signedError);
     }
     for (const entry of signed ?? []) {
       if (entry.path && entry.signedUrl) signedUrls[entry.path] = entry.signedUrl;

@@ -253,4 +253,6 @@ export const arStrings: Partial<Dictionary> = {
   "medications.retry": "حاول مجدداً",
   "appointments.loadError": "تعذر تحميل مواعيد العائلة. لم يتم تغيير أي معلومات عن المواعيد.",
   "appointments.retry": "حاول مجدداً",
+  "notifications.loadError": "تعذر تحميل إشعارات العائلة. لم يتم تغيير التذكيرات.",
+  "notifications.retry": "حاول مجدداً",
 };

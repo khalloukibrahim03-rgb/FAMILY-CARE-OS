@@ -24,7 +24,7 @@ begin
     raise exception using errcode = '23514', message = 'post_media_mime_type_invalid';
   end if;
 
-  if new.duration_seconds is not null and new.duration_seconds > 120 then
+  if new.duration_seconds is not null and (new.duration_seconds < 0 or new.duration_seconds > 120) then
     raise exception using errcode = '23514', message = 'post_media_duration_limit_exceeded';
   end if;
 

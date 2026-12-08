@@ -1,0 +1,110 @@
+name: phase1-staged-local-rehearsal
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/phase1-staged-local-rehearsal.yml"
+      - "supabase/migrations/**"
+      - "supabase/tests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staged-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+
+      - name: Start fresh isolated local Supabase
+        run: supabase start -x edge-runtime,imgproxy,logflare,vector,studio,mailpit
+
+      - name: Rebuild baseline through migration 0039 only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pending-migrations" "$RUNNER_TEMP/pending-tests"
+
+          versions=(0040 0041 0042 0043 0044 0045 0046 0047 0048)
+          for version in "${versions[@]}"; do
+            shopt -s nullglob
+            migration_files=(supabase/migrations/"${version}"_*.sql)
+            test_files=(supabase/tests/"${version}"_*.sql)
+            shopt -u nullglob
+
+            if [[ ${#migration_files[@]} -ne 1 ]]; then
+              echo "::error::Expected exactly one migration for ${version}; found ${#migration_files[@]}"
+              exit 1
+            fi
+
+            mv "${migration_files[0]}" "$RUNNER_TEMP/pending-migrations/"
+            for file in "${test_files[@]}"; do
+              mv "$file" "$RUNNER_TEMP/pending-tests/"
+            done
+          done
+
+          # Explicitly rebuild the complete historical schema; do not test
+          # 0040+ against an empty or partial database.
+          supabase db reset --version 0039 --no-seed
+
+          supabase migration list --local | tee "$RUNNER_TEMP/baseline-migrations.txt"
+          grep -q '0039' "$RUNNER_TEMP/baseline-migrations.txt"
+          if grep -q '0040' "$RUNNER_TEMP/baseline-migrations.txt"; then
+            echo "::error::Baseline unexpectedly contains migration 0040 or later"
+            exit 1
+          fi
+
+      - name: Apply each migration and run the cumulative pgTAP suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          versions=(0040 0041 0042 0043 0044 0045 0046 0047 0048)
+
+          for version in "${versions[@]}"; do
+            echo "::group::Migration ${version} — apply"
+            shopt -s nullglob
+            migration_files=("$RUNNER_TEMP/pending-migrations/"${version}"_"*.sql)
+            test_files=("$RUNNER_TEMP/pending-tests/"${version}"_"*.sql)
+            shopt -u nullglob
+
+            if [[ ${#migration_files[@]} -ne 1 ]]; then
+              echo "::error::Expected one staged migration for ${version}"
+              exit 1
+            fi
+
+            mv "${migration_files[0]}" supabase/migrations/
+            supabase migration up --local
+            supabase migration list --local | tee "$RUNNER_TEMP/migrations-after-${version}.txt"
+            grep -q "${version}" "$RUNNER_TEMP/migrations-after-${version}.txt"
+            echo "::endgroup::"
+
+            echo "::group::Migration ${version} — pgTAP"
+            for file in "${test_files[@]}"; do
+              mv "$file" supabase/tests/
+            done
+
+            if supabase test db 2>&1 | tee "$RUNNER_TEMP/pgtap-after-${version}.log"; then
+              echo "::notice title=Migration ${version} pgTAP::PASS"
+              grep -E 'Files=|Result:' "$RUNNER_TEMP/pgtap-after-${version}.log" || true
+            else
+              echo "::error title=Migration ${version} pgTAP::FAIL"
+              exit 1
+            fi
+            echo "::endgroup::"
+          done
+
+      - name: Final full pgTAP suite after 0048
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase migration list --local | tee "$RUNNER_TEMP/final-migrations.txt"
+          grep -q '0048' "$RUNNER_TEMP/final-migrations.txt"
+          supabase test db 2>&1 | tee "$RUNNER_TEMP/final-pgtap.log"
+          grep -E 'Files=|Result:' "$RUNNER_TEMP/final-pgtap.log" || true

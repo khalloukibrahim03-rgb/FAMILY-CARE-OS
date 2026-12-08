@@ -258,4 +258,6 @@ export const frStrings: Partial<Dictionary> = {
   "common.retry": "Réessayer",
   "memories.loadError": "Impossible de charger les souvenirs familiaux. Aucun souvenir n’a été modifié.",
   "calendar.loadError": "Impossible de charger tous les éléments du calendrier familial. Aucun événement n’a été modifié.",
+  "dashboard.tasksLoadError": "Impossible d’actualiser les tâches familiales. L’aperçu peut être obsolète.",
+  "dashboard.newsLoadError": "Impossible d’actualiser les nouvelles du Conseil familial. L’aperçu peut être obsolète.",
 };

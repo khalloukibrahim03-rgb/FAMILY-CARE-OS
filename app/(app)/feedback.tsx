@@ -66,10 +66,14 @@ export default function FeedbackScreen() {
       }
       setBusy(true);
       try {
-        await submitGeneralFeedback({ userId, message: parsed.data.message });
+        if (submitAnonymously) {
+          await submitAnonymousFeedback({ kind: "general", message: parsed.data.message });
+        } else {
+          await submitGeneralFeedback({ userId: userId as string, message: parsed.data.message });
+        }
         setSuccess(true);
         setMessage("");
-        refreshHistory();
+        if (!submitAnonymously) refreshHistory();
       } catch (error) {
         setError(mapFeedbackError(error));
       } finally {
@@ -87,10 +91,16 @@ export default function FeedbackScreen() {
       }
       setBusy(true);
       try {
-        if (kind === "feature") {
-          await submitFeatureRequest({ userId, title: parsed.data.title, description: parsed.data.description });
+        if (submitAnonymously) {
+          await submitAnonymousFeedback({
+            kind,
+            title: parsed.data.title,
+            description: parsed.data.description,
+          });
+        } else if (kind === "feature") {
+          await submitFeatureRequest({ userId: userId as string, title: parsed.data.title, description: parsed.data.description });
         } else {
-          await submitBugReport({ userId, title: parsed.data.title, description: parsed.data.description });
+          await submitBugReport({ userId: userId as string, title: parsed.data.title, description: parsed.data.description });
         }
         setSuccess(true);
         setTitle("");

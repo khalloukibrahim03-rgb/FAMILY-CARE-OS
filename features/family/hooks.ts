@@ -9,9 +9,9 @@ import {
   type FamilyMemberRow,
   type InvitationRow,
   type MyFamily,
-  type NotificationPrefs,
 } from "./api";
 import { useSession } from "@/features/auth/hooks";
+import type { NotificationPrefs } from "./schemas";
 
 export function useMyFamily(): { family: MyFamily | null | undefined; isPending: boolean } {
   const { session } = useSession();

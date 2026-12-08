@@ -180,7 +180,12 @@ export async function upsertNotificationPrefs(input: {
   const { error } = await supabase.from("notification_preferences").upsert({
     user_id: input.userId,
     family_id: input.familyId,
-    prefs: input.prefs,
+    prefs: {
+      push: input.prefs.push,
+      email: input.prefs.email,
+      quietHoursStart: input.prefs.quietHoursStart,
+      quietHoursEnd: input.prefs.quietHoursEnd,
+    },
   });
   if (error) throw error;
 }

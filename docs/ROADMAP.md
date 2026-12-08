@@ -1,33 +1,54 @@
 # Roadmap
 
-The current codebase is consolidated on `main` through the account-lifecycle/security-hardening milestone.
+This document distinguishes **code present** from **verified product readiness**. A screen, table, or passing isolated test does not mean a user journey is complete or production-ready.
 
-| Area | Status | Notes |
+## Current implementation and verification status
+
+| Product area | Code status | Verification / release status |
 |---|---|---|
-| 1. Architecture, repository, database, authentication | **implemented** | Expo/TypeScript foundation; live Supabase project; migrations 0001–0039 recorded as applied |
-| 2. Onboarding, family creation, invitations, permissions | **implemented** | Family creation/join RPCs, invite links, role/permission guards |
-| 3. Family Council + Parent Home | **implemented** | Family feed, media, comments/reactions, parent actions |
-| 4. Dashboard + coordination | **implemented** | Check-ins, care requests, tasks, assignment and recurrence logic |
-| 5. Medications + appointments | **implemented** | Schedules, dose confirmations, appointments, family timezone handling |
-| 6. Smart notifications | **implemented (in-app)** | Private inbox, reminder queue, quiet hours, scheduled processor; push/email disabled |
-| Account lifecycle and security hardening | **implemented; validation pending** | Export/delete functions deployed; migrations 0019–0039 and regression tests; real-account E2E tests remain |
-| 7. Memory Vault + family calendar | **implemented; end-to-end validation pending** | Text memories, private photo uploads, author/admin deletion, shared appointment/event agenda, yearly recurrence, EN/AR/FR strings; photo upload security and database tests passed in PR #21 |
-| 8. Feedback & Suggestion Center | **partially implemented** | Feedback screen and schema exist; abuse/rate-limit and full lifecycle validation remain |
-| 9. Subscription infrastructure | **foundation only** | Plans/settings exist; payments and checkout remain disabled |
-| 10. Protected administration panel | **partially implemented** | Protected platform-admin area supports feedback triage, internal notes, ratings, and aggregate-only user/family/active/paid subscription metrics; broader operational controls remain |
-| 11. Security, accessibility, testing, optimization | **in progress** | pgTAP suite and CI exist; security review and real-world tests remain |
-| 12. Android/iOS/web release preparation | **not complete** | Production URLs, device validation, privacy/legal materials, monitoring and store preparation remain |
+| Core architecture | Present | Build and deployment workflow still needs a release rehearsal |
+| Supabase connection and schema | Connected; migrations 0001–0039 are recorded on the hosted project | Repository contains later migrations; hosted schema is behind and must be reconciled before deploying newer code |
+| Authentication, profiles, families, invitations, permissions | Core flows and database guards exist | Full signup, recovery, invitation acceptance/revocation, multi-family and role-boundary E2E tests remain |
+| Family Council | Feed, posts and related interaction code exist | Verify create/read/update/delete, media, comments/reactions, permissions, pagination and cross-family isolation on real accounts |
+| Parent Home | Parent route and actions exist | Not accepted as complete until large-button accessibility, check-in, share, help request, loading/error/empty states and role permissions pass end-to-end |
+| Family Dashboard | Main dashboard and core data cards exist | Validate combined data loading, permissions, claim/resolve flows and error handling on real accounts |
+| Tasks and care requests | Core creation, assignment, claim and completion code exists | Validate recurrence, reassignment, concurrency, ownership and family isolation |
+| Medications and appointments | Core screens and data flows exist | Full create/edit/delete, timezone, reminder scheduling, dose confirmation and permission tests remain |
+| Smart notifications | In-app inbox and server-side reminder queue/processor exist | Push/email delivery is not active. Verify cron execution, deduplication, quiet hours, retry behavior and recipient isolation |
+| Memory Vault | Text memories and private photo upload code exist | PR #21 photo upload/storage tests passed; validate full mobile flow, signed URL expiry, deletion and family isolation. Video/audio are not confirmed as complete |
+| Family Calendar | Calendar screen combines appointments and family events | Current screen is an agenda list, not a verified day/week/month calendar experience; validate create/edit/delete, recurrence, timezone and permissions |
+| Feedback Center | Authenticated general feedback, feature requests, bug reports, ratings and submission history exist | Anonymous submissions are not implemented. Authenticated rate limits and admin triage require end-to-end validation |
+| Subscriptions | Plan and subscription foundations exist | Checkout and payment processing are disabled; no paid launch readiness is claimed |
+| Admin Dashboard | Protected feedback triage, internal notes and aggregate platform metrics exist | Broader operational controls, access review, auditability and real-admin workflow tests remain |
+| Security and automated tests | RLS, migrations, pgTAP and CI workflows exist | Passing CI is not a substitute for real-account, cross-tenant, accessibility and security verification |
+| Release preparation | Not complete | Production configuration, device testing, monitoring, legal/privacy materials, store assets and release builds remain |
 
-## Next development priorities
+## Verified repository and hosted-database facts
 
-1. Finish security audit items that affect authentication, deep links, feedback abuse, profile visibility, and mutation boundaries.
-2. Complete real-account export, deletion, invitation, and tenant-isolation tests with dedicated test accounts.
-3. Finish feedback abuse/rate-limit review and protected administration workflows.
-4. Finish feedback/admin workflows and accessibility checks.
-5. Prepare production Auth URLs, hosting, monitoring, privacy materials, and platform release builds.
+- The hosted Supabase project currently records migrations through `0039`; migration `0023` is absent by design.
+- The repository contains migrations `0040`–`0044`, which are **not recorded as applied** on the hosted project at the last live check.
+- Do not apply these migrations blindly or mark them as applied to silence the difference. Review their dependency order, test against a disposable database, take a backup, and prepare a rollback/recovery plan first.
+- The current Feedback UI and API submit authenticated records with a user ID. Migration `0042` deliberately rejects unauthenticated inserts. Anonymous feedback therefore remains unavailable.
+- The calendar route currently renders a chronological agenda; it does not yet demonstrate the requested day/week/month calendar views.
+- In-app reminders exist, but push and email delivery are disabled.
+- `PAYMENTS_ENABLED=false`; do not enable payments without explicit product-owner approval.
+- A green CI run validates the tested commit and workflows only; it does not certify every user journey or the hosted schema.
 
-## Cross-phase obligations
+## Work remaining before a controlled family pilot
 
-- Every change: review code, typecheck, unit tests, database tests when applicable, update docs.
-- Never commit secrets or expose service-role credentials to clients.
-- Payments and external notification delivery stay disabled until explicitly authorized.
+1. **Database alignment:** review and test migrations `0040`–`0044`; verify schema compatibility; back up the hosted project; apply only after explicit approval and a documented recovery plan.
+2. **Core journey QA:** execute signup/recovery, create family, invite/join, Parent Home check-in/share/help, Family Council, tasks, medication, appointment, memory upload, calendar and feedback flows with at least two isolated family accounts.
+3. **Security and accessibility:** test RLS and Storage isolation across families and roles; verify parent-friendly touch targets, screen-reader labels, contrast, keyboard behavior and failure states.
+4. **Operational readiness:** verify reminder processor/cron and admin access; test account export/deletion using disposable accounts; configure production Auth URLs, secrets, monitoring and backups.
+5. **Installable beta:** produce and install an Android EAS build, run smoke tests on real devices, and prepare a rollback/support process.
+
+A closed pilot can omit nonessential paid checkout and external push/email delivery if this is clearly disclosed and the in-app coordination features work reliably. It must not be described as a public production launch.
+
+## Release invariants
+
+- No secret or service-role key in client code or committed files.
+- RLS and server-side authorization remain authoritative; UI hiding is not security.
+- No GPS, camera or microphone surveillance; missed check-ins are not emergency detection.
+- Do not include family content in diagnostic reports by default.
+- Keep payments and external notification delivery disabled until explicitly approved.
+- Every schema change requires migration review, database tests, security review and hosted-schema reconciliation.

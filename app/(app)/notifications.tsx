@@ -70,7 +70,7 @@ export default function NotificationsScreen() {
             <AppText variant="body" color="textSecondary" tKey="notifications.subtitle" />
           </View>
           <View style={styles.count}>
-            <AppText variant="heading" color="forest">{unreadCount}</AppText>
+            <AppText variant="heading" color="forest">{query.isError ? "—" : unreadCount}</AppText>
             <AppText variant="caption" color="textSecondary" tKey="notifications.unread" />
           </View>
         </View>
@@ -96,6 +96,17 @@ export default function NotificationsScreen() {
             <Skeleton height={92} radius={theme.radius.l} />
             <Skeleton height={92} radius={theme.radius.l} />
           </>
+        ) : query.isError ? (
+          <View style={styles.empty}>
+            <AppText variant="body" color="danger" tKey="notifications.loadError" />
+            <Button
+              title={t("notifications.retry")}
+              size="md"
+              variant="secondary"
+              onPress={() => void query.refetch()}
+              loading={query.isFetching}
+            />
+          </View>
         ) : rows.length === 0 ? (
           <View style={styles.empty}>
             <AppText variant="heading" tKey="notifications.empty" />

@@ -19,10 +19,9 @@ create temporary table feedback_concurrency_fixture (
   second_message text not null
 ) on commit drop;
 
--- dblink_connect_u is normally revoked from PUBLIC because it permits
--- non-password local authentication. Grant it only to this test session's
--- role; the enclosing transaction rolls the grant back after the test.
-grant execute on function extensions.dblink_connect_u(text, text) to current_user;
+-- dblink_connect requires password authentication for non-superusers. Use
+-- the server's own TCP address (not loopback, which is trust-authenticated
+-- in the local Supabase container) and the Supabase CLI local default password.
 
 insert into feedback_concurrency_fixture
 values (
@@ -32,18 +31,18 @@ values (
 );
 
 select is(
-  dblink_connect_u(
+  dblink_connect(
     'feedback_rate_first',
-    'dbname=' || current_database() || ' user=postgres host=127.0.0.1 port=5432 connect_timeout=3 application_name=feedback_rate_first'
+    'dbname=' || current_database() || ' user=postgres password=postgres hostaddr=' || inet_server_addr()::text || ' port=' || inet_server_port()::text || ' connect_timeout=3 application_name=feedback_rate_first'
   ),
   'OK',
   'first independent database session connects'
 );
 
 select is(
-  dblink_connect_u(
+  dblink_connect(
     'feedback_rate_second',
-    'dbname=' || current_database() || ' user=postgres host=127.0.0.1 port=5432 connect_timeout=3 application_name=feedback_rate_second'
+    'dbname=' || current_database() || ' user=postgres password=postgres hostaddr=' || inet_server_addr()::text || ' port=' || inet_server_port()::text || ' connect_timeout=3 application_name=feedback_rate_second'
   ),
   'OK',
   'second independent database session connects'

@@ -539,6 +539,8 @@ export const en = {
   "medications.retry": "Try again",
   "appointments.loadError": "We couldn’t load family appointments. No appointment information has been changed.",
   "appointments.retry": "Try again",
+  "notifications.loadError": "We couldn’t load your family notifications. Your reminders have not been changed.",
+  "notifications.retry": "Try again",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

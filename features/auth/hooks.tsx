@@ -11,6 +11,7 @@ import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "@/services/supabase/client";
 import { signOut as apiSignOut } from "./api";
+import { createSessionHydrationGuard } from "./sessionLifecycle";
 
 type SessionState = {
   session: Session | null;
@@ -30,15 +31,26 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    supabase.auth
-      .getSession()
-      .then(({ data }) => setSession(data.session))
-      .finally(() => setInitialized(true));
-
+    const guard = createSessionHydrationGuard(setSession, () => setInitialized(true));
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+      guard.handleAuthEvent(nextSession);
     });
-    return () => data.subscription.unsubscribe();
+
+    void supabase.auth.getSession()
+      .then(({ data: sessionData, error }) => {
+        if (error) throw error;
+        guard.handleInitialSession(sessionData.session);
+      })
+      .catch(() => {
+        // If secure storage cannot restore a session, remain signed out.
+        guard.handleInitialSession(null);
+      })
+      .finally(() => guard.finishInitialization());
+
+    return () => {
+      guard.dispose();
+      data.subscription.unsubscribe();
+    };
   }, []);
 
   const value = useMemo<SessionState>(

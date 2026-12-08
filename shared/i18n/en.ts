@@ -586,6 +586,11 @@ export const en = {
   "council.error.mediaDuration": "Videos and voice notes must be two minutes or shorter.",
   "council.error.mediaPermission": "Allow microphone access to record a voice note.",
   "council.error.cleanup": "The post could not be fully rolled back after an upload error. Refresh the Council before trying again.",
+  "feedback.anonymousToggle": "Submit without linking your account",
+  "feedback.anonymousEnabled": "Your account is not attached. A temporary HMAC of your network address is used only for abuse prevention; the raw address is not stored.",
+  "feedback.anonymousDisabled": "This submission is linked to your signed-in account and can appear in your submission history.",
+  "feedback.anonymousPrivacyNote": "No account ID is attached. A temporary HMAC of your network address is used only for rate limiting; the raw address is not stored. Anonymous submissions cannot appear in your account history.",
+  "feedback.anonymousHistoryNote": "Anonymous submissions are not linked to your account, so they will not appear in your submission history.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

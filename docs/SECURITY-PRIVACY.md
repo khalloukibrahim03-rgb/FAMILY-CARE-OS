@@ -35,19 +35,21 @@ Migrations `0019`–`0039` add layered protections, including:
 - Authenticated account lifecycle RPC guards, fixed search paths, and explicit execution grants.
 - Relocation of `citext` into the `extensions` schema and refreshed invitation function references.
 
-The hosted Supabase project records migrations `0001`–`0039` as applied (migration `0023` is intentionally absent from the sequence). The database has RLS enabled on all 32 public tables at the last verification. Account lifecycle Edge Functions are deployed and JWT verification is enabled.
+The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0044` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
 
 ## Automated tests
 
-The repository includes pgTAP regression tests for family isolation, membership integrity, Storage authorization, notification/reminder protections, data grants, and account lifecycle RPC permissions. The isolated database suite last passed 154 assertions across 18 files. GitHub Actions runs the database suite on relevant pull requests and pushes to `main`.
+The repository includes pgTAP regression tests for family isolation, membership integrity, Storage authorization, notification/reminder protections, data grants, and account lifecycle RPC permissions. GitHub Actions runs the database suite on relevant pull requests and pushes to `main`.
+
+Passing automated tests apply to the exact commit and test environment. They do not replace real-account end-to-end tests, production configuration checks, or a full tenant-isolation review.
 
 ## Supabase findings that remain visible
 
-The Supabase security advisor currently reports four authenticated-callable `SECURITY DEFINER` RPCs: `create_family`, `create_invitation`, `accept_invitation`, and `revoke_invitation`. These are intentional authenticated workflows. They include explicit authentication/input checks, fixed search paths, and execution is not granted to `anon` or `PUBLIC`. The advisor warning is therefore documented and must be re-reviewed if any function body or grant changes; it is not represented as a clean/no-warning security scan.
+The Supabase security advisor has reported authenticated-callable `SECURITY DEFINER` RPCs including `create_family`, `create_invitation`, `accept_invitation`, and `revoke_invitation`. These workflows require explicit authentication/input checks, fixed search paths, narrowly scoped grants and review of their function bodies whenever changed. Do not describe the security scan as warning-free without a fresh advisor result.
 
 ## Notifications and reminders
 
-- The protected in-app inbox reads only the signed-in recipient's notifications.
+- The in-app inbox is designed to read only the signed-in recipient's notifications.
 - Medication reminders are replenished for the next seven days; appointment reminders are queued at 24 hours and 2 hours.
 - The server-owned `care_reminder_jobs` queue uses deduplication, bounded atomic claims, leases, retries/backoff, and cancellation safeguards.
 - Postgres Cron invokes the processor every five minutes.
@@ -56,11 +58,18 @@ The Supabase security advisor currently reports four authenticated-callable `SEC
 - Delivery is in-app only. Push and email delivery are not active.
 - The processor does not infer emergencies, adherence, or safety status from inactivity.
 
+## Feedback privacy and abuse controls
+
+- Current general feedback, feature requests, bug reports and ratings are authenticated submissions. The app API supplies the signed-in user ID; RLS and database-side rate limiting are the enforcement boundary.
+- Migration `0042` rejects inserts when `auth.uid()` is null and requires the submitted `user_id` to match the authenticated user. Therefore anonymous feedback is **not supported** by the current implementation.
+- Do not bypass this guard or weaken RLS to simulate anonymous feedback. A future anonymous path needs a server-side design with abuse controls, rate limiting, input validation and privacy review before implementation.
+- Bug reports must not attach family content, medication details, photos or other private records automatically.
+
 ## Platform administration metrics
 
 - The admin dashboard obtains platform totals through the `get_admin_metrics` database RPC.
 - The RPC returns aggregate counts only (users, families, active subscriptions, and paid subscriptions); it does not expose user, family, or subscription records.
-- The function is `SECURITY DEFINER`, checks platform-admin status inside the database, and is executable only by authenticated users. Table-level RLS remains the access boundary for detailed review queues.
+- The function checks platform-admin status inside the database and is executable only by authenticated users. Table-level RLS remains the access boundary for detailed review queues.
 - Do not expand this endpoint to return personal or family-level data without a separate authorization and privacy review.
 
 ## Payments

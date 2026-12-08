@@ -1,5 +1,4 @@
-// Composer (§5): text + photos/videos + voice notes (native only — web
-// browsers record formats outside the storage bucket allowlist).
+// Composer (§5): text + photos/videos + bounded voice notes on native and web.
 import { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -14,7 +13,7 @@ import * as ImagePicker from "expo-image-picker";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from "expo-audio";
 
 import { useSession } from "@/features/auth/hooks";
-import { createPost, uploadPostMedia, type PendingMedia } from "@/features/council/api";
+import { createPost, deletePost, uploadPostMedia, type PendingMedia } from "@/features/council/api";
 import { mapCouncilError } from "@/features/council/errors";
 import { useInvalidateCouncil } from "@/features/council/hooks";
 import { postContentSchema } from "@/features/council/schemas";
@@ -28,7 +27,7 @@ import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 import { formatDuration } from "@/shared/utils/time";
 
-// AAC in an .m4a container — matches the family-media bucket allowlist.
+// Native recording uses M4A; browser recording uses WebM. Both are allowlisted.
 const RECORD_OPTIONS = RecordingPresets.HIGH_QUALITY;
 
 export default function NewPostScreen() {
@@ -43,6 +42,7 @@ export default function NewPostScreen() {
   const [media, setMedia] = useState<PendingMedia[]>([]);
   const [errorKey, setErrorKey] = useState<StringKey | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [cleanupBlocked, setCleanupBlocked] = useState(false);
   const [recording, setRecording] = useState(false);
   const [elapsed, setElapsed] = useState(0);
 
@@ -180,7 +180,7 @@ export default function NewPostScreen() {
   }
 
   async function submit() {
-    if (!familyId || !uid) return;
+    if (!familyId || !uid || recording || cleanupBlocked) return;
     setErrorKey(null);
     const parsed = postContentSchema.safeParse(content);
     if (!parsed.success) {
@@ -193,17 +193,27 @@ export default function NewPostScreen() {
       return;
     }
     setUploading(true);
+    let createdPostId: string | null = null;
     try {
-      const postId = await createPost({
+      createdPostId = await createPost({
         familyId,
         authorId: uid,
         content: contentText,
       });
-      if (media.length > 0) await uploadPostMedia(familyId, postId, media);
+      if (media.length > 0) await uploadPostMedia(familyId, createdPostId, media);
       invalidateCouncil();
       router.replace("/council");
     } catch (error) {
-      setErrorKey(mapCouncilError(error));
+      let cleanupFailed = false;
+      if (createdPostId) {
+        try {
+          await deletePost(createdPostId);
+        } catch {
+          cleanupFailed = true;
+        }
+      }
+      setCleanupBlocked(cleanupFailed);
+      setErrorKey(cleanupFailed ? "council.error.cleanup" : mapCouncilError(error));
       setUploading(false);
     }
   }
@@ -276,6 +286,7 @@ export default function NewPostScreen() {
                   title={t("council.composer.remove")}
                   variant="ghost"
                   size="md"
+                  disabled={uploading || recording}
                   onPress={() => removeMedia(i)}
                 />
               </View>
@@ -296,7 +307,7 @@ export default function NewPostScreen() {
         <Button
           title={t("council.composer.submit")}
           loading={uploading}
-          disabled={uploading || recording}
+          disabled={uploading || recording || cleanupBlocked}
           onPress={() => void submit()}
         />
       </ScrollView>

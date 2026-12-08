@@ -38,7 +38,7 @@ create policy family_media_memory_insert
           or (
             m.media_type = 'audio'
             and coalesce(metadata->>'mimetype', '') in (
-              'audio/m4a', 'audio/mp4', 'audio/webm', 'audio/mpeg', 'audio/wav'
+              'audio/m4a', 'audio/webm', 'audio/mpeg', 'audio/wav'
             )
           )
         )

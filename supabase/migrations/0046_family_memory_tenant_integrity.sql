@@ -52,13 +52,11 @@ language plpgsql
 set search_path = pg_catalog, public
 as $$
 begin
-  if tg_op = 'UPDATE' and (
-    new.family_id is distinct from old.family_id
-    or new.created_by is distinct from old.created_by
-  ) then
+  if tg_op = 'UPDATE'
+    and new.created_by is distinct from old.created_by then
     raise exception using
       errcode = '42501',
-      message = 'family_media_tenant_immutable';
+      message = 'family_media_creator_immutable';
   end if;
 
   if tg_table_name = 'family_memories' then
@@ -89,16 +87,6 @@ begin
         message = 'family_memory_storage_path_invalid';
     end if;
 
-    if new.album_id is not null and not exists (
-      select 1
-      from public.family_albums a
-      where a.id = new.album_id
-        and a.family_id = new.family_id
-    ) then
-      raise exception using
-        errcode = '42501',
-        message = 'family_memory_album_mismatch';
-    end if;
   end if;
 
   return new;

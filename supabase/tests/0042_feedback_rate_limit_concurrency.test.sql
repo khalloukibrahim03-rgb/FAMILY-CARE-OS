@@ -210,11 +210,6 @@ select is(
 select dblink_disconnect('feedback_rate_first');
 select dblink_disconnect('feedback_rate_second');
 
-select dblink_exec(
-  'feedback_rate_first',
-  'select 1'
-);
-
 -- The first connection has been disconnected; use the test session (which is
 -- the migration-test owner) to remove committed rows and the disposable user.
 delete from public.feedback

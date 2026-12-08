@@ -54,7 +54,7 @@ export const notificationPrefsSchema = z.object({
   email: z.boolean(),
   quietHoursStart: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "family.error.timeFormat"),
   quietHoursEnd: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "family.error.timeFormat"),
-});
+}).passthrough();
 
 export type InviteRole = z.infer<typeof inviteRoleSchema>;
 export type InviteInput = z.infer<typeof inviteSchema>;

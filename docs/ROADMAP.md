@@ -16,7 +16,7 @@ This document distinguishes **code present** from **verified product readiness**
 | Medications and appointments | Core screens and data flows exist | Full create/edit/delete, timezone, reminder scheduling, dose confirmation and permission tests remain |
 | Smart notifications | In-app inbox and server-side reminder queue/processor exist | Push/email delivery is not active. Verify cron execution, deduplication, quiet hours, retry behavior and recipient isolation |
 | Memory Vault | Text memories and private photo upload code exist | PR #21 photo upload/storage tests passed; validate full mobile flow, signed URL expiry, deletion and family isolation. Video/audio are not confirmed as complete |
-| Family Calendar | Calendar screen combines appointments and family events | Current screen is an agenda list, not a verified day/week/month calendar experience; validate create/edit/delete, recurrence, timezone and permissions |
+| Family Calendar | Agenda, day, week and month views; Monday-first month grid, selected-day event list, timezone-aware appointments and yearly recurring events | Automated date/navigation tests pass; validate create/edit/delete, family timezone boundaries, recurrence and permissions end-to-end |
 | Feedback Center | Authenticated general feedback, feature requests, bug reports, ratings and submission history exist | Anonymous submissions are not implemented. Authenticated rate limits and admin triage require end-to-end validation |
 | Subscriptions | Plan and subscription foundations exist | Checkout and payment processing are disabled; no paid launch readiness is claimed |
 | Admin Dashboard | Protected feedback triage, internal notes and aggregate platform metrics exist | Broader operational controls, access review, auditability and real-admin workflow tests remain |
@@ -29,7 +29,7 @@ This document distinguishes **code present** from **verified product readiness**
 - The repository contains migrations `0040`–`0044`, which are **not recorded as applied** on the hosted project at the last live check.
 - Do not apply these migrations blindly or mark them as applied to silence the difference. Review their dependency order, test against a disposable database, take a backup, and prepare a rollback/recovery plan first.
 - The current Feedback UI and API submit authenticated records with a user ID. Migration `0042` deliberately rejects unauthenticated inserts. Anonymous feedback therefore remains unavailable.
-- The calendar route currently renders a chronological agenda; it does not yet demonstrate the requested day/week/month calendar views.
+- The calendar route now provides agenda, day, week and month views with a Monday-first month grid; full real-account validation of create/edit/delete, recurrence, timezone and permissions remains.
 - In-app reminders exist, but push and email delivery are disabled.
 - `PAYMENTS_ENABLED=false`; do not enable payments without explicit product-owner approval.
 - A green CI run validates the tested commit and workflows only; it does not certify every user journey or the hosted schema.

@@ -7,6 +7,7 @@ const config: ExpoConfig = {
   orientation: "portrait",
   userInterfaceStyle: "automatic",
   scheme: "familycareos",
+  icon: "./assets/icon.png",
   // Deep links: auth callback (email verification) + password recovery
   plugins: [
     "expo-router",
@@ -30,14 +31,22 @@ const config: ExpoConfig = {
   ],
   ios: {
     bundleIdentifier: "com.familycareos.app",
+    buildNumber: "1",
     supportsTablet: true,
   },
   android: {
     package: "com.familycareos.app",
+    versionCode: 1,
+    adaptiveIcon: {
+      foregroundImage: "./assets/android-icon-foreground.png",
+      backgroundImage: "./assets/android-icon-background.png",
+      monochromeImage: "./assets/android-icon-monochrome.png",
+      backgroundColor: "#111827",
+    },
   },
   web: {
     bundler: "metro",
-    // Store icons/splash assets arrive with release prep (Phase 12)
+    favicon: "./assets/favicon.png",
   },
 };
 

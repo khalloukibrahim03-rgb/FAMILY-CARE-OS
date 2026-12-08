@@ -199,17 +199,12 @@ select ok(
 -- transaction then acquires the same advisory lock and must reject its row.
 select dblink_exec('feedback_rate_first', 'commit');
 
-select is(
-  (select count(*)::int
-   from dblink_get_result('feedback_rate_second', false) as result(message text)),
-  0,
-  'second concurrent insert returns no row because the rate limit rejects it'
-);
-
-select alike(
-  dblink_error_message('feedback_rate_second'),
-  '%feedback_rate_limit_exceeded%',
-  'second concurrent insert fails with the expected rolling-window limit error'
+select throws_ok(
+  $select count(*)::int
+    from dblink_get_result('feedback_rate_second') as result(message text)$,
+  'P0001',
+  'feedback_rate_limit_exceeded',
+  'second concurrent insert is rejected by the rolling-window rate limit'
 );
 
 select dblink_exec('feedback_rate_second', 'rollback');

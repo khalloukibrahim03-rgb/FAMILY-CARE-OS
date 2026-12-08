@@ -1,6 +1,6 @@
 // Composer (§5): text + photos/videos + voice notes (native only — web
 // browsers record formats outside the storage bucket allowlist).
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Image,
   Platform,
@@ -11,13 +11,14 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
-import { AudioModule, RecordingPresets, useAudioRecorder } from "expo-audio";
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from "expo-audio";
 
 import { useSession } from "@/features/auth/hooks";
 import { createPost, uploadPostMedia, type PendingMedia } from "@/features/council/api";
 import { mapCouncilError } from "@/features/council/errors";
 import { useInvalidateCouncil } from "@/features/council/hooks";
 import { postContentSchema } from "@/features/council/schemas";
+import { getCouncilMediaMaxBytes, MAX_COUNCIL_MEDIA_DURATION_SECONDS, MAX_COUNCIL_MEDIA_ITEMS, resolveCouncilMediaMimeType } from "@/features/council/media";
 import { useMyFamily } from "@/features/family/hooks";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -46,6 +47,8 @@ export default function NewPostScreen() {
   const [elapsed, setElapsed] = useState(0);
 
   const recorder = useAudioRecorder(RECORD_OPTIONS);
+  const recorderState = useAudioRecorderState(recorder);
+  const recordingStarted = useRef(false);
 
   useEffect(() => {
     if (!recording) return;

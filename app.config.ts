@@ -1,6 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 
 const config: ExpoConfig = {
+  owner: "Brahim_kh",
   name: "FAMILY CARE OS",
   slug: "family-care-os",
   version: "0.1.0",
@@ -47,6 +48,11 @@ const config: ExpoConfig = {
   web: {
     bundler: "metro",
     favicon: "./assets/favicon.png",
+  },
+  extra: {
+    eas: {
+      projectId: "ec995f32-d244-458f-ad75-efd796c8a317",
+    },
   },
 };
 

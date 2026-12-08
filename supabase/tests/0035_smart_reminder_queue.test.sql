@@ -149,7 +149,7 @@ select is(
 select ok(
   (select bool_and(
      recipient_id = 'a0350000-0000-4000-8000-000000000001'::uuid
-     and jsonb_object_length(payload) = 2
+     and (select count(*) from jsonb_object_keys(payload)) = 2
      and payload ? 'source_id'
      and payload ? 'schedule_id'
    )

@@ -10,7 +10,7 @@ export function mapCouncilError(error: unknown): StringKey {
   if (/post_media_duration_limit_exceeded/i.test(message)) return "council.error.mediaDuration";
   if (/post_media_size_limit_exceeded/i.test(message)) return "council.error.mediaSize";
   if (/post_media_mime_type_invalid/i.test(message)) return "council.error.mediaFormat";
-  if (/mime|allowed|unsupported|too large|payload|file size/i.test(message)) {
+  if (/mime|allowed|unsupported|too large|payload|file size|row-level security policy.*objects/i.test(message)) {
     return "council.error.media";
   }
   return "common.error";

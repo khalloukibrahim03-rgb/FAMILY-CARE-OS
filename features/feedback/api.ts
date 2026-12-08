@@ -7,7 +7,14 @@ export async function submitAnonymousFeedback(input:
   const { data, error } = await supabase.functions.invoke("submit-anonymous-feedback", {
     body: input,
   });
-  if (error) throw error;
+  if (error) {
+    const response = (error as { context?: Response }).context;
+    if (response) {
+      const payload = await response.clone().json().catch(() => null) as { error?: string } | null;
+      if (payload?.error) throw new Error(payload.error);
+    }
+    throw error;
+  }
   if (data?.error) throw new Error(String(data.error));
 }
 

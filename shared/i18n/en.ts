@@ -552,6 +552,20 @@ export const en = {
   "settings.notificationsSaved": "Notification preferences saved.",
   "dashboard.tasksLoadError": "We couldn’t refresh family tasks. The preview may be out of date.",
   "dashboard.newsLoadError": "We couldn’t refresh Family Council updates. The preview may be out of date.",
+  "calendar.view.agenda": "Agenda",
+  "calendar.view.day": "Day",
+  "calendar.view.week": "Week",
+  "calendar.view.month": "Month",
+  "calendar.previous": "Previous",
+  "calendar.next": "Next",
+  "calendar.dayEmpty": "No family events on this day.",
+  "calendar.weekday.mon": "Mon",
+  "calendar.weekday.tue": "Tue",
+  "calendar.weekday.wed": "Wed",
+  "calendar.weekday.thu": "Thu",
+  "calendar.weekday.fri": "Fri",
+  "calendar.weekday.sat": "Sat",
+  "calendar.weekday.sun": "Sun",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

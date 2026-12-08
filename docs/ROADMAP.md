@@ -15,7 +15,7 @@ This document distinguishes **code present** from **verified product readiness**
 | Tasks and care requests | Core creation, assignment, claim and completion code exists | Validate recurrence, reassignment, concurrency, ownership and family isolation |
 | Medications and appointments | Core screens and data flows exist | Full create/edit/delete, timezone, reminder scheduling, dose confirmation and permission tests remain |
 | Smart notifications | In-app inbox and server-side reminder queue/processor exist | Push/email delivery is not active. Verify cron execution, deduplication, quiet hours, retry behavior and recipient isolation |
-| Memory Vault | Text memories and private photo upload code exist | PR #21 photo upload/storage tests passed; validate full mobile flow, signed URL expiry, deletion and family isolation. Video/audio are not confirmed as complete |
+| Memory Vault | Private photo, video and voice-memory upload/playback code exists; server-side MIME/size limits and family-tenant guards are in migrations 0045–0046 | Validate native recording/playback, signed URL expiry, deletion, revoked-member access and family isolation end-to-end |
 | Family Calendar | Agenda, day, week and month views; Monday-first month grid, selected-day event list, timezone-aware appointments and yearly recurring events | Automated date/navigation tests pass; validate create/edit/delete, family timezone boundaries, recurrence and permissions end-to-end |
 | Feedback Center | Authenticated general feedback, feature requests, bug reports, ratings and submission history exist | Anonymous submissions are not implemented. Authenticated rate limits and admin triage require end-to-end validation |
 | Subscriptions | Plan and subscription foundations exist | Checkout and payment processing are disabled; no paid launch readiness is claimed |
@@ -26,7 +26,7 @@ This document distinguishes **code present** from **verified product readiness**
 ## Verified repository and hosted-database facts
 
 - The hosted Supabase project currently records migrations through `0039`; migration `0023` is absent by design.
-- The repository contains migrations `0040`–`0044`, which are **not recorded as applied** on the hosted project at the last live check.
+- The repository contains migrations `0040`–`0046`, which are **not recorded as applied** on the hosted project at the last live check. Migrations `0045`–`0046` add media upload and family-memory tenant protections.
 - Do not apply these migrations blindly or mark them as applied to silence the difference. Review their dependency order, test against a disposable database, take a backup, and prepare a rollback/recovery plan first.
 - The current Feedback UI and API submit authenticated records with a user ID. Migration `0042` deliberately rejects unauthenticated inserts. Anonymous feedback therefore remains unavailable.
 - The calendar route now provides agenda, day, week and month views with a Monday-first month grid; full real-account validation of create/edit/delete, recurrence, timezone and permissions remains.
@@ -36,7 +36,7 @@ This document distinguishes **code present** from **verified product readiness**
 
 ## Work remaining before a controlled family pilot
 
-1. **Database alignment:** review and test migrations `0040`–`0044`; verify schema compatibility; back up the hosted project; apply only after explicit approval and a documented recovery plan.
+1. **Database alignment:** review and test migrations `0040`–`0046`; verify schema compatibility; back up the hosted project; apply only after explicit approval and a documented recovery plan.
 2. **Core journey QA:** execute signup/recovery, create family, invite/join, Parent Home check-in/share/help, Family Council, tasks, medication, appointment, memory upload, calendar and feedback flows with at least two isolated family accounts.
 3. **Security and accessibility:** test RLS and Storage isolation across families and roles; verify parent-friendly touch targets, screen-reader labels, contrast, keyboard behavior and failure states.
 4. **Operational readiness:** verify reminder processor/cron and admin access; test account export/deletion using disposable accounts; configure production Auth URLs, secrets, monitoring and backups.

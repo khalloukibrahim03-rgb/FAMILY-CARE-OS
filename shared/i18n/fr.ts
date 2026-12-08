@@ -255,4 +255,7 @@ export const frStrings: Partial<Dictionary> = {
   "feedback.historyRetry": "Réessayer",
   "notifications.loadError": "Impossible de charger les notifications familiales. Vos rappels n’ont pas été modifiés.",
   "notifications.retry": "Réessayer",
+  "common.retry": "Réessayer",
+  "memories.loadError": "Impossible de charger les souvenirs familiaux. Aucun souvenir n’a été modifié.",
+  "calendar.loadError": "Impossible de charger tous les éléments du calendrier familial. Aucun événement n’a été modifié.",
 };

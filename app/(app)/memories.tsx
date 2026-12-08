@@ -34,9 +34,14 @@ export default function MemoriesScreen() {
     <AppText color="textSecondary" tKey="memories.subtitle" />
     <View style={styles.note}><AppText color="textSecondary" tKey="memories.textOnlyNote" /></View>
     <Button title={t("memories.new")} onPress={() => router.push("/memories-new")} />
-    {error || query.isError ? <AppText color="danger" tKey="common.error" /> : null}
+    {error ? <AppText color="danger" tKey="common.error" /> : null}
     {query.isPending ? <><Skeleton height={110} /><Skeleton height={110} /></> :
-      !query.data?.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="memories.empty" /></View> :
+      query.isError ? (
+        <View style={styles.empty}>
+          <AppText color="danger" tKey="memories.loadError" />
+          <Button title={t("common.retry")} variant="secondary" onPress={() => void query.refetch()} loading={query.isFetching} />
+        </View>
+      ) : !query.data?.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="memories.empty" /></View> :
       query.data.map(item => <View key={item.id} style={styles.card}>
         {item.imageUrl ? (
           <Image source={{ uri: item.imageUrl }} accessibilityLabel={item.title} resizeMode="cover" style={styles.memoryImage} />

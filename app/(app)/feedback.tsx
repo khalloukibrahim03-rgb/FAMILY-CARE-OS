@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -8,6 +8,7 @@ import { useMyFeedbackSubmissions } from "@/features/feedback/hooks";
 import {
   mapFeedbackError,
   submitAppRating,
+  submitAnonymousFeedback,
   submitBugReport,
   submitFeatureRequest,
   submitGeneralFeedback,
@@ -45,9 +46,15 @@ export default function FeedbackScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<StringKey | null>(null);
   const [success, setSuccess] = useState(false);
+  const [anonymous, setAnonymous] = useState(!userId);
+
+  useEffect(() => {
+    if (!userId) setAnonymous(true);
+  }, [userId]);
 
   async function submit() {
-    if (!userId || busy) return;
+    const submitAnonymously = anonymous && kind !== "rating";
+    if ((!userId && !submitAnonymously) || busy) return;
     setError(null);
     setSuccess(false);
 

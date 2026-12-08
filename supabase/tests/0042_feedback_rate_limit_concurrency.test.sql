@@ -19,6 +19,9 @@ create temporary table feedback_concurrency_fixture (
   second_message text not null
 ) on commit drop;
 
+-- Supabase CLI's isolated local database uses the documented default
+-- postgres password. This credential is local-test-only and is never used
+-- against the hosted project.
 insert into feedback_concurrency_fixture
 values (
   gen_random_uuid(),

@@ -5,6 +5,7 @@
 -- fail the rolling-window limit instead of slipping through.
 begin;
 select * from no_plan();
+set local search_path = public, extensions;
 
 -- dblink provides independent server sessions; a single pgTAP transaction
 -- cannot reproduce a cross-session advisory-lock race.
@@ -24,7 +25,7 @@ values (
 );
 
 select is(
-  extensions.dblink_connect(
+  dblink_connect(
     'feedback_rate_first',
     'dbname=' || current_database() || ' application_name=feedback_rate_first'
   ),
@@ -33,7 +34,7 @@ select is(
 );
 
 select is(
-  extensions.dblink_connect(
+  dblink_connect(
     'feedback_rate_second',
     'dbname=' || current_database() || ' application_name=feedback_rate_second'
   ),
@@ -43,7 +44,7 @@ select is(
 
 -- All setup is committed on the independent session so both concurrent
 -- transactions can see the same user and the nine existing submissions.
-select extensions.dblink_exec(
+select dblink_exec(
   'feedback_rate_first',
   format(
     'insert into auth.users (id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at) values (%L::uuid, %L, %L, %L, %L, now(), now(), now())',
@@ -55,7 +56,7 @@ select extensions.dblink_exec(
   )
 );
 
-select extensions.dblink_exec(
+select dblink_exec(
   'feedback_rate_first',
   format(
     'insert into public.feedback (user_id, message) select %L::uuid, %L || n::text from generate_series(1, 9) as n',
@@ -75,11 +76,11 @@ select is(
 -- Begin both transactions and establish the same authenticated identity.
 -- The first successful insert retains its transaction-scoped advisory lock
 -- until explicitly committed below.
-select extensions.dblink_exec('feedback_rate_first', 'begin');
-select extensions.dblink_exec('feedback_rate_second', 'begin');
+select dblink_exec('feedback_rate_first', 'begin');
+select dblink_exec('feedback_rate_second', 'begin');
 
-select extensions.dblink_exec('feedback_rate_first', 'set local role authenticated');
-select extensions.dblink_exec(
+select dblink_exec('feedback_rate_first', 'set local role authenticated');
+select dblink_exec(
   'feedback_rate_first',
   format(
     'set local request.jwt.claim.sub = %L',
@@ -87,8 +88,8 @@ select extensions.dblink_exec(
   )
 );
 
-select extensions.dblink_exec('feedback_rate_second', 'set local role authenticated');
-select extensions.dblink_exec(
+select dblink_exec('feedback_rate_second', 'set local role authenticated');
+select dblink_exec(
   'feedback_rate_second',
   format(
     'set local request.jwt.claim.sub = %L',
@@ -97,7 +98,7 @@ select extensions.dblink_exec(
 );
 
 select is(
-  extensions.dblink_send_query(
+  dblink_send_query(
     'feedback_rate_first',
     format(
       'insert into public.feedback (user_id, message) values (%L::uuid, %L) returning message',
@@ -111,13 +112,13 @@ select is(
 
 select is(
   (select count(*)::int
-   from extensions.dblink_get_result('feedback_rate_first') as result(message text)),
+   from dblink_get_result('feedback_rate_first') as result(message text)),
   1,
   'first insert succeeds and holds the per-user transaction advisory lock'
 );
 
 select is(
-  extensions.dblink_send_query(
+  dblink_send_query(
     'feedback_rate_second',
     format(
       'insert into public.feedback (user_id, message) values (%L::uuid, %L) returning message',
@@ -170,22 +171,22 @@ select ok(
 
 -- Releasing the first transaction makes its tenth row visible. The waiting
 -- transaction then acquires the same advisory lock and must reject its row.
-select extensions.dblink_exec('feedback_rate_first', 'commit');
+select dblink_exec('feedback_rate_first', 'commit');
 
 select is(
   (select count(*)::int
-   from extensions.dblink_get_result('feedback_rate_second', false) as result(message text)),
+   from dblink_get_result('feedback_rate_second', false) as result(message text)),
   0,
   'second concurrent insert returns no row because the rate limit rejects it'
 );
 
 select like(
-  extensions.dblink_error_message('feedback_rate_second'),
+  dblink_error_message('feedback_rate_second'),
   '%feedback_rate_limit_exceeded%',
   'second concurrent insert fails with the expected rolling-window limit error'
 );
 
-select extensions.dblink_exec('feedback_rate_second', 'rollback');
+select dblink_exec('feedback_rate_second', 'rollback');
 
 select is(
   (select count(*)::int
@@ -206,10 +207,10 @@ select is(
 
 -- Disconnect commits/rollbacks are explicit above. Remove committed fixtures
 -- before returning control to the pgTAP transaction.
-select extensions.dblink_disconnect('feedback_rate_first');
-select extensions.dblink_disconnect('feedback_rate_second');
+select dblink_disconnect('feedback_rate_first');
+select dblink_disconnect('feedback_rate_second');
 
-select extensions.dblink_exec(
+select dblink_exec(
   'feedback_rate_first',
   'select 1'
 );

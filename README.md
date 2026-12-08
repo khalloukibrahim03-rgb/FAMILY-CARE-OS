@@ -2,35 +2,45 @@
 
 **Closer Families. Better Care. Stronger Connections.**
 
-A private digital family ecosystem that connects parents with their children and relatives, and coordinates everyday family responsibilities quietly in the background. Not a hospital app. Not a surveillance app. A digital family home.
+FAMILY CARE OS is a private digital family home for coordinating everyday family life. It is not a hospital app, an emergency-response service, or a surveillance product.
 
-## Current baseline
+## Launch scope
 
-The work completed through the account-lifecycle/security-hardening milestone is now merged into `main`.
+The initial release is intended to be a **free, invite-only beta**. Core family coordination is not paywalled. Payments, paid AI services, and external push/email delivery remain disabled until the product owner explicitly approves a later, funded phase.
 
-| Area | Current status |
-|---|---|
-| Architecture, Expo app, authentication and onboarding | Implemented |
-| Families, invitations, roles and permissions | Implemented |
-| Family Council, Parent Home, feed and coordination | Implemented |
-| Medications and appointments | Implemented |
-| In-app notifications and scheduled reminder queue | Implemented; push/email delivery remains disabled |
-| Account export and deletion workflows | Implemented; real-account end-to-end validation remains |
-| Database security | Migrations 0001–0039 applied to the connected Supabase project; RLS and tenant-isolation tests included |
-| Feedback screen | Present; end-to-end abuse/rate-limit review remains |
-| Memory Vault and family calendar UI | Implemented in PR #11; pending merge and real-account validation |
-| Admin panel and store release preparation | Not yet complete |
+| Area | Implementation status | Release gate |
+|---|---|---|
+| Authentication and onboarding | Present | Verify sign-up, email verification, sign-in/out and recovery on real devices |
+| Families, invitations, roles and permissions | Present | Verify invite lifecycle and cross-family isolation with independent accounts |
+| Parent Home and Family Council | Present | Verify check-in, sharing, help requests, posts and permissions |
+| Family dashboard and tasks | Present | Verify assignment, claiming, completion and concurrent updates |
+| Medications and appointments | Present | Verify CRUD, time zones, reminders and access boundaries |
+| In-app notifications and reminder queue | Present | Verify scheduling, deduplication, quiet hours and recipient isolation |
+| Memory Vault and family calendar | Present (PR #11 merged) | Verify private media lifecycle, calendar recurrence and time-zone boundaries |
+| Feedback center | Present | Authenticated feedback path needs end-to-end abuse/rate-limit validation; anonymous server path depends on migration 0048 and Edge Function deployment |
+| Account export and deletion | Present; Edge Functions deployed | Verify with disposable accounts and isolated test media |
+| Admin dashboard | Present | Verify admin authorization and operational workflows |
+| Payments and external delivery | Disabled by design | Remain disabled for the free beta |
 
-The Memory Vault and family calendar implementation is currently on draft PR #11 and is not yet part of `main`. This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
+Code presence is not proof that every user journey is production-ready. See [the closed-beta release checklist](docs/CLOSED-BETA-RELEASE-READINESS.md) and [the roadmap](docs/ROADMAP.md) for verified evidence and blockers.
 
-## Quickstart
+## Current backend state
+
+- Connected Supabase project: `nazpagmkoayxpuiqdsov`.
+- Hosted migration history was last verified through `0039` (migration `0023` is intentionally absent).
+- Repository migrations `0040`–`0048` passed a staged local rehearsal: all nine applied individually in order, with the cumulative pgTAP suite passing after each; final result was 30 files and 299 assertions.
+- **Migrations `0040`–`0048` have not been applied to the hosted project.** Do not deploy the latest schema-dependent code until the owner has reviewed the dry run, verified a restorable backup and explicitly approved the production migration.
+- Hosted Edge Functions include `export-account` and `delete-account`. The anonymous feedback Edge Function is not deployed.
+- Do not put a Supabase secret/service-role key or database password in the app, client environment, or repository.
+
+## Local development
 
 Requires Node.js 24 and npm.
 
 ```bash
 npm ci
 cp .env.example .env
-# Verify EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.
+# Confirm the public Supabase URL and publishable/anon key.
 npm run typecheck
 npm test -- --ci
 npm run export:web
@@ -44,32 +54,42 @@ npx supabase start
 npx supabase test db
 ```
 
-## Environment
+## Android beta build
 
-The client requires:
+EAS build profiles are provided in `eas.json`.
+
+1. Sign in to your Expo account and link this repository to the intended Expo project (`npx eas-cli@latest init`). Confirm the Android application identifier before creating a build.
+2. Configure the public Supabase environment values in the EAS build environment. Never add a service-role key.
+3. Build an installable internal-test APK:
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
+4. Install the resulting APK on physical Android devices and complete the beta smoke-test checklist before inviting families.
+5. A store-distribution Android App Bundle can be built later with:
+
+```bash
+npx eas-cli@latest build --platform android --profile production
+```
+
+An EAS build is not itself a store publication. Store accounts, listing materials, privacy disclosures, and review are separate steps. Check current EAS free-tier limits before starting cloud builds; this project assumes a zero-dollar budget and does not authorize paid usage.
+
+## Environment
 
 | Variable | Meaning |
 |---|---|
 | `EXPO_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable key (legacy anon key is accepted) |
 
-Never put a Supabase secret/service-role key or database password in the app, `.env.example`, or any client-exposed variable.
+All `EXPO_PUBLIC_*` values are shipped to the client and must be treated as public. Never expose a secret/service-role key or database password.
 
-## Connected backend
-
-The development baseline is connected to Supabase project `nazpagmkoayxpuiqdsov`. Migrations through `0039` are recorded as applied. The `delete-account` and `export-account` Edge Functions are deployed and require JWT verification.
-
-For a fresh environment, read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before applying migrations or deploying functions. Do not blindly replay migrations against the already-migrated hosted project.
-
-## Quality gates
-
-GitHub Actions runs TypeScript checks, unit tests, web-export smoke tests, and Edge Function typechecks. The isolated Supabase pgTAP workflow runs on database-related pull requests and on pushes to `main`.
-
-## Product principles
+## Product and privacy principles
 
 1. Parents stay independent and respected—never monitored.
 2. Family data is private per family; Postgres RLS is the enforcement layer.
-3. A missed check-in is a prompt, never proof of an emergency.
-4. Essential family communication is never paywalled.
-5. Payments remain disabled until the product owner explicitly enables them.
-6. Do not claim HIPAA compliance.
+3. A missed check-in is a prompt for family follow-up, never proof of an emergency.
+4. Essential family communication remains free.
+5. Payments and paid external services remain disabled until explicitly approved and funded.
+6. No GPS, camera, or microphone surveillance. Microphone access is only for a user-initiated voice-memory recording.
+7. Do not claim HIPAA compliance.

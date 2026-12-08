@@ -32,7 +32,7 @@ export function resolveCouncilMediaMimeType(
 ): string | null {
   const supported = SUPPORTED[mediaType];
   const supplied = mimeType?.trim().toLowerCase();
-  if (supplied) return Object.hasOwn(supported, supplied) ? supplied : null;
+  if (supplied) return Object.prototype.hasOwnProperty.call(supported, supplied) ? supplied : null;
   const extension = fileName?.split(".").pop()?.toLowerCase();
   if (!extension) return null;
   return Object.entries(supported).find(([, ext]) => ext === extension)?.[0] ?? null;

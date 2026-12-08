@@ -121,7 +121,7 @@ export default function FeedbackScreen() {
     }
     setBusy(true);
     try {
-      await submitAppRating({ userId, rating: parsed.data.rating, comment: parsed.data.comment });
+      await submitAppRating({ userId: userId as string, rating: parsed.data.rating, comment: parsed.data.comment });
       setSuccess(true);
       setMessage("");
       refreshHistory();
@@ -195,15 +195,38 @@ export default function FeedbackScreen() {
           textAlignVertical="top"
           style={styles.message}
         />
-        <AppText variant="caption" color="textSecondary" tKey="feedback.privacyNote" />
+        {kind !== "rating" ? (
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: anonymous }}
+            onPress={() => setAnonymous((value) => !value)}
+            style={styles.anonymousToggle}
+          >
+            <AppText variant="bodyStrong" color={anonymous ? "forest" : "textSecondary"}>
+              {t("feedback.anonymousToggle")}
+            </AppText>
+            <AppText variant="caption" color="textSecondary">
+              {t(anonymous ? "feedback.anonymousEnabled" : "feedback.anonymousDisabled")}
+            </AppText>
+          </Pressable>
+        ) : null}
+        <AppText variant="caption" color="textSecondary" tKey={
+          anonymous && kind !== "rating" ? "feedback.anonymousPrivacyNote" : "feedback.privacyNote"
+        } />
         {error ? <AppText color="danger" accessibilityLiveRegion="polite">{t(error)}</AppText> : null}
         {success ? <AppText color="forest" accessibilityLiveRegion="polite" tKey="feedback.success" /> : null}
-        {!userId ? <AppText color="danger" tKey="feedback.signInRequired" /> : null}
-        <Button title={t("feedback.submit")} loading={busy} disabled={!userId || busy} onPress={() => void submit()} />
+        {(!userId && (kind === "rating" || !anonymous)) ? (
+          <AppText color="danger" tKey="feedback.signInRequired" />
+        ) : null}
+        <Button title={t("feedback.submit")} loading={busy}
+          disabled={(!userId && (kind === "rating" || !anonymous)) || busy}
+          onPress={() => void submit()} />
 
         <View style={styles.history}>
           <AppText variant="heading" tKey="feedback.mySubmissions" />
-          {history.isPending ? (
+          {!userId ? (
+            <AppText color="textSecondary" tKey="feedback.anonymousHistoryNote" />
+          ) : history.isPending ? (
             <AppText color="textSecondary" tKey="common.loading" />
           ) : history.isError ? (
             <View>

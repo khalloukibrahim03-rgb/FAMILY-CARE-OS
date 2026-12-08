@@ -60,3 +60,6 @@ export function resolveMemoryPhotoMimeType(
 ): string | null {
   return resolveMemoryMediaMimeType("photo", mimeType, fileName);
 }
+
+export const MEMORY_SIGNED_URL_TTL_SECONDS = 15 * 60;
+export const MEMORY_SIGNED_URL_REFRESH_INTERVAL_MS = 10 * 60 * 1000;

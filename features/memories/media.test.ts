@@ -5,6 +5,8 @@ import {
   MAX_MEMORY_PHOTO_BYTES,
   MAX_MEMORY_VIDEO_BYTES,
   MAX_MEMORY_VIDEO_DURATION_SECONDS,
+  MEMORY_SIGNED_URL_REFRESH_INTERVAL_MS,
+  MEMORY_SIGNED_URL_TTL_SECONDS,
   resolveMemoryMediaExtension,
   resolveMemoryMediaMimeType,
   resolveMemoryPhotoMimeType,
@@ -56,5 +58,7 @@ describe("memory media validation helpers", () => {
     expect(MAX_MEMORY_AUDIO_BYTES).toBe(15 * 1024 * 1024);
     expect(MAX_MEMORY_AUDIO_DURATION_SECONDS).toBe(120);
     expect(MAX_MEMORY_VIDEO_DURATION_SECONDS).toBe(120);
+    expect(MEMORY_SIGNED_URL_TTL_SECONDS).toBe(900);
+    expect(MEMORY_SIGNED_URL_REFRESH_INTERVAL_MS).toBe(600000);
   });
 });

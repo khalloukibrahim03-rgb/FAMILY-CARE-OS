@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "@/features/auth/hooks";
 import { fetchFamilyEvents, fetchMemories } from "./api";
+import { MEMORY_SIGNED_URL_REFRESH_INTERVAL_MS } from "./media";
 
 export function useMemories(familyId: string | undefined) {
   const { session } = useSession();
@@ -9,7 +10,7 @@ export function useMemories(familyId: string | undefined) {
     queryFn: () => fetchMemories(familyId as string),
     enabled: !!familyId && !!session,
     staleTime: 15_000,
-    refetchInterval: 55 * 60_000,
+    refetchInterval: MEMORY_SIGNED_URL_REFRESH_INTERVAL_MS,
   });
 }
 

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Linking } from "react-native";
+import { AppState, Linking, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { handleRecoveryUrl } from "@/features/auth/api";
@@ -10,6 +10,16 @@ import { getDeepLinkQueryParam, getDeepLinkRoute } from "@/features/auth/deepLin
 import { SessionProvider } from "@/features/auth/hooks";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { theme } from "@/shared/theme";
+
+if (Platform.OS !== "web") {
+  focusManager.setFocused(AppState.currentState === "active");
+  focusManager.setEventListener((handleFocus) => {
+    const subscription = AppState.addEventListener("change", state => {
+      handleFocus(state === "active");
+    });
+    return () => subscription.remove();
+  });
+}
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 2, staleTime: 30_000 } },

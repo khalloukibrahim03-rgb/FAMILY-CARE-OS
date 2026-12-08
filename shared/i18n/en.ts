@@ -585,6 +585,7 @@ export const en = {
   "council.error.mediaSize": "This file is larger than the allowed limit.",
   "council.error.mediaDuration": "Videos and voice notes must be two minutes or shorter.",
   "council.error.mediaPermission": "Allow microphone access to record a voice note.",
+  "council.error.cleanup": "The post could not be fully rolled back after an upload error. Refresh the Council before trying again.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

@@ -112,36 +112,68 @@ export default function NewPostScreen() {
 
   async function startRecording() {
     setErrorKey(null);
-    const permission = await AudioModule.requestRecordingPermissionsAsync();
-    if (!permission.granted) {
-      setErrorKey("council.error.media");
+    if (media.length >= MAX_COUNCIL_MEDIA_ITEMS) {
+      setErrorKey("council.error.mediaLimit");
       return;
     }
-    setElapsed(0);
-    await recorder.prepareToRecordAsync();
-    recorder.record();
-    setRecording(true);
+    try {
+      const permission = await AudioModule.requestRecordingPermissionsAsync();
+      if (!permission.granted) {
+        setErrorKey("council.error.mediaPermission");
+        return;
+      }
+      setElapsed(0);
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record({ forDuration: MAX_COUNCIL_MEDIA_DURATION_SECONDS });
+      setRecording(true);
+    } catch {
+      setErrorKey("council.error.media");
+      setRecording(false);
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    }
   }
 
   async function stopRecording() {
     try {
       await recorder.stop();
-      const uri = recorder.uri;
-      if (uri) {
-        setMedia((prev) => [
-          ...prev,
-          {
-            uri,
-            mimeType: "audio/m4a",
-            mediaType: "audio",
-            durationSeconds: elapsed,
-          },
-        ]);
-      }
-    } finally {
       setRecording(false);
+    } catch {
+      setErrorKey("council.error.media");
+      setRecording(false);
+      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
     }
   }
+
+  useEffect(() => {
+    if (recorderState.isRecording) {
+      recordingStarted.current = true;
+      return;
+    }
+    if (recordingStarted.current && recorder.uri) {
+      recordingStarted.current = false;
+      const mimeType = Platform.OS === "web" ? "audio/webm" : "audio/m4a";
+      setMedia((prev) => {
+        if (prev.length >= MAX_COUNCIL_MEDIA_ITEMS) return prev;
+        return [...prev, {
+          uri: recorder.uri as string,
+          mimeType,
+          mediaType: "audio",
+          durationSeconds: Math.min(elapsed, MAX_COUNCIL_MEDIA_DURATION_SECONDS),
+          fileSize: null,
+        }];
+      });
+      setRecording(false);
+      void setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    }
+  }, [elapsed, recorder, recorderState.isRecording, recorder.uri]);
+
+  useEffect(() => () => {
+    if (recorder.isRecording) {
+      void recorder.stop();
+      void setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    }
+  }, [recorder]);
 
   function removeMedia(index: number) {
     setMedia((prev) => prev.filter((_, i) => i !== index));

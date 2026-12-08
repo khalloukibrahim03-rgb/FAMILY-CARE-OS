@@ -75,7 +75,7 @@ export default function NotificationsScreen() {
           </View>
         </View>
 
-        {unreadCount > 0 ? (
+        {!query.isError && unreadCount > 0 ? (
           <Button
             title={t("notifications.markAllRead")}
             size="md"

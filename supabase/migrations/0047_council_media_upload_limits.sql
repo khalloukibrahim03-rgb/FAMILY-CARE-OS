@@ -69,6 +69,7 @@ create policy family_media_insert
       where pm.storage_path = name
         and pm.family_id::text = (storage.foldername(name))[1]
         and pm.post_id::text = (storage.foldername(name))[2]
+        and app.is_family_member(p.family_id)
         and (p.author_id = auth.uid() or app.is_family_admin(p.family_id))
         and pm.mime_type = coalesce(metadata->>'mimetype', '')
         and case

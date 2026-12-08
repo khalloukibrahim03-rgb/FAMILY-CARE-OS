@@ -25,18 +25,19 @@
 
 ## Database hardening
 
-Repository migrations `0019`–`0046` add layered protections, including:
+Repository migrations `0019`–`0047` add layered protections, including:
 
 - Care-request transition and claimant validation; immutable notification identity and recipient-only read state.
 - Single-owner invariants, safe family deletion locking, immutable family tenant anchors, and active-membership checks.
 - Parent/child family consistency for family-scoped records and media authorization tied to the owning records.
 - Private memory photo/video/audio Storage uploads with per-media MIME/size limits; family-memory updates/deletes require active membership, and family identity, creator, media type and linked object path are guarded against tampering.
+- Family Council uploads are bound to a `post_media` metadata row before Storage upload; MIME type must match the declared media type, with server-enforced image/video/audio size limits and a six-attachment cap.
 - Audit data minimization: audit entries retain changed field names rather than full row snapshots or sensitive content.
 - Server-only reminder queue with RLS enabled and no client-role access.
 - Authenticated account lifecycle RPC guards, fixed search paths, and explicit execution grants.
 - Relocation of `citext` into the `extensions` schema and refreshed invitation function references.
 
-The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0046` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
+The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0047` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
 
 ## Automated tests
 

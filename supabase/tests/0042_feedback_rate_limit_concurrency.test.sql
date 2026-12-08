@@ -62,6 +62,17 @@ select dblink_exec(
   )
 );
 
+-- Seed the nine rows through the same authenticated trigger path as
+-- production. The auth.users fixture itself is created by the postgres role.
+select dblink_exec('feedback_rate_first', 'begin');
+select dblink_exec('feedback_rate_first', 'set local role authenticated');
+select dblink_exec(
+  'feedback_rate_first',
+  format(
+    'set local request.jwt.claim.sub = %L',
+    (select user_id::text from feedback_concurrency_fixture)
+  )
+);
 select dblink_exec(
   'feedback_rate_first',
   format(
@@ -70,6 +81,7 @@ select dblink_exec(
     'concurrency-seed-'
   )
 );
+select dblink_exec('feedback_rate_first', 'commit');
 
 select is(
   (select count(*)::int

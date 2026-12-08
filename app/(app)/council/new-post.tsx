@@ -57,28 +57,57 @@ export default function NewPostScreen() {
   }, [recording]);
 
   async function pickMedia() {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images", "videos"],
-      allowsMultipleSelection: true,
-      selectionLimit: 6,
-      quality: 0.7,
-    });
-    if (result.canceled) return;
-    setMedia((prev) => [
-      ...prev,
-      ...result.assets.map(
-        (a): PendingMedia => ({
-          uri: a.uri,
-          mimeType:
-            a.mimeType ?? (a.type === "video" ? "video/mp4" : "image/jpeg"),
-          mediaType: a.type === "video" ? "video" : "image",
-          width: a.width ?? null,
-          height: a.height ?? null,
-          durationSeconds: a.duration ?? null,
-          fileName: a.fileName ?? null,
-        }),
-      ),
-    ]);
+    setErrorKey(null);
+    if (media.length >= MAX_COUNCIL_MEDIA_ITEMS) {
+      setErrorKey("council.error.mediaLimit");
+      return;
+    }
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images", "videos"],
+        allowsMultipleSelection: true,
+        selectionLimit: MAX_COUNCIL_MEDIA_ITEMS - media.length,
+        videoMaxDuration: MAX_COUNCIL_MEDIA_DURATION_SECONDS,
+        quality: 0.7,
+      });
+      if (result.canceled) return;
+
+      const additions: PendingMedia[] = [];
+      for (const asset of result.assets) {
+        const mediaType = asset.type === "video" ? "video" : "image";
+        const mimeType = resolveCouncilMediaMimeType(mediaType, asset.mimeType, asset.fileName);
+        if (!mimeType) {
+          setErrorKey("council.error.mediaFormat");
+          return;
+        }
+        if (asset.fileSize != null && asset.fileSize > getCouncilMediaMaxBytes(mediaType)) {
+          setErrorKey("council.error.mediaSize");
+          return;
+        }
+        if (mediaType === "video" && asset.duration != null &&
+          asset.duration > MAX_COUNCIL_MEDIA_DURATION_SECONDS * 1000) {
+          setErrorKey("council.error.mediaDuration");
+          return;
+        }
+        additions.push({
+          uri: asset.uri,
+          mimeType,
+          mediaType,
+          width: asset.width ?? null,
+          height: asset.height ?? null,
+          durationSeconds: asset.duration != null ? Math.round(asset.duration / 1000) : null,
+          fileName: asset.fileName ?? null,
+          fileSize: asset.fileSize ?? null,
+        });
+      }
+      if (media.length + additions.length > MAX_COUNCIL_MEDIA_ITEMS) {
+        setErrorKey("council.error.mediaLimit");
+        return;
+      }
+      setMedia((prev) => [...prev, ...additions]);
+    } catch {
+      setErrorKey("council.error.media");
+    }
   }
 
   async function startRecording() {

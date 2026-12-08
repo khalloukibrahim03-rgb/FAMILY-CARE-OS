@@ -213,9 +213,11 @@ export default function DashboardScreen() {
               ) : null}
               {tasksQuery.isPending && !tasksQuery.data ? (
                 <AppText variant="body" color="textSecondary" tKey="common.loading" />
-              ) : tasksQuery.data ? openTasks.length === 0 ? (
-                tasksQuery.isError ? null : <AppText variant="body" color="textSecondary" tKey="dashboard.noTasks" />
-              ) : (
+              ) : null}
+              {tasksQuery.data && openTasks.length === 0 && !tasksQuery.isError ? (
+                <AppText variant="body" color="textSecondary" tKey="dashboard.noTasks" />
+              ) : null}
+              {tasksQuery.data && openTasks.length > 0 ? (
                 openTasks.map((task) => {
                   const mine = myOpenTasks.some((mt) => mt.id === task.id);
                   return (
@@ -256,9 +258,11 @@ export default function DashboardScreen() {
               ) : null}
               {feed.isPending && !feed.data ? (
                 <AppText variant="body" color="textSecondary" tKey="common.loading" />
-              ) : feed.data ? latestPosts.length === 0 ? (
-                feed.isError ? null : <AppText variant="body" color="textSecondary" tKey="council.empty" />
-              ) : (
+              ) : null}
+              {feed.data && latestPosts.length === 0 && !feed.isError ? (
+                <AppText variant="body" color="textSecondary" tKey="council.empty" />
+              ) : null}
+              {feed.data && latestPosts.length > 0 ? (
                 latestPosts.map((post) => (
                   <View key={post.id} style={styles.rowItem}>
                     <View style={styles.rowText}>

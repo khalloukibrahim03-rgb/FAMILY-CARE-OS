@@ -181,7 +181,7 @@ export async function upsertNotificationPrefs(input: {
   const { error } = await supabase.from("notification_preferences").upsert({
     user_id: input.userId,
     family_id: input.familyId,
-    prefs: input.prefs as unknown as Json,
+    prefs: input.prefs as unknown as NonNullable<Json>,
   });
   if (error) throw error;
 }

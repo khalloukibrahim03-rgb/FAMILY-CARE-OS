@@ -545,6 +545,11 @@ export const en = {
   "common.retry": "Try again",
   "memories.loadError": "We couldn’t load your family memories. No memories have been changed.",
   "calendar.loadError": "We couldn’t load all family calendar items. Your events have not been changed.",
+  "settings.notificationsTitle": "Notification preferences",
+  "settings.notificationsNote": "In-app reminders appear in your notification inbox. Push and email delivery are not active yet; your choices will be used when those providers are configured.",
+  "settings.notificationsLoadError": "We couldn’t load your notification preferences.",
+  "settings.notificationsSaveError": "Your notification preferences could not be saved. Please try again.",
+  "settings.notificationsSaved": "Notification preferences saved.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

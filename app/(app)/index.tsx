@@ -16,7 +16,7 @@ import {
 } from "@/features/care/hooks";
 import { updateCareRequest } from "@/features/care/api";
 import { mapCareError } from "@/features/care/errors";
-import { useInvalidateTasks, useTasks } from "@/features/tasks/hooks";
+import { useInvalidateTasks, useTasksQuery } from "@/features/tasks/hooks";
 import { useFeed } from "@/features/council/hooks";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -44,7 +44,8 @@ export default function DashboardScreen() {
   const requests = useOpenRequests(
     canSeeRequests && familyId ? familyId : undefined,
   );
-  const tasks = useTasks(familyId);
+  const tasksQuery = useTasksQuery(familyId);
+  const tasks = tasksQuery.data ?? [];
   const feed = useFeed(familyId);
   const latestPosts = feed.data ? feed.data.pages.flat().slice(0, 2) : [];
 
@@ -204,8 +205,16 @@ export default function DashboardScreen() {
 
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.tasksToday" />
-              {openTasks.length === 0 ? (
-                <AppText variant="body" color="textSecondary" tKey="dashboard.noTasks" />
+              {tasksQuery.isError ? (
+                <View style={styles.requestFeedback}>
+                  <AppText variant="body" color="danger" tKey="dashboard.tasksLoadError" />
+                  <Button title={t("parent.requestsRetry")} size="md" variant="secondary" onPress={() => void tasksQuery.refetch()} loading={tasksQuery.isFetching} />
+                </View>
+              ) : null}
+              {tasksQuery.isPending && !tasksQuery.data ? (
+                <AppText variant="body" color="textSecondary" tKey="common.loading" />
+              ) : tasksQuery.data ? openTasks.length === 0 ? (
+                tasksQuery.isError ? null : <AppText variant="body" color="textSecondary" tKey="dashboard.noTasks" />
               ) : (
                 openTasks.map((task) => {
                   const mine = myOpenTasks.some((mt) => mt.id === task.id);
@@ -239,8 +248,16 @@ export default function DashboardScreen() {
 
             <View style={styles.card}>
               <AppText variant="heading" tKey="dashboard.news" />
-              {latestPosts.length === 0 ? (
-                <AppText variant="body" color="textSecondary" tKey="council.empty" />
+              {feed.isError ? (
+                <View style={styles.requestFeedback}>
+                  <AppText variant="body" color="danger" tKey="dashboard.newsLoadError" />
+                  <Button title={t("parent.requestsRetry")} size="md" variant="secondary" onPress={() => void feed.refetch()} loading={feed.isFetching} />
+                </View>
+              ) : null}
+              {feed.isPending && !feed.data ? (
+                <AppText variant="body" color="textSecondary" tKey="common.loading" />
+              ) : feed.data ? latestPosts.length === 0 ? (
+                feed.isError ? null : <AppText variant="body" color="textSecondary" tKey="council.empty" />
               ) : (
                 latestPosts.map((post) => (
                   <View key={post.id} style={styles.rowItem}>

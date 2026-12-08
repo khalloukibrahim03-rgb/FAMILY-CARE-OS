@@ -545,6 +545,8 @@ export const en = {
   "common.retry": "Try again",
   "memories.loadError": "We couldn’t load your family memories. No memories have been changed.",
   "calendar.loadError": "We couldn’t load all family calendar items. Your events have not been changed.",
+  "dashboard.tasksLoadError": "We couldn’t refresh family tasks. The preview may be out of date.",
+  "dashboard.newsLoadError": "We couldn’t refresh Family Council updates. The preview may be out of date.",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

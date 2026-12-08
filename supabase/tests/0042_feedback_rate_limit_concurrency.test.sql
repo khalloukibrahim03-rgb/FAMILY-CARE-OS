@@ -200,8 +200,7 @@ select ok(
 select dblink_exec('feedback_rate_first', 'commit');
 
 select throws_ok(
-  $select count(*)::int
-    from dblink_get_result('feedback_rate_second') as result(message text)$,
+  'select count(*)::int from dblink_get_result(''feedback_rate_second'') as result(message text)',
   'P0001',
   'feedback_rate_limit_exceeded',
   'second concurrent insert is rejected by the rolling-window rate limit'

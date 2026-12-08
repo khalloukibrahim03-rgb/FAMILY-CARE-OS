@@ -97,7 +97,9 @@ export default function NewMemoryScreen() {
       if (
         !mimeType ||
         !asset.uri ||
-        (asset.fileSize != null && asset.fileSize > getMaxMemoryMediaBytes(mediaType))
+        (asset.fileSize != null && asset.fileSize > getMaxMemoryMediaBytes(mediaType)) ||
+        (mediaType === "video" && asset.duration != null &&
+          asset.duration > MAX_MEMORY_VIDEO_DURATION_SECONDS * 1000)
       ) {
         setMediaError(true);
         return;

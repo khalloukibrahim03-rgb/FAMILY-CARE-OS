@@ -8,6 +8,10 @@ insert into auth.users (
   'a0470000-0000-4000-8000-000000000001',
   'authenticated', 'authenticated', 'council-media@example.invalid',
   '', now(), now(), now()
+), (
+  'a0470000-0000-4000-8000-000000000002',
+  'authenticated', 'authenticated', 'council-owner@example.invalid',
+  '', now(), now(), now()
 );
 
 insert into public.families (id, name)
@@ -17,6 +21,10 @@ insert into public.family_members (family_id, user_id, role)
 values (
   'a0470000-0000-4000-8000-000000000010',
   'a0470000-0000-4000-8000-000000000001',
+  'owner'
+), (
+  'a0470000-0000-4000-8000-000000000010',
+  'a0470000-0000-4000-8000-000000000002',
   'owner'
 );
 
@@ -48,9 +56,15 @@ values
    'a0470000-0000-4000-8000-000000000010/a0470000-0000-4000-8000-000000000100/voice.webm',
    'audio/webm', 120, 2),
   ('a0470000-0000-4000-8000-000000000104',
+   'a0470000-0000-4000-8000-000000000100',
    'a0470000-0000-4000-8000-000000000010', 'image',
    'a0470000-0000-4000-8000-000000000010/a0470000-0000-4000-8000-000000000100/wrong-mime.jpg',
-   'image/jpeg', null, 3);
+   'image/jpeg', null, 3),
+  ('a0470000-0000-4000-8000-000000000105',
+   'a0470000-0000-4000-8000-000000000100',
+   'a0470000-0000-4000-8000-000000000010', 'image',
+   'a0470000-0000-4000-8000-000000000010/a0470000-0000-4000-8000-000000000100/revoked-member.jpg',
+   'image/jpeg', null, 4);
 
 select throws_ok(
   'insert into public.post_media (post_id, family_id, media_type, storage_path, mime_type) values (''a0470000-0000-4000-8000-000000000100'', ''a0470000-0000-4000-8000-000000000010'', ''image'', ''a0470000-0000-4000-8000-000000000010/a0470000-0000-4000-8000-000000000100/bad.gif'', ''image/gif'')',
@@ -82,7 +96,7 @@ values
   ('a0470000-0000-4000-8000-000000000205', 'a0470000-0000-4000-8000-000000000200',
    'a0470000-0000-4000-8000-000000000010', 'image',
    'a0470000-0000-4000-8000-000000000010/a0470000-0000-4000-8000-000000000200/5.jpg', 'image/jpeg', 4),
-  ('a0470000-0000-4000-8000-000000000206', 'a0470000-0000-4000-8000-000000000010',
+  ('a0470000-0000-4000-8000-000000000206', 'a0470000-0000-4000-8000-000000000200',
    'a0470000-0000-4000-8000-000000000010', 'image',
    'a0470000-0000-4000-8000-000000000010/a0470000-0000-4000-8000-000000000200/6.jpg', 'image/jpeg', 5);
 
@@ -136,6 +150,20 @@ select throws_ok(
 
 select is((select count(*)::int from storage.objects where bucket_id = 'family-media'), 3,
   'only the three authorized council media objects were uploaded');
+
+reset role;
+select set_config('request.jwt.claim.sub', 'a0470000-0000-4000-8000-000000000002', true);
+delete from public.family_members
+where family_id = 'a0470000-0000-4000-8000-000000000010'
+  and user_id = 'a0470000-0000-4000-8000-000000000001';
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'a0470000-0000-4000-8000-000000000001', true);
+select throws_ok(
+  'insert into storage.objects (bucket_id, name, owner, owner_id, metadata) values (''family-media'', ''a0470000-0000-4000-8000-000000000010/a0470000-0000-4000-8000-000000000100/revoked-member.jpg'', ''a0470000-0000-4000-8000-000000000001'', ''a0470000-0000-4000-8000-000000000001'', ''{"mimetype":"image/jpeg","size":1024}''::jsonb)',
+  '42501', 'new row violates row-level security policy for table "objects"',
+  'a former family member cannot upload media to a post after membership is revoked'
+);
 
 reset role;
 select * from finish();

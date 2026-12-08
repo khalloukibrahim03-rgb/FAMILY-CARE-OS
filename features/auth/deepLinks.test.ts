@@ -20,4 +20,15 @@ describe("auth deep links", () => {
     expect(getAuthCallbackParams("familycareos://auth/callback?code=one-time-code"))
       .toEqual({ code: "one-time-code" });
   });
+  it("rejects links using an unregistered scheme or web origin", () => {
+    expect(getDeepLinkRoute("otherscheme://reset-password")).toBe("");
+    expect(getDeepLinkRoute("https://example.com/reset-password")).toBe("");
+    expect(getAuthCallbackParams(
+      "otherscheme://auth/callback#access_token=attacker&refresh_token=attacker",
+    )).toEqual({});
+    expect(getAuthCallbackParams(
+      "https://example.com/auth/callback?code=attacker",
+    )).toEqual({});
+  });
+
 });

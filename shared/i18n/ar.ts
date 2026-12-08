@@ -259,4 +259,6 @@ export const arStrings: Partial<Dictionary> = {
   "common.retry": "حاول مجدداً",
   "memories.loadError": "تعذر تحميل ذكريات العائلة. لم يتم تغيير أي ذكرى.",
   "calendar.loadError": "تعذر تحميل جميع عناصر تقويم العائلة. لم يتم تغيير أي حدث.",
+  "dashboard.tasksLoadError": "تعذر تحديث مهام العائلة. قد تكون المعاينة غير محدثة.",
+  "dashboard.newsLoadError": "تعذر تحديث منشورات مجلس العائلة. قد تكون المعاينة غير محدثة.",
 };

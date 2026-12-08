@@ -5,6 +5,7 @@ import { useMyFamily } from "@/features/family/hooks";
 import { useSession } from "@/features/auth/hooks";
 import { useMemories, useInvalidateFamilySpace } from "@/features/memories/hooks";
 import { deleteMemory } from "@/features/memories/api";
+import { MemoryAudioPreview, MemoryVideoPreview } from "@/features/memories/MemoryMediaPreview";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
@@ -32,7 +33,7 @@ export default function MemoriesScreen() {
     <Button title={t("common.back")} variant="ghost" onPress={() => router.back()} />
     <AppText variant="display" tKey="memories.title" />
     <AppText color="textSecondary" tKey="memories.subtitle" />
-    <View style={styles.note}><AppText color="textSecondary" tKey="memories.textOnlyNote" /></View>
+    <View style={styles.note}><AppText color="textSecondary" tKey="memories.mediaNote" /></View>
     <Button title={t("memories.new")} onPress={() => router.push("/memories-new")} />
     {error ? <AppText color="danger" tKey="common.error" /> : null}
     {query.isPending ? <><Skeleton height={110} /><Skeleton height={110} /></> :
@@ -43,8 +44,14 @@ export default function MemoriesScreen() {
         </View>
       ) : !query.data?.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="memories.empty" /></View> :
       query.data.map(item => <View key={item.id} style={styles.card}>
-        {item.imageUrl ? (
+        {item.mediaType === "photo" && item.imageUrl ? (
           <Image source={{ uri: item.imageUrl }} accessibilityLabel={item.title} resizeMode="cover" style={styles.memoryImage} />
+        ) : null}
+        {item.mediaType === "video" && item.mediaUrl ? (
+          <MemoryVideoPreview uri={item.mediaUrl} />
+        ) : null}
+        {item.mediaType === "audio" && item.mediaUrl ? (
+          <MemoryAudioPreview uri={item.mediaUrl} />
         ) : null}
         <AppText variant="heading">{item.title}</AppText>
         <AppText variant="caption" color="textSecondary">{item.memoryDate}</AppText>

@@ -1,4 +1,5 @@
 import { supabase } from "@/services/supabase/client";
+import { getMaxMemoryMediaBytes, resolveMemoryMediaExtension, type MemoryMediaType } from "./media";
 
 export type FamilyMemory = {
   id: string;
@@ -8,8 +9,9 @@ export type FamilyMemory = {
   memoryDate: string;
   createdBy: string;
   createdAt: string;
-  mediaType: "note" | "photo";
+  mediaType: "note" | MemoryMediaType;
   imageUrl: string | null;
+  mediaUrl: string | null;
 };
 
 export type FamilyEvent = {
@@ -35,14 +37,6 @@ type EventRecord = {
   created_by: string;
 };
 
-const MAX_MEMORY_PHOTO_BYTES = 10 * 1024 * 1024;
-const MEMORY_PHOTO_TYPES: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/heic": "heic",
-};
-
 export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
   const { data, error } = await supabase
     .from("family_memories")
@@ -53,7 +47,7 @@ export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
   if (error) throw error;
 
   const rows = (data ?? []) as unknown as MemoryRecord[];
-  const paths = rows.flatMap((row) => row.media_type === "photo" && row.storage_path ? [row.storage_path] : []);
+  const paths = rows.flatMap((row) => row.media_type !== "note" && row.storage_path ? [row.storage_path] : []);
   const signedUrls: Record<string, string> = {};
 
   if (paths.length > 0) {
@@ -61,7 +55,7 @@ export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
       .from("family-media")
       .createSignedUrls(paths, 3600);
     if (signedError) {
-      console.warn("Some private memory photos could not be signed", signedError);
+      console.warn("Some private memory media could not be signed", signedError);
     }
     for (const entry of signed ?? []) {
       if (entry.path && entry.signedUrl) signedUrls[entry.path] = entry.signedUrl;
@@ -76,8 +70,11 @@ export async function fetchMemories(familyId: string): Promise<FamilyMemory[]> {
     memoryDate: row.memory_date,
     createdBy: row.created_by,
     createdAt: row.created_at,
-    mediaType: row.media_type === "photo" ? "photo" : "note",
+    mediaType: row.media_type === "photo" || row.media_type === "video" || row.media_type === "audio"
+      ? row.media_type
+      : "note",
     imageUrl: row.media_type === "photo" && row.storage_path ? signedUrls[row.storage_path] ?? null : null,
+    mediaUrl: row.media_type !== "note" && row.storage_path ? signedUrls[row.storage_path] ?? null : null,
   }));
 }
 
@@ -92,7 +89,7 @@ export async function createMemory(input: {
   if (error) throw error;
 }
 
-export async function createPhotoMemory(input: {
+export async function createMediaMemory(input: {
   familyId: string;
   userId: string;
   title: string;
@@ -100,24 +97,23 @@ export async function createPhotoMemory(input: {
   memoryDate: string;
   uri: string;
   mimeType: string;
+  mediaType: MemoryMediaType;
 }): Promise<void> {
-  const extension = MEMORY_PHOTO_TYPES[input.mimeType];
-  if (!extension) throw new Error("unsupported_memory_photo_type");
+  const extension = resolveMemoryMediaExtension(input.mediaType, input.mimeType);
+  if (!extension) throw new Error("unsupported_memory_media_type");
 
   const response = await fetch(input.uri);
   const bytes = await response.arrayBuffer();
-  if (bytes.byteLength === 0 || bytes.byteLength > MAX_MEMORY_PHOTO_BYTES) {
-    throw new Error("memory_photo_size_invalid");
+  if (bytes.byteLength === 0 || bytes.byteLength > getMaxMemoryMediaBytes(input.mediaType)) {
+    throw new Error("memory_media_size_invalid");
   }
 
-  // Create the metadata row first. Storage RLS requires a matching row whose
-  // creator and family match the object path before it allows the upload.
   const { data: memory, error: insertError } = await supabase
     .from("family_memories")
     .insert({
       family_id: input.familyId,
       created_by: input.userId,
-      media_type: "photo",
+      media_type: input.mediaType,
       title: input.title.trim(),
       description: input.description.trim(),
       memory_date: input.memoryDate,
@@ -154,10 +150,22 @@ export async function createPhotoMemory(input: {
     if (!cleanupError) {
       await supabase.from("family_memories").delete().eq("id", memory.id);
     } else {
-      console.error("Memory photo upload cleanup needs retry", cleanupError);
+      console.error("Memory media upload cleanup needs retry", cleanupError);
     }
     throw uploadError;
   }
+}
+
+export async function createPhotoMemory(input: {
+  familyId: string;
+  userId: string;
+  title: string;
+  description: string;
+  memoryDate: string;
+  uri: string;
+  mimeType: string;
+}): Promise<void> {
+  return createMediaMemory({ ...input, mediaType: "photo" });
 }
 
 export async function deleteMemory(id: string): Promise<void> {

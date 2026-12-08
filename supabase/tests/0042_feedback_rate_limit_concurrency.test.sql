@@ -27,7 +27,7 @@ values (
 select is(
   dblink_connect(
     'feedback_rate_first',
-    'dbname=' || current_database() || ' application_name=feedback_rate_first'
+    'dbname=' || current_database() || ' user=postgres host=' || split_part(current_setting('unix_socket_directories'), ',', 1) || ' connect_timeout=3 application_name=feedback_rate_first'
   ),
   'OK',
   'first independent database session connects'
@@ -36,7 +36,7 @@ select is(
 select is(
   dblink_connect(
     'feedback_rate_second',
-    'dbname=' || current_database() || ' application_name=feedback_rate_second'
+    'dbname=' || current_database() || ' user=postgres host=' || split_part(current_setting('unix_socket_directories'), ',', 1) || ' connect_timeout=3 application_name=feedback_rate_second'
   ),
   'OK',
   'second independent database session connects'
@@ -115,6 +115,14 @@ select is(
    from dblink_get_result('feedback_rate_first') as result(message text)),
   1,
   'first insert succeeds and holds the per-user transaction advisory lock'
+);
+
+-- Drain the final empty result to return the dblink connection to idle state.
+select is(
+  (select count(*)::int
+   from dblink_get_result('feedback_rate_first') as result(message text)),
+  0,
+  'first asynchronous command is fully drained while its transaction stays open'
 );
 
 select is(

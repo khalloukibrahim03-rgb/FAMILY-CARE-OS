@@ -25,7 +25,7 @@
 
 ## Database hardening
 
-Repository migrations `0019`–`0047` add layered protections, including:
+Repository migrations `0019`–`0048` add layered protections, including:
 
 - Care-request transition and claimant validation; immutable notification identity and recipient-only read state.
 - Single-owner invariants, safe family deletion locking, immutable family tenant anchors, and active-membership checks.
@@ -36,8 +36,9 @@ Repository migrations `0019`–`0047` add layered protections, including:
 - Server-only reminder queue with RLS enabled and no client-role access.
 - Authenticated account lifecycle RPC guards, fixed search paths, and explicit execution grants.
 - Relocation of `citext` into the `extensions` schema and refreshed invitation function references.
+- Migration `0040` removes redundant/unsafe settings policies and duplicate index state; `0041` adds the platform-admin authorization RPC; `0042` hardens feedback ownership and applies a combined authenticated-user rate limit; `0043` adds private memory-media upload policy; `0044` adds aggregate-only admin metrics; `0045` bounds memory video/audio media; `0046` enforces memory tenant integrity; `0047` binds Council uploads to metadata and upload limits; `0048` adds a server-mediated anonymous feedback quota keyed by an HMAC IP hash.
 
-The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0047` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
+The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0048` are newer and have passed the staged local rehearsal, but have **not** been applied to the hosted project. Do not treat the hosted database as aligned with the latest repository schema until the reviewed backup, dry-run, ordered apply and post-apply verification are completed.
 
 ## Automated tests
 
@@ -62,9 +63,9 @@ The Supabase security advisor has reported authenticated-callable `SECURITY DEFI
 
 ## Feedback privacy and abuse controls
 
-- Current general feedback, feature requests, bug reports and ratings are authenticated submissions. The app API supplies the signed-in user ID; RLS and database-side rate limiting are the enforcement boundary.
-- Migration `0042` rejects inserts when `auth.uid()` is null and requires the submitted `user_id` to match the authenticated user. Therefore anonymous feedback is **not supported** by the current implementation.
-- Do not bypass this guard or weaken RLS to simulate anonymous feedback. A future anonymous path needs a server-side design with abuse controls, rate limiting, input validation and privacy review before implementation.
+- Authenticated feedback, feature requests and bug reports require `user_id = auth.uid()` and are rate-limited together to 10 submissions per rolling 24 hours per user by migration `0042`.
+- Anonymous feedback is supported only through the dedicated `submit-anonymous-feedback` Edge Function; direct anonymous table inserts remain denied. Migration `0048` adds an atomic quota of five requests per HMAC IP hash per fixed 24-hour window. The function uses a server-side HMAC key and service-role client; never expose either credential to the app.
+- Migration `0048` deliberately permits a service-role insert with a null user ID after the Edge Function has consumed quota. This leaves a documented service-role bypass risk if a privileged credential is misused; service-role credentials must remain server-side and must never be read, copied into client configuration, or committed.
 - Bug reports must not attach family content, medication details, photos or other private records automatically.
 
 ## Platform administration metrics
@@ -84,4 +85,4 @@ We do not claim HIPAA compliance. Assess legal, contractual, and jurisdictional 
 
 ## Remaining security and launch work
 
-Verify deep-link/session handling and memory-media playback on real devices; continue auditing feedback abuse/rate limits, Auth URL configuration, profile visibility, and remaining column-level mutation boundaries. Complete real-account export/deletion and two-account isolation tests. Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.
+Verify deep-link/session handling and memory-media playback on real devices; continue auditing Auth URL configuration, profile visibility, and remaining column-level mutation boundaries. Complete real-account export/deletion and two-account isolation tests. Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.

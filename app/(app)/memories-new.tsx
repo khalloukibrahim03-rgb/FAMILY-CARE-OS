@@ -16,6 +16,7 @@ import { createMediaMemory, createMemory } from "@/features/memories/api";
 import {
   getMaxMemoryMediaBytes,
   MAX_MEMORY_AUDIO_DURATION_SECONDS,
+  MAX_MEMORY_VIDEO_DURATION_SECONDS,
   resolveMemoryMediaMimeType,
   type MemoryMediaType,
 } from "@/features/memories/media";
@@ -87,7 +88,7 @@ export default function NewMemoryScreen() {
         mediaTypes: mediaType === "photo" ? ["images"] : ["videos"],
         allowsEditing: false,
         quality: 0.85,
-        ...(mediaType === "video" ? { videoMaxDuration: MAX_MEMORY_AUDIO_DURATION_SECONDS } : {}),
+        ...(mediaType === "video" ? { videoMaxDuration: MAX_MEMORY_VIDEO_DURATION_SECONDS } : {}),
       });
       if (result.canceled) return;
 

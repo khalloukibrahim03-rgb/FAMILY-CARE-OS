@@ -256,4 +256,7 @@ export const arStrings: Partial<Dictionary> = {
   "feedback.historyRetry": "إعادة تحميل السجل",
   "notifications.loadError": "تعذر تحميل إشعارات العائلة. لم يتم تغيير التذكيرات.",
   "notifications.retry": "حاول مجدداً",
+  "common.retry": "حاول مجدداً",
+  "memories.loadError": "تعذر تحميل ذكريات العائلة. لم يتم تغيير أي ذكرى.",
+  "calendar.loadError": "تعذر تحميل جميع عناصر تقويم العائلة. لم يتم تغيير أي حدث.",
 };

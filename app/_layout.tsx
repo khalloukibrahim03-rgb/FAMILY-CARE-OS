@@ -12,6 +12,7 @@ import { usePendingInvite } from "@/features/family/pendingInvite";
 import { theme } from "@/shared/theme";
 
 if (Platform.OS !== "web") {
+  focusManager.setFocused(AppState.currentState === "active");
   focusManager.setEventListener((handleFocus) => {
     const subscription = AppState.addEventListener("change", state => {
       handleFocus(state === "active");

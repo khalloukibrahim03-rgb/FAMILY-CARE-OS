@@ -167,13 +167,13 @@ select is(
   dblink_send_query(
     'feedback_rate_second',
     format(
-      'insert into public.feedback (user_id, message) values (%L::uuid, %L) returning message',
+      'select public._pgtap_feedback_concurrency_attempt(%L::uuid, %L)',
       (select user_id::text from feedback_concurrency_fixture),
       (select second_message from feedback_concurrency_fixture)
     )
   ),
   1,
-  'second insert is dispatched while the first transaction still holds its lock'
+  'second insert attempt is dispatched while the first transaction still holds its lock'
 );
 
 -- Wait until PostgreSQL confirms the second session is blocked on a lock.

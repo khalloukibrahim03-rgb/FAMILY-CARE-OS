@@ -566,6 +566,19 @@ export const en = {
   "calendar.weekday.fri": "Fri",
   "calendar.weekday.sat": "Sat",
   "calendar.weekday.sun": "Sun",
+  "memories.mediaCaption": "Add a photo, video or voice memory",
+  "memories.chooseVideo": "Choose video",
+  "memories.recordAudio": "Record voice",
+  "memories.stopRecording": "Stop recording",
+  "memories.recording": "Recording",
+  "memories.videoSelected": "Video selected",
+  "memories.audioSelected": "Voice recording ready",
+  "memories.removeMedia": "Remove media",
+  "memories.mediaLimit": "Photos up to 10 MiB · videos up to 50 MiB and 2 minutes · voice recordings up to 15 MiB and 2 minutes.",
+  "memories.mediaError": "The media could not be prepared or uploaded. Check the format and size, then try again.",
+  "memories.mediaNote": "Keep family photos, videos and voice memories together in a private space.",
+  "memories.playAudio": "Play voice memory",
+  "memories.pauseAudio": "Pause voice memory",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

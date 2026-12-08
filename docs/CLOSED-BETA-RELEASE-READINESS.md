@@ -11,6 +11,7 @@ This checklist is a release gate, not a claim that deployment has occurred. Stat
 - [x] Hosted project migration history was read and confirmed through `0039` (with the intentionally absent `0023`).
 - [x] Hosted Edge Function inventory currently includes `export-account` and `delete-account`; do not infer other functions are deployed.
 - [x] Current Supabase critical-security issue query returned no critical findings. This is not equivalent to a full warning-free Advisor report.
+- [x] Android application identifier and icon assets exist; EAS internal-APK and production-AAB profiles are now defined in `eas.json`.
 
 ## Blocked / not yet verified
 
@@ -21,7 +22,8 @@ This checklist is a release gate, not a claim that deployment has occurred. Stat
 - [ ] Real-device auth lifecycle: sign-up, email verification, sign-in, sign-out, password recovery and deep links.
 - [ ] Real-device private memory and Council media upload/playback/delete lifecycle.
 - [ ] Disposable-account export and deletion end-to-end checks.
-- [ ] Production build configuration, app identifiers, icons/splash assets, store metadata and install smoke test.
+- [ ] Link the app to its intended Expo/EAS project, configure only public Supabase build variables, produce an Android preview APK, install it on physical devices and complete smoke tests.
+- [ ] Confirm final splash/icon rendering, store metadata, privacy disclosures and support contact before any store submission.
 - [ ] Beta privacy notice, consent/feedback channel, support contact and incident-response owner.
 - [ ] Usage and cost baseline for the pilot, using aggregate operational metrics and no family content.
 

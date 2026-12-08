@@ -19,6 +19,14 @@ const config: ExpoConfig = {
         microphonePermission: false,
       },
     ],
+    [
+      "expo-audio",
+      {
+        microphonePermission: "Allow FAMILY CARE OS to record private family voice memories.",
+        enableBackgroundRecording: false,
+        enableBackgroundPlayback: false,
+      },
+    ],
   ],
   ios: {
     bundleIdentifier: "com.familycareos.app",

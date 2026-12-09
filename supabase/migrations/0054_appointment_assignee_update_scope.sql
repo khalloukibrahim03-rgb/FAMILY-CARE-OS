@@ -16,7 +16,8 @@ begin
   end if;
 
   if app.is_family_admin(old.family_id)
-     or old.created_by = auth.uid() then
+     or old.created_by = auth.uid()
+     or coalesce(app.member_has_permission(old.family_id, 'manageAppointments'), false) then
     return new;
   end if;
 

@@ -1734,6 +1734,40 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      complete_family_task_assignment: {
+        Args: {
+          p_task_id: string
+          p_assignment_id: string
+        }
+        Returns: undefined
+      }
+      create_family_medication: {
+        Args: {
+          p_family_id: string
+          p_created_by: string
+          p_name: string
+          p_dosage?: string
+          p_instructions?: string
+          p_start_date?: string
+          p_end_date?: string | null
+          p_responsible_member_id?: string | null
+          p_schedule_times?: string[]
+        }
+        Returns: string
+      }
+      create_family_task: {
+        Args: {
+          p_family_id: string
+          p_created_by: string
+          p_title: string
+          p_notes?: string
+          p_priority?: string
+          p_due_date?: string | null
+          p_recurrence?: string | null
+          p_assignee_ids?: string[]
+        }
+        Returns: string
+      }
       create_family: {
         Args: { p_name: string; p_timezone?: string }
         Returns: string

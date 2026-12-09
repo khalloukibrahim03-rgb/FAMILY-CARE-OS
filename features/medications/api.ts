@@ -167,41 +167,20 @@ export async function createMedication(input: {
   responsibleMemberId: string | null;
   scheduleTimes: string[];
 }): Promise<void> {
-  const { data, error } = await supabase
-    .from("medications")
-    .insert({
-      family_id: input.familyId,
-      created_by: input.userId,
-      name: input.name,
-      dosage: input.dosage,
-      instructions: input.instructions,
-      start_date: input.startDate,
-      end_date: input.endDate,
-      responsible_member_id: input.responsibleMemberId,
-    })
-    .select("id")
-    .single();
+  const { data, error } = await supabase.rpc("create_family_medication", {
+    p_family_id: input.familyId,
+    p_created_by: input.userId,
+    p_name: input.name,
+    p_dosage: input.dosage,
+    p_instructions: input.instructions,
+    p_start_date: input.startDate,
+    p_end_date: input.endDate,
+    p_responsible_member_id: input.responsibleMemberId,
+    p_schedule_times: input.scheduleTimes,
+  });
 
   if (error) throw error;
-  if (input.scheduleTimes.length === 0) return;
-
-  const { error: scheduleError } = await supabase
-    .from("medication_schedules")
-    .insert(
-      input.scheduleTimes.map((time) => ({
-        medication_id: data.id,
-        family_id: input.familyId,
-        time_of_day: time,
-        days_of_week: "1,2,3,4,5,6,7",
-        dosage: input.dosage || null,
-      })),
-    );
-
-  if (scheduleError) {
-    // Best-effort rollback: avoid leaving a medication with a failed schedule.
-    await supabase.from("medications").delete().eq("id", data.id);
-    throw scheduleError;
-  }
+  if (!data) throw new Error("Medication creation returned no id");
 }
 
 export async function recordMedicationDose(input: {

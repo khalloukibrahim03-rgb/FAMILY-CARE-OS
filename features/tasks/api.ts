@@ -110,35 +110,19 @@ export async function createTask(input: {
   recurrence: TaskRecurrence | null;
   assigneeIds: string[];
 }): Promise<string> {
-  const { data, error } = await supabase
-    .from("care_tasks")
-    .insert({
-      family_id: input.familyId,
-      created_by: input.userId,
-      title: input.title,
-      notes: input.notes,
-      priority: input.priority,
-      due_date: input.dueDate,
-      recurrence: input.recurrence,
-    })
-    .select("id")
-    .single();
+  const { data, error } = await supabase.rpc("create_family_task", {
+    p_family_id: input.familyId,
+    p_created_by: input.userId,
+    p_title: input.title,
+    p_notes: input.notes,
+    p_priority: input.priority,
+    p_due_date: input.dueDate,
+    p_recurrence: input.recurrence,
+    p_assignee_ids: input.assigneeIds,
+  });
   if (error) throw error;
-  const taskId = data.id;
-  if (input.assigneeIds.length > 0) {
-    const { error: assignError } = await supabase
-      .from("task_assignments")
-      .insert(
-        input.assigneeIds.map((assignee) => ({
-          task_id: taskId,
-          family_id: input.familyId,
-          user_id: assignee,
-          assigned_by: input.userId,
-        })),
-      );
-    if (assignError) throw assignError;
-  }
-  return taskId;
+  if (!data) throw new Error("Task creation returned no task id");
+  return data;
 }
 
 // An unassigned/open task can be picked up by any member.
@@ -174,44 +158,13 @@ export async function setTaskStatus(
 // Complete my assignment; when nobody is left active, close the task; and
 // for recurring tasks spawn the next occurrence with the same assignees.
 export async function completeMyTask(input: {
-  task: Pick<TaskRow, "id" | "recurrence" | "dueDate" | "title" | "notes" | "priority" | "familyId" | "assignments">;
+  task: Pick<TaskRow, "id">;
   assignmentId: string;
   userId: string;
 }): Promise<void> {
-  const { error: completeError } = await supabase
-    .from("task_assignments")
-    .update({ status: "completed", completed_at: new Date().toISOString() })
-    .eq("id", input.assignmentId);
-  if (completeError) throw completeError;
-
-  const { count, error: countError } = await supabase
-    .from("task_assignments")
-    .select("*", { count: "exact", head: true })
-    .eq("task_id", input.task.id)
-    .in("status", ["assigned", "accepted"]);
-  if (countError) throw countError;
-
-  if (count === 0) {
-    const { error: closeError } = await supabase
-      .from("care_tasks")
-      .update({ status: "done" })
-      .eq("id", input.task.id);
-    if (closeError) throw closeError;
-
-    if (input.task.recurrence) {
-      const assignees = input.task.assignments
-        .filter((a) => a.status !== "declined")
-        .map((a) => a.userId);
-      await createTask({
-        familyId: input.task.familyId,
-        userId: input.userId,
-        title: input.task.title,
-        notes: input.task.notes,
-        priority: input.task.priority,
-        dueDate: nextDueDate(input.task.dueDate, input.task.recurrence),
-        recurrence: input.task.recurrence,
-        assigneeIds: assignees,
-      });
-    }
-  }
+  const { error } = await supabase.rpc("complete_family_task_assignment", {
+    p_task_id: input.task.id,
+    p_assignment_id: input.assignmentId,
+  });
+  if (error) throw error;
 }

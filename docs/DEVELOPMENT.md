@@ -25,7 +25,7 @@ Use `w` for web. Android/iOS development requires an emulator/device and an Expo
 
 The current development baseline is linked to project ref `nazpagmkoayxpuiqdsov`.
 
-The hosted project records migrations `0001` through `0039` (there is no migration `0023`). The repository now contains migrations through `0058`, but `0040`–`0058` have not been applied to the hosted project. The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled.
+The hosted project records migrations `0001` through `0039` (there is no migration `0023`). The repository now contains migrations through `0059`, but `0040`–`0059` have not been applied to the hosted project. The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled.
 
 **Do not run a fresh migration replay against this hosted project.** For future schema work:
 

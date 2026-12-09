@@ -16,7 +16,7 @@ The work completed through the account-lifecycle/security-hardening milestone is
 | Medications and appointments | Implemented |
 | In-app notifications and scheduled reminder queue | Implemented; push/email delivery remains disabled |
 | Account export and deletion workflows | Implemented; real-account end-to-end validation remains |
-| Database security | Hosted project has migrations 0001–0039; migrations 0040–0058 are in the repository and must be reviewed before hosted rollout; RLS and tenant-isolation tests included |
+| Database security | Hosted project has migrations 0001–0039; migrations 0040–0059 are in the repository and must be reviewed before hosted rollout; RLS and tenant-isolation tests included |
 | Feedback screen | Present; end-to-end abuse/rate-limit review remains |
 | Memory Vault and family calendar UI | Merged into main; real-account and device validation remains |
 | Admin panel and store release preparation | Not yet complete |

@@ -1,0 +1,71 @@
+-- 0059_rls_initplan_optimization.sql
+-- Wrap stable JWT helper calls in public and Storage RLS policies in scalar
+-- subqueries so PostgreSQL can cache them as initplans instead of re-evaluating
+-- them for every row.
+
+do $migration$
+declare
+  policy_row record;
+  policy_roles text;
+  policy_qual text;
+  policy_check text;
+  create_sql text;
+begin
+  for policy_row in
+    select schemaname, tablename, policyname, roles, cmd, permissive, qual, with_check
+    from pg_catalog.pg_policies
+    where schemaname in ('public', 'storage')
+      and (
+        coalesce(qual, '') ~* 'auth\.(uid|email|role)\s*\('
+        or coalesce(with_check, '') ~* 'auth\.(uid|email|role)\s*\('
+      )
+  loop
+    policy_roles := pg_catalog.array_to_string(policy_row.roles, ', ');
+    policy_qual := case
+      when policy_row.qual is null then null
+      else pg_catalog.replace(
+        pg_catalog.replace(
+          pg_catalog.replace(policy_row.qual, 'auth.uid()', '(select auth.uid())'),
+          'auth.email()', '(select auth.email())'
+        ),
+        'auth.role()', '(select auth.role())'
+      )
+    end;
+    policy_check := case
+      when policy_row.with_check is null then null
+      else pg_catalog.replace(
+        pg_catalog.replace(
+          pg_catalog.replace(policy_row.with_check, 'auth.uid()', '(select auth.uid())'),
+          'auth.email()', '(select auth.email())'
+        ),
+        'auth.role()', '(select auth.role())'
+      )
+    end;
+
+    execute pg_catalog.format(
+      'drop policy %I on %I.%I',
+      policy_row.policyname,
+      policy_row.schemaname,
+      policy_row.tablename
+    );
+
+    create_sql := pg_catalog.format(
+      'create policy %I on %I.%I as %s for %s to %s',
+      policy_row.policyname,
+      policy_row.schemaname,
+      policy_row.tablename,
+      policy_row.permissive,
+      policy_row.cmd,
+      policy_roles
+    );
+    if policy_qual is not null then
+      create_sql := create_sql || pg_catalog.format(' using (%s)', policy_qual);
+    end if;
+    if policy_check is not null then
+      create_sql := create_sql || pg_catalog.format(' with check (%s)', policy_check);
+    end if;
+
+    execute create_sql;
+  end loop;
+end
+$migration$;

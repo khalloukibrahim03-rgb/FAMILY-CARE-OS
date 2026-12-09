@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import { mapAuthError, updatePassword } from "@/features/auth/api";
 import { resetPasswordSchema } from "@/features/auth/schemas";
 import { useSession } from "@/features/auth/hooks";
-import { usePendingInvite } from "@/features/family/pendingInvite";
+import { hydratePendingInvite, usePendingInvite } from "@/features/family/pendingInvite";
 import { getPostAuthDestination } from "@/features/family/pendingInviteRoute";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";

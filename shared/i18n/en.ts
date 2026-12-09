@@ -47,6 +47,7 @@ export const en = {
   "auth.error.passwordMatch": "Passwords do not match.",
   "auth.error.required": "This field is required.",
   "auth.error.invalidCredentials": "Incorrect email or password.",
+  "auth.error.emailNotConfirmed": "Please verify your email address before signing in. Check your inbox for the confirmation link.",
   "auth.error.emailInUse": "An account with this email already exists.",
   "auth.error.rateLimited": "Too many attempts. Please wait a moment.",
 

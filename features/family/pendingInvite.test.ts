@@ -1,20 +1,79 @@
-import { usePendingInvite } from "./pendingInvite";
+jest.mock("expo-secure-store", () => ({
+  getItemAsync: jest.fn(async () => null),
+  setItemAsync: jest.fn(async () => undefined),
+  deleteItemAsync: jest.fn(async () => undefined),
+}));
+
+import * as SecureStore from "expo-secure-store";
+
+import { hydratePendingInvite, usePendingInvite } from "./pendingInvite";
+
+const secureStore = SecureStore as jest.Mocked<typeof SecureStore>;
 
 describe("pendingInvite store", () => {
-  afterEach(() => usePendingInvite.getState().setToken(null));
+  beforeEach(() => {
+    jest.clearAllMocks();
+    usePendingInvite.setState({
+      token: null,
+      onboardingActive: false,
+      hydrated: false,
+      hydrating: false,
+      tokenSet: false,
+    });
+  });
+
+  afterEach(async () => {
+    await usePendingInvite.getState().setToken(null);
+  });
 
   it("starts empty", () => {
     expect(usePendingInvite.getState().token).toBeNull();
   });
 
-  it("stores a token captured from a deep link", () => {
-    usePendingInvite.getState().setToken("a".repeat(64));
-    expect(usePendingInvite.getState().token).toBe("a".repeat(64));
+  it("stores and securely persists a token captured from a deep link", async () => {
+    const token = "a".repeat(64);
+    await usePendingInvite.getState().setToken(token);
+
+    expect(usePendingInvite.getState().token).toBe(token);
+    expect(secureStore.setItemAsync).toHaveBeenCalledWith(
+      "family-care-os.pending-invite.v1",
+      token,
+    );
   });
 
-  it("clears the token after acceptance", () => {
-    usePendingInvite.getState().setToken("b".repeat(64));
-    usePendingInvite.getState().setToken(null);
+  it("clears the token from memory and secure storage after acceptance", async () => {
+    await usePendingInvite.getState().setToken("b".repeat(64));
+    await usePendingInvite.getState().setToken(null);
+
     expect(usePendingInvite.getState().token).toBeNull();
+    expect(secureStore.deleteItemAsync).toHaveBeenCalledWith(
+      "family-care-os.pending-invite.v1",
+    );
+  });
+
+  it("restores a pending token after an app restart", async () => {
+    secureStore.getItemAsync.mockResolvedValue("c".repeat(64));
+
+    await hydratePendingInvite();
+
+    expect(usePendingInvite.getState().token).toBe("c".repeat(64));
+    expect(usePendingInvite.getState().hydrated).toBe(true);
+  });
+
+  it("does not overwrite a fresh deep link with a stale in-flight read", async () => {
+    let resolveRead!: (value: string | null) => void;
+    secureStore.getItemAsync.mockReturnValue(
+      new Promise((resolve) => {
+        resolveRead = resolve;
+      }),
+    );
+
+    const hydration = hydratePendingInvite();
+    await Promise.resolve();
+    await usePendingInvite.getState().setToken("d".repeat(64));
+    resolveRead("stale-token");
+    await hydration;
+
+    expect(usePendingInvite.getState().token).toBe("d".repeat(64));
   });
 });

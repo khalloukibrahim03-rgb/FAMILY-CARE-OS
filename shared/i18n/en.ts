@@ -138,6 +138,7 @@ export const en = {
   "settings.deleteAccountNote":
     "This permanently deletes your account and eligible personal data. Shared family ownership must be transferred first.",
   "settings.language": "Language",
+  "settings.languageHint": "Choose the language used across the app.",
 
   "onboarding.welcome.title": "Welcome to your family home",
   "onboarding.welcome.subtitle":

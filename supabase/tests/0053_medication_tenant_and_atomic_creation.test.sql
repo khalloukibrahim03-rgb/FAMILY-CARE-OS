@@ -1,0 +1,116 @@
+begin;
+select plan(6);
+
+insert into auth.users (
+  id, aud, role, email, encrypted_password,
+  email_confirmed_at, created_at, updated_at
+) values
+  ('a0530000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'med-owner-a@example.invalid', '', now(), now(), now()),
+  ('a0530000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'med-owner-b@example.invalid', '', now(), now(), now());
+
+insert into public.families (id, name)
+values
+  ('a0530000-0000-4000-8000-000000000010', 'Medication family A'),
+  ('a0530000-0000-4000-8000-000000000020', 'Medication family B');
+
+insert into public.family_members (family_id, user_id, role)
+values
+  ('a0530000-0000-4000-8000-000000000010', 'a0530000-0000-4000-8000-000000000001', 'owner'),
+  ('a0530000-0000-4000-8000-000000000020', 'a0530000-0000-4000-8000-000000000002', 'owner');
+
+insert into public.medications (
+  id, family_id, name, dosage, instructions, created_by
+) values (
+  'a0530000-0000-4000-8000-000000000030',
+  'a0530000-0000-4000-8000-000000000020',
+  'Family B medication', '1 tablet', '', 'a0530000-0000-4000-8000-000000000002'
+);
+
+insert into public.medication_schedules (
+  id, medication_id, family_id, time_of_day
+) values (
+  'a0530000-0000-4000-8000-000000000040',
+  'a0530000-0000-4000-8000-000000000030',
+  'a0530000-0000-4000-8000-000000000020',
+  '09:00'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'a0530000-0000-4000-8000-000000000001', true);
+select lives_ok(
+  $$select public.create_family_medication(
+    'a0530000-0000-4000-8000-000000000010',
+    'a0530000-0000-4000-8000-000000000001',
+    'Family A medication',
+    '2 tablets',
+    'With water',
+    '2026-12-09',
+    null,
+    'a0530000-0000-4000-8000-000000000001',
+    array['08:00'::time, '20:00'::time]
+  )$$,
+  'medication and its schedules are created atomically'
+);
+
+reset role;
+select is(
+  (select count(*)::int from public.medications
+   where family_id = 'a0530000-0000-4000-8000-000000000010'
+     and name = 'Family A medication'),
+  1,
+  'medication row is persisted'
+);
+select is(
+  (select count(*)::int from public.medication_schedules s
+   join public.medications m on m.id = s.medication_id
+   where m.family_id = 'a0530000-0000-4000-8000-000000000010'
+     and m.name = 'Family A medication'),
+  2,
+  'both schedule rows are persisted with the medication'
+);
+
+select throws_ok(
+  $$insert into public.medication_schedules (medication_id, family_id, time_of_day)
+    values (
+      'a0530000-0000-4000-8000-000000000030',
+      'a0530000-0000-4000-8000-000000000010',
+      '10:00'
+    )$$,
+  '23514',
+  'medication schedule must belong to the medication family',
+  'a schedule cannot point across family boundaries'
+);
+
+select throws_ok(
+  $$insert into public.medication_logs
+    (medication_id, family_id, logged_by, taken)
+    values (
+      'a0530000-0000-4000-8000-000000000030',
+      'a0530000-0000-4000-8000-000000000010',
+      'a0530000-0000-4000-8000-000000000001',
+      true
+    )$$,
+  '23514',
+  'medication log must belong to the medication family',
+  'a medication log cannot reference another family medication'
+);
+
+select throws_ok(
+  $$insert into public.medication_logs
+    (medication_id, schedule_id, family_id, logged_by, taken)
+    values (
+      (select id from public.medications
+       where family_id = 'a0530000-0000-4000-8000-000000000010'
+         and name = 'Family A medication'),
+      'a0530000-0000-4000-8000-000000000040',
+      'a0530000-0000-4000-8000-000000000010',
+      'a0530000-0000-4000-8000-000000000001',
+      true
+    )$$,
+  '23514',
+  'medication log schedule does not match medication',
+  'a medication log cannot reference another medication schedule'
+);
+
+select * from finish();
+rollback;

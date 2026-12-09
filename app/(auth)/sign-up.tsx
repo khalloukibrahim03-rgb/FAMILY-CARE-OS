@@ -43,7 +43,7 @@ export default function SignUpScreen() {
       const session = await signUp(parsed.data);
       if (session) {
         await hydratePendingInvite();
-      router.replace(getPostAuthDestination(!!usePendingInvite.getState().token));
+        router.replace(getPostAuthDestination(!!usePendingInvite.getState().token));
       } else {
         setSubmitted(true);
       }

@@ -132,6 +132,8 @@ export const en = {
 
   "settings.title": "Settings",
   "settings.account": "Account",
+  "settings.familySwitcherTitle": "Your families",
+  "settings.familySwitcherHint": "Choose which family space you want to view.",
   "settings.deleteAccount": "Delete my account",
   "settings.deleteAccountNote":
     "This permanently deletes your account and eligible personal data. Shared family ownership must be transferred first.",

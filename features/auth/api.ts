@@ -8,9 +8,13 @@ import type {
   SignUpInput,
 } from "./schemas";
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 export async function signIn(input: SignInInput): Promise<void> {
   const { error } = await supabase.auth.signInWithPassword({
-    email: input.email,
+    email: normalizeEmail(input.email),
     password: input.password,
   });
   if (error) throw error;
@@ -18,11 +22,11 @@ export async function signIn(input: SignInInput): Promise<void> {
 
 export async function signUp(input: SignUpInput): Promise<void> {
   const { error } = await supabase.auth.signUp({
-    email: input.email,
+    email: normalizeEmail(input.email),
     password: input.password,
     options: {
-      data: { full_name: input.fullName },
-      // deep link back into the app for verification / recovery
+      data: { full_name: input.fullName.trim() },
+      // Deep link back into the app for email verification.
       emailRedirectTo: "familycareos://auth/callback",
     },
   });
@@ -30,7 +34,7 @@ export async function signUp(input: SignUpInput): Promise<void> {
 }
 
 export async function requestPasswordReset(input: ResetRequestInput): Promise<void> {
-  const { error } = await supabase.auth.resetPasswordForEmail(input.email, {
+  const { error } = await supabase.auth.resetPasswordForEmail(normalizeEmail(input.email), {
     redirectTo: "familycareos://reset-password",
   });
   if (error) throw error;
@@ -64,17 +68,27 @@ export async function handleRecoveryUrl(url: string): Promise<boolean> {
   return false;
 }
 
-// Map common Supabase auth errors to i18n keys (UI never leaks raw errors).
+// Map common Supabase auth errors to stable i18n keys (never expose raw errors).
 export function mapAuthError(error: unknown): string {
-  const code = (error as { code?: string } | null)?.code;
+  const code = (error as { code?: string } | null)?.code ?? "";
   const message = (error as { message?: string } | null)?.message ?? "";
-  if (code === "invalid_credentials" || /invalid login credentials/i.test(message)) {
+  if (
+    code === "invalid_credentials" ||
+    /invalid login credentials/i.test(message)
+  ) {
     return "auth.error.invalidCredentials";
   }
-  if (code === "user_already_exists" || /already registered/i.test(message)) {
+  if (
+    code === "user_already_exists" ||
+    code === "email_exists" ||
+    /already (registered|exists)/i.test(message)
+  ) {
     return "auth.error.emailInUse";
   }
-  if (code === "over_request_rate_limit" || /rate limit/i.test(message)) {
+  if (
+    code === "over_request_rate_limit" ||
+    /rate limit|too many requests/i.test(message)
+  ) {
     return "auth.error.rateLimited";
   }
   return "common.error";

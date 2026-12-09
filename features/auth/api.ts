@@ -26,7 +26,6 @@ export async function signUp(input: SignUpInput): Promise<void> {
     password: input.password,
     options: {
       data: { full_name: input.fullName.trim() },
-      // Deep link back into the app for email verification.
       emailRedirectTo: "familycareos://auth/callback",
     },
   });
@@ -68,10 +67,12 @@ export async function handleRecoveryUrl(url: string): Promise<boolean> {
   return false;
 }
 
-// Map common Supabase auth errors to stable i18n keys (never expose raw errors).
 export function mapAuthError(error: unknown): string {
   const code = (error as { code?: string } | null)?.code ?? "";
   const message = (error as { message?: string } | null)?.message ?? "";
+  if (code === "email_not_confirmed" || /email not confirmed/i.test(message)) {
+    return "auth.error.emailNotConfirmed";
+  }
   if (
     code === "invalid_credentials" ||
     /invalid login credentials/i.test(message)
@@ -87,6 +88,7 @@ export function mapAuthError(error: unknown): string {
   }
   if (
     code === "over_request_rate_limit" ||
+    code === "over_email_send_rate_limit" ||
     /rate limit|too many requests/i.test(message)
   ) {
     return "auth.error.rateLimited";

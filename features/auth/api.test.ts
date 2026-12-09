@@ -57,6 +57,11 @@ describe("auth email normalization", () => {
 });
 
 describe("mapAuthError", () => {
+  it("explains that email confirmation is required", () => {
+    expect(mapAuthError({ code: "email_not_confirmed" })).toBe("auth.error.emailNotConfirmed");
+    expect(mapAuthError({ message: "Email not confirmed" })).toBe("auth.error.emailNotConfirmed");
+  });
+
   it("maps invalid credentials", () => {
     expect(mapAuthError({ code: "invalid_credentials" })).toBe("auth.error.invalidCredentials");
     expect(mapAuthError({ message: "Invalid login credentials" })).toBe("auth.error.invalidCredentials");
@@ -68,8 +73,9 @@ describe("mapAuthError", () => {
     expect(mapAuthError({ message: "User is already registered" })).toBe("auth.error.emailInUse");
   });
 
-  it("maps throttling responses", () => {
+  it("maps email throttling responses", () => {
     expect(mapAuthError({ code: "over_request_rate_limit" })).toBe("auth.error.rateLimited");
+    expect(mapAuthError({ code: "over_email_send_rate_limit" })).toBe("auth.error.rateLimited");
     expect(mapAuthError({ message: "Too many requests" })).toBe("auth.error.rateLimited");
   });
 

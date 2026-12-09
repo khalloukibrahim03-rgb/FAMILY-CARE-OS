@@ -7,6 +7,7 @@ export const arStrings: Partial<Dictionary> = {
   "app.tagline": "عائلات أقرب. رعاية أفضل. روابط أقوى.",
   "common.loading": "جارٍ التحميل…",
   "auth.welcomeTitle": "مرحبًا بك في بيتك العائلي",
+  "auth.error.emailNotConfirmed": "يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول. تحقق من صندوق الوارد وافتح رابط التأكيد.",
   "parent.checkIn": "أنا بخير ❤️",
   "feedback.subtitle": "أخبرنا كيف يمكننا تحسين التطبيق لعائلتك.",
   "feedback.general": "ملاحظات عامة",

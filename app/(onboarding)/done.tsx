@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 
 import { t } from "@/shared/i18n";
+import { usePendingInvite } from "@/features/family/pendingInvite";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
@@ -24,6 +25,7 @@ const FEATURES = [
 ] as const;
 
 export default function DoneScreen() {
+  const setPendingToken = usePendingInvite((state) => state.setToken);
   return (
     <Screen>
       <OnboardingProgress step={STEP} total={TOTAL} labelKey="onboarding.done.title" />
@@ -40,7 +42,10 @@ export default function DoneScreen() {
 
       <Button
         title={t("onboarding.done.enter")}
-        onPress={() => router.replace("/")}
+        onPress={() => {
+          setPendingToken(null);
+          router.replace("/");
+        }}
         accessibilityLabel={t("onboarding.done.enter")}
       />
     </Screen>

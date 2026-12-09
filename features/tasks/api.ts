@@ -131,16 +131,16 @@ export async function claimTask(input: {
   familyId: string;
   userId: string;
 }): Promise<void> {
-  const { error } = await supabase.from("task_assignments").upsert(
-    {
-      task_id: input.taskId,
-      family_id: input.familyId,
-      user_id: input.userId,
-      assigned_by: input.userId,
-      status: "accepted",
-    },
-    { onConflict: "task_id,user_id" },
-  );
+  // Claiming is a one-time insert. An upsert could overwrite an existing
+  // assignment (for example, revive a declined/completed assignment and replace
+  // its original assigned_by value) when the same member taps claim again.
+  const { error } = await supabase.from("task_assignments").insert({
+    task_id: input.taskId,
+    family_id: input.familyId,
+    user_id: input.userId,
+    assigned_by: input.userId,
+    status: "accepted",
+  });
   if (error) throw error;
 }
 

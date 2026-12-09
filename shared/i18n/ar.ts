@@ -10,6 +10,7 @@ export const arStrings: Partial<Dictionary> = {
   "settings.language": "اللغة",
   "settings.languageHint": "اختر اللغة المستخدمة في التطبيق.",
   "onboarding.join.useDifferentCode": "أدخل رمز دعوة آخر",
+  "onboarding.join.returnToFamily": "العودة إلى عائلتي الحالية",
   "common.loading": "جارٍ التحميل…",
   "family.membershipLoadError": "تعذّر التحقق من عضويتك العائلية. تحقق من اتصالك بالإنترنت ثم حاول مجدداً.",
   "auth.welcomeTitle": "مرحبًا بك في بيتك العائلي",

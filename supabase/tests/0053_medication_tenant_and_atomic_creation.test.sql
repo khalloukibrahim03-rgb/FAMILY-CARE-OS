@@ -1,12 +1,13 @@
 begin;
-select plan(10);
+select plan(12);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
   email_confirmed_at, created_at, updated_at
 ) values
   ('a0530000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'med-owner-a@example.invalid', '', now(), now(), now()),
-  ('a0530000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'med-owner-b@example.invalid', '', now(), now(), now());
+  ('a0530000-0000-4000-8000-000000000002', 'authenticated', 'authenticated', 'med-owner-b@example.invalid', '', now(), now(), now()),
+  ('a0530000-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'med-member@example.invalid', '', now(), now(), now());
 
 insert into public.families (id, name)
 values
@@ -16,7 +17,8 @@ values
 insert into public.family_members (family_id, user_id, role)
 values
   ('a0530000-0000-4000-8000-000000000010', 'a0530000-0000-4000-8000-000000000001', 'owner'),
-  ('a0530000-0000-4000-8000-000000000020', 'a0530000-0000-4000-8000-000000000002', 'owner');
+  ('a0530000-0000-4000-8000-000000000020', 'a0530000-0000-4000-8000-000000000002', 'owner'),
+  ('a0530000-0000-4000-8000-000000000010', 'a0530000-0000-4000-8000-000000000003', 'member');
 
 insert into public.medications (
   id, family_id, name, dosage, instructions, created_by
@@ -94,6 +96,33 @@ select is(
      and name = 'Duplicate schedule medication'),
   0,
   'invalid schedule input leaves no partial medication row'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'a0530000-0000-4000-8000-000000000003', true);
+select throws_ok(
+  $$select public.create_family_medication(
+    'a0530000-0000-4000-8000-000000000010',
+    'a0530000-0000-4000-8000-000000000003',
+    'Unauthorized medication',
+    '',
+    '',
+    '2026-12-09',
+    null,
+    null,
+    '{}'::time[]
+  )$$,
+  '42501',
+  'medication manager required',
+  'a regular member cannot create a medication without management permission or responsibility'
+);
+reset role;
+select is(
+  (select count(*)::int from public.medications
+   where family_id = 'a0530000-0000-4000-8000-000000000010'
+     and name = 'Unauthorized medication'),
+  0,
+  'unauthorized medication creation leaves no row'
 );
 
 select throws_ok(

@@ -4,8 +4,6 @@ import type { Dictionary } from "./en";
 
 export const arStrings: Partial<Dictionary> = {
   "app.name": "FAMILY CARE OS",
-  "tasks.loadError": "تعذّر تحميل أفراد العائلة أو المهام اللازمة لإنشاء هذه المهمة. لم يتم حفظ المهمة.",
-  "tasks.retry": "إعادة المحاولة",
   "app.tagline": "عائلات أقرب. رعاية أفضل. روابط أقوى.",
   "common.loading": "جارٍ التحميل…",
   "family.membershipLoadError": "تعذّر التحقق من عضويتك العائلية. تحقق من اتصالك بالإنترنت ثم حاول مجدداً.",
@@ -249,7 +247,7 @@ export const arStrings: Partial<Dictionary> = {
   "parent.requestsEmpty": "ليس لديك أي طلبات مفتوحة حالياً.",
   "council.loadError": "تعذر تحميل منشورات العائلة. تحقق من الاتصال وحاول مجدداً.",
   "council.retry": "حاول مجدداً",
-  "tasks.loadError": "تعذر تحميل مهام العائلة. لم يتم تغيير قائمة المهام.",
+  "tasks.loadError": "تعذر تحميل أفراد العائلة أو المهام اللازمة. لم يتم تغيير قائمة المهام.",
   "tasks.retry": "حاول مجدداً",
   "medications.loadError": "تعذر تحميل قائمة الأدوية. لم يتم تغيير أي معلومات عن الأدوية.",
   "medications.historyLoading": "جارٍ التحقق من سجل جرعات اليوم…",

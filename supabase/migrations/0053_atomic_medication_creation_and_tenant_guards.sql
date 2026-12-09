@@ -165,3 +165,24 @@ $$;
 
 revoke all on function public.create_family_medication(uuid, uuid, text, text, text, date, date, uuid, time[]) from public, anon;
 grant execute on function public.create_family_medication(uuid, uuid, text, text, text, date, date, uuid, time[]) to authenticated;
+
+-- Medication ownership is tenant identity and must not be reassigned by row updates.
+create or replace function app.medications_guard_identity()
+returns trigger
+language plpgsql
+set search_path = pg_catalog
+as $$
+begin
+  if new.family_id is distinct from old.family_id
+     or new.created_by is distinct from old.created_by then
+    raise exception 'medication family and creator are immutable'
+      using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists medications_guard_identity on public.medications;
+create trigger medications_guard_identity
+  before update on public.medications
+  for each row execute function app.medications_guard_identity();

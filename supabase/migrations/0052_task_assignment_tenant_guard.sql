@@ -27,6 +27,7 @@ set search_path = pg_catalog, public, app
 as $$
 begin
   perform app.require_family_member(new.family_id, new.user_id);
+  perform app.require_family_member(new.family_id, new.assigned_by);
 
   if not exists (
     select 1

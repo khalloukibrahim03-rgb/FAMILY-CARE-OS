@@ -1741,6 +1741,20 @@ export type Database = {
         }
         Returns: undefined
       }
+      create_family_medication: {
+        Args: {
+          p_family_id: string
+          p_created_by: string
+          p_name: string
+          p_dosage?: string
+          p_instructions?: string
+          p_start_date?: string
+          p_end_date?: string | null
+          p_responsible_member_id?: string | null
+          p_schedule_times?: string[]
+        }
+        Returns: string
+      }
       create_family_task: {
         Args: {
           p_family_id: string

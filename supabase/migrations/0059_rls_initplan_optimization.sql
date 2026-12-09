@@ -1,6 +1,6 @@
 -- 0059_rls_initplan_optimization.sql
--- Evaluate JWT helper functions once per statement instead of once per row,
--- allowing PostgreSQL to evaluate them once per statement.
+-- Wrap stable JWT helper calls in scalar subqueries so PostgreSQL can cache
+-- them as initplans instead of re-evaluating them for every row.
 
 do $migration$
 declare

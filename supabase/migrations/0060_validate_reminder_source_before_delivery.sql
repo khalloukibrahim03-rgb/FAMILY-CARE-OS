@@ -14,6 +14,29 @@ as $$
 declare
   v_schedule_id uuid;
 begin
+  -- Lock tenant, recipient, and membership state so a concurrent family
+  -- removal or account deletion cannot race the final delivery check.
+  perform 1
+  from public.family_members fm
+  where fm.family_id = p_job.family_id
+    and fm.user_id = p_job.recipient_id
+  for share;
+  if not found then return false; end if;
+
+  perform 1
+  from public.profiles p
+  where p.id = p_job.recipient_id
+    and not p.deletion_pending
+  for share;
+  if not found then return false; end if;
+
+  perform 1
+  from public.families f
+  where f.id = p_job.family_id
+    and not f.deletion_pending
+  for share;
+  if not found then return false; end if;
+
   if p_job.source_type = 'appointment' then
     perform 1
     from public.appointments a
@@ -68,7 +91,7 @@ begin
           and l.scheduled_for = p_job.scheduled_for
           and l.taken
       )
-    for share of m, s, f;
+    for share of m, s;
     return found;
   end if;
 

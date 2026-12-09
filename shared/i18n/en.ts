@@ -320,6 +320,8 @@ export const en = {
   "nav.appointments": "Appointments",
 
   "tasks.title": "Tasks",
+  "tasks.loadError": "We couldn't load the family members or tasks needed to create this task. Your task has not been saved.",
+  "tasks.retry": "Retry loading",
   "tasks.subtitle": "Share the load, fairly.",
   "tasks.new": "New task",
   "tasks.newTitle": "New task",

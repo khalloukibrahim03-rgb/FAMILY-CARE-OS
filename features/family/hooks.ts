@@ -34,15 +34,19 @@ export function useMyFamily(): {
   };
 }
 
-export function useFamilyMembers(familyId: string | undefined): FamilyMemberRow[] {
+export function useFamilyMembersQuery(familyId: string | undefined) {
   const { session } = useSession();
-  const { data } = useQuery<FamilyMemberRow[]>({
+  return useQuery<FamilyMemberRow[]>({
     queryKey: ["familyMembers", familyId],
     queryFn: () => fetchMembers(familyId as string),
     enabled: !!familyId && !!session,
     staleTime: 30_000,
   });
-  return data ?? [];
+}
+
+export function useFamilyMembers(familyId: string | undefined): FamilyMemberRow[] {
+  const query = useFamilyMembersQuery(familyId);
+  return query.data ?? [];
 }
 
 export function useInvitations(familyId: string | undefined): InvitationRow[] {

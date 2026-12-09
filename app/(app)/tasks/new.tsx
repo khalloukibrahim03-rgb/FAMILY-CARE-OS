@@ -6,10 +6,10 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { useSession } from "@/features/auth/hooks";
-import { useMyFamily, useFamilyMembers } from "@/features/family/hooks";
+import { useMyFamily, useFamilyMembersQuery } from "@/features/family/hooks";
 import { createTask } from "@/features/tasks/api";
 import { mapTaskError } from "@/features/tasks/errors";
-import { useInvalidateTasks, useTasks } from "@/features/tasks/hooks";
+import { useInvalidateTasks, useTasksQuery } from "@/features/tasks/hooks";
 import {
   countOpenAssignments,
   pickRotationAssignee,
@@ -35,11 +35,30 @@ import { addDaysIso, utcToday } from "@/shared/utils/time";
 export default function NewTaskScreen() {
   const router = useRouter();
   const { session } = useSession();
-  const { family } = useMyFamily();
+  const {
+    family,
+    isPending: familyPending,
+    isError: familyError,
+    refetch: retryFamily,
+  } = useMyFamily();
   const familyId = family?.family.id;
   const uid = session?.user.id;
-  const members = useFamilyMembers(familyId);
-  const tasks = useTasks(familyId);
+  const membersQuery = useFamilyMembersQuery(familyId);
+  const tasksQuery = useTasksQuery(familyId);
+  const members = membersQuery.data ?? [];
+  const tasks = tasksQuery.data ?? [];
+  const isLoadingData =
+    familyPending || membersQuery.isPending || tasksQuery.isPending;
+  const hasLoadError =
+    familyError || membersQuery.isError || tasksQuery.isError;
+
+  async function retryData() {
+    const retries: Promise<unknown>[] = [];
+    if (familyError) retries.push(retryFamily());
+    if (membersQuery.isError) retries.push(membersQuery.refetch());
+    if (tasksQuery.isError) retries.push(tasksQuery.refetch());
+    await Promise.all(retries);
+  }
   const invalidateTasks = useInvalidateTasks();
 
   // Helpers carry the load; the elder (parent role) is being cared for.
@@ -113,6 +132,16 @@ export default function NewTaskScreen() {
           <AppText variant="display" tKey="tasks.newTitle" />
           <AppText variant="body" color="textSecondary" tKey="tasks.subtitle" />
         </View>
+
+        {isLoadingData ? (
+          <AppText variant="body" color="textSecondary" tKey="common.loading" />
+        ) : null}
+        {hasLoadError ? (
+          <View style={styles.loadError}>
+            <AppText variant="body" color="danger" tKey="tasks.loadError" />
+            <Button title={t("tasks.retry")} onPress={() => void retryData()} />
+          </View>
+        ) : null}
 
         <Input
           label={t("tasks.titlePlaceholder")}
@@ -208,7 +237,7 @@ export default function NewTaskScreen() {
         <Button
           title={t("tasks.create")}
           loading={busy}
-          disabled={busy}
+          disabled={busy || isLoadingData || hasLoadError || !familyId || !uid}
           onPress={() => void submit()}
         />
       </ScrollView>
@@ -268,6 +297,13 @@ const styles = StyleSheet.create({
   chipActive: {
     borderColor: theme.colors.forest,
     backgroundColor: theme.colors.sageSoft,
+  },
+  loadError: {
+    gap: theme.spacing.s,
+    padding: theme.spacing.m,
+    borderRadius: theme.radius.m,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
   rotateCard: {
     backgroundColor: theme.colors.surface,

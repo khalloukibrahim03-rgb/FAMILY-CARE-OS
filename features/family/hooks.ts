@@ -44,9 +44,11 @@ export function useMyFamily(): {
 
   useEffect(() => {
     if (!userId || !query.data || !hydrated) return;
+    const selectedFamilyId =
+      selection?.userId === userId ? selection.familyId : null;
     const selectedIsAvailable =
-      selection?.userId === userId &&
-      query.data.some((item) => item.family.id === selection.familyId);
+      selectedFamilyId !== null &&
+      query.data.some((item) => item.family.id === selectedFamilyId);
     if (!selectedIsAvailable) {
       void select(userId, query.data[0]?.family.id ?? null);
     }

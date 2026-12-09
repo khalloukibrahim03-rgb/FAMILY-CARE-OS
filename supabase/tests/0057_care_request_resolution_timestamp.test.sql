@@ -36,7 +36,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0570000-0000-4000-8000-000000000002', true);
 
 select lives_ok(
- $$update public.care_requests
+ $$cmd$update public.care_requests
    set status = 'resolved', resolved_at = '2099-01-01T00:00:00Z'
    where id = 'a0570000-0000-4000-8000-000000000020'$$,
  'the requester can resolve their own open request'
@@ -51,7 +51,7 @@ select ok(
 );
 
 select throws_ok(
- $update public.care_requests
+ $cmd$update public.care_requests
    set resolved_at = '2099-01-01T00:00:00Z'
    where id = 'a0570000-0000-4000-8000-000000000020'$,
  'P0001',
@@ -60,7 +60,7 @@ select throws_ok(
 );
 
 select lives_ok(
- $update public.care_requests
+ $cmd$update public.care_requests
    set status = 'claimed', claimed_by = 'a0570000-0000-4000-8000-000000000002',
        resolved_at = '2099-01-01T00:00:00Z'
    where id = 'a0570000-0000-4000-8000-000000000021'$,
@@ -74,7 +74,7 @@ select ok(
 );
 
 select lives_ok(
- $update public.care_requests
+ $cmd$update public.care_requests
    set status = 'cancelled', resolved_at = '2099-01-01T00:00:00Z'
    where id = 'a0570000-0000-4000-8000-000000000022'$,
  'the requester can cancel their own request'

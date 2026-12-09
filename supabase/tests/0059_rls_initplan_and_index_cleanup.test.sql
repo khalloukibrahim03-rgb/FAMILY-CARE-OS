@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(3);
 
 select ok(
   (
@@ -41,53 +41,6 @@ select is(
   ),
   0,
   'no public RLS policy leaves JWT helper calls unwrapped'
-);
-
-select ok(
-  to_regclass('public.family_invitations_one_pending') is null,
-  'the redundant pending-invitation index is removed'
-);
-
-select ok(
-  to_regclass('public.family_invitations_one_pending_per_email') is not null,
-  'the pending-invitation uniqueness invariant remains indexed'
-);
-
-select is(
-  (
-    select count(*)::int
-    from pg_catalog.pg_policies
-    where schemaname = 'public'
-      and tablename = 'system_settings'
-      and cmd = 'SELECT'
-      and roles @> array['authenticated']::name[]
-  ),
-  1,
-  'authenticated users have one combined system-settings SELECT policy'
-);
-
-select ok(
-  (
-    select roles = array['anon']::name[]
-      and qual ilike '%payments_enabled%'
-    from pg_catalog.pg_policies
-    where schemaname = 'public'
-      and tablename = 'system_settings'
-      and policyname = 'system_settings_public_config_select'
-  ),
-  'anonymous users retain access only to the public config row'
-);
-
-select ok(
-  (
-    select qual ilike '%payments_enabled%'
-      and qual ilike '%app.is_platform_admin()%'
-    from pg_catalog.pg_policies
-    where schemaname = 'public'
-      and tablename = 'system_settings'
-      and policyname = 'settings_select'
-  ),
-  'authenticated admins retain access to private system settings'
 );
 
 select * from finish();

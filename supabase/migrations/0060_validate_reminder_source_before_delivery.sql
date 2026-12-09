@@ -115,7 +115,22 @@ begin
   end if;
 
   return query
-  with due as (
+  with exhausted as (
+    update public.care_reminder_jobs j
+       set status = 'failed',
+           locked_until = null,
+           processed_at = pg_catalog.now(),
+           last_error_code = 'max_attempts',
+           updated_at = pg_catalog.now()
+     where (
+         (j.status = 'queued' and j.available_at <= pg_catalog.now())
+         or (j.status = 'processing' and (j.locked_until is null or j.locked_until <= pg_catalog.now()))
+       )
+       and (j.locked_until is null or j.locked_until <= pg_catalog.now())
+       and j.attempt_count >= 10
+    returning j.id
+  ),
+  due as (
     select j.id
     from public.care_reminder_jobs j
     where (
@@ -123,6 +138,7 @@ begin
         or (j.status = 'processing' and (j.locked_until is null or j.locked_until <= pg_catalog.now()))
       )
       and (j.locked_until is null or j.locked_until <= pg_catalog.now())
+      and j.attempt_count < 10
     order by j.available_at, j.created_at
     for update skip locked
     limit p_limit

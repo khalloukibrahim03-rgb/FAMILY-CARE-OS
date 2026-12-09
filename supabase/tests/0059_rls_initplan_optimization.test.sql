@@ -1,5 +1,5 @@
 begin;
-select plan(3);
+select plan(4);
 
 select ok(
   (
@@ -9,7 +9,7 @@ select ok(
       and tablename = 'app_ratings'
       and policyname = 'app_ratings_insert'
   ),
-  'RLS JWT user checks use an initplan'
+  'public RLS JWT user checks use an initplan'
 );
 
 select ok(
@@ -20,14 +20,25 @@ select ok(
       and tablename = 'family_invitations'
       and policyname = 'invitations_select'
   ),
-  'RLS email checks use an initplan'
+  'public RLS email checks use an initplan'
+);
+
+select ok(
+  (
+    select with_check ilike '%select auth.uid()%'
+    from pg_catalog.pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'avatars_insert'
+  ),
+  'Storage RLS JWT user checks use an initplan'
 );
 
 select is(
   (
     select count(*)::int
     from pg_catalog.pg_policies
-    where schemaname = 'public'
+    where schemaname in ('public', 'storage')
       and (
         (
           coalesce(qual, '') ~* 'auth\.(uid|email|role)\s*\('
@@ -40,7 +51,7 @@ select is(
       )
   ),
   0,
-  'no public RLS policy leaves JWT helper calls unwrapped'
+  'no public or Storage RLS policy leaves JWT helper calls unwrapped'
 );
 
 select * from finish();

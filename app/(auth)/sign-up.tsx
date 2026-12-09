@@ -38,8 +38,12 @@ export default function SignUpScreen() {
     setErrors({});
     setLoading(true);
     try {
-      await signUp(parsed.data);
-      setSubmitted(true);
+      const session = await signUp(parsed.data);
+      if (session) {
+        router.replace("/");
+      } else {
+        setSubmitted(true);
+      }
     } catch (error) {
       setFormError(t(mapAuthError(error) as Parameters<typeof t>[0]));
     } finally {

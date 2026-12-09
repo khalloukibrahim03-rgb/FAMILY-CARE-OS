@@ -1734,6 +1734,13 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      complete_family_task_assignment: {
+        Args: {
+          p_task_id: string
+          p_assignment_id: string
+        }
+        Returns: undefined
+      }
       create_family_task: {
         Args: {
           p_family_id: string

@@ -146,12 +146,15 @@ export async function updateMemberPermissions(input: {
   userId: string;
   permissions: MemberPermissions;
 }): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("family_members")
     .update({ permissions: input.permissions })
     .eq("family_id", input.familyId)
-    .eq("user_id", input.userId);
+    .eq("user_id", input.userId)
+    .select("user_id")
+    .maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error("not_allowed");
 }
 
 export async function fetchNotificationPrefs(input: {

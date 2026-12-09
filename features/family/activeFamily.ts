@@ -2,6 +2,7 @@ import * as SecureStore from "expo-secure-store";
 import { create } from "zustand";
 
 const STORAGE_KEY = "family-care-os.active-families.v1";
+let persistenceQueue: Promise<void> = Promise.resolve();
 
 type ActiveFamilyState = {
   selections: Record<string, string>;
@@ -52,14 +53,15 @@ export const useActiveFamily = create<ActiveFamilyState>((set, get) => ({
       delete selections[userId];
     }
     set({ selections });
-    try {
+    persistenceQueue = persistenceQueue.then(async () => {
       if (Object.keys(selections).length > 0) {
         await SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(selections));
       } else {
         await SecureStore.deleteItemAsync(STORAGE_KEY);
       }
-    } catch {
+    }).catch(() => {
       // The in-memory selection remains usable for this app session.
-    }
+    });
+    await persistenceQueue;
   },
 }));

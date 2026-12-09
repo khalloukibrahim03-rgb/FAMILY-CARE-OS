@@ -308,9 +308,14 @@ export async function deletePost(postId: string): Promise<void> {
     if (storageError) throw storageError;
   }
 
-  const { error: deleteError } = await supabase
+  const { data: deletedPost, error: deleteError } = await supabase
     .from("family_posts")
     .delete()
-    .eq("id", postId);
+    .eq("id", postId)
+    .select("id")
+    .maybeSingle();
   if (deleteError) throw deleteError;
+  // RLS may silently filter a delete when membership or author permissions
+  // change between the media lookup and the parent-row mutation.
+  if (!deletedPost) throw new Error("not_allowed");
 }

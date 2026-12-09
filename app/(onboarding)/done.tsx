@@ -43,8 +43,8 @@ export default function DoneScreen() {
 
       <Button
         title={t("onboarding.done.enter")}
-        onPress={() => {
-          setPendingToken(null);
+        onPress={async () => {
+          await setPendingToken(null);
           setOnboardingActive(false);
           router.replace("/");
         }}

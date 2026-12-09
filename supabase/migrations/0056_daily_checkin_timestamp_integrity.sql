@@ -12,7 +12,9 @@ declare
   v_uid uuid := auth.uid();
 begin
   if v_uid is null then
-    if current_user in ('postgres', 'service_role', 'supabase_admin') then
+    -- SECURITY DEFINER changes current_user to the function owner, so use
+    -- the verified JWT role claim rather than current_user for this exception.
+    if auth.role() = 'service_role' then
       return new;
     end if;
     raise exception 'authentication required' using errcode = '42501';

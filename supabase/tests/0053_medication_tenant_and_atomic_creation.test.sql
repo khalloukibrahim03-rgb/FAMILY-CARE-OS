@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(10);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
@@ -137,6 +137,21 @@ select throws_ok(
   'P0001',
   'medication log schedule must match its medication and family',
   'a medication log cannot reference another medication schedule'
+);
+
+select throws_ok(
+  $$update public.medications
+    set family_id = 'a0530000-0000-4000-8000-000000000010'
+    where id = 'a0530000-0000-4000-8000-000000000030'$$,
+  'P0001',
+  'medication family and creator are immutable',
+  'a medication cannot be moved to another family by changing its tenant id'
+);
+select is(
+  (select family_id from public.medications
+   where id = 'a0530000-0000-4000-8000-000000000030'),
+  'a0530000-0000-4000-8000-000000000020'::uuid,
+  'the medication remains in its original family'
 );
 
 select * from finish();

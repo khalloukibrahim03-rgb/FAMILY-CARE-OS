@@ -4,7 +4,7 @@ import { Link, router } from "expo-router";
 
 import { mapAuthError, signIn } from "@/features/auth/api";
 import { signInSchema, type SignInInput } from "@/features/auth/schemas";
-import { usePendingInvite } from "@/features/family/pendingInvite";
+import { hydratePendingInvite, usePendingInvite } from "@/features/family/pendingInvite";
 import { getPostAuthDestination } from "@/features/family/pendingInviteRoute";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -14,7 +14,6 @@ import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
 export default function SignInScreen() {
-  const pendingInviteToken = usePendingInvite((state) => state.token);
   const [form, setForm] = useState<SignInInput>({ email: "", password: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof SignInInput, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -36,7 +35,8 @@ export default function SignInScreen() {
     setLoading(true);
     try {
       await signIn(parsed.data);
-      router.replace(getPostAuthDestination(!!pendingInviteToken));
+      await hydratePendingInvite();
+      router.replace(getPostAuthDestination(!!usePendingInvite.getState().token));
     } catch (error) {
       setFormError(t(mapAuthError(error) as Parameters<typeof t>[0]));
     } finally {

@@ -175,6 +175,8 @@ export const en = {
   "onboarding.join.accept": "Join family",
   "onboarding.join.pendingHint":
     "We detected an invitation link — tap Join to confirm.",
+  "onboarding.join.useDifferentCode": "Enter a different invitation code",
+  "onboarding.join.returnToFamily": "Return to my current family",
 
   "onboarding.invite.title": "Invite your relatives",
   "onboarding.invite.subtitle":

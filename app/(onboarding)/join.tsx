@@ -20,15 +20,18 @@ const TOTAL = 8;
 
 export default function JoinFamilyScreen() {
   const pendingToken = usePendingInvite((s) => s.token);
+  const setPendingToken = usePendingInvite((s) => s.setToken);
+  const setOnboardingActive = usePendingInvite((s) => s.setOnboardingActive);
+  const [useManualToken, setUseManualToken] = useState(false);
   const [token, setToken] = useState("");
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const invalidateFamily = useInvalidateFamily();
-  const { refetch: refetchFamilies, setActiveFamily } = useMyFamily();
+  const { family, refetch: refetchFamilies, setActiveFamily } = useMyFamily();
 
   async function submit() {
     setErrorKey(null);
-    const parsed = joinSchema.safeParse({ token: token || pendingToken || "" });
+    const parsed = joinSchema.safeParse({ token: token || (!useManualToken ? pendingToken : null) || "" });
     if (!parsed.success) {
       setErrorKey(parsed.error.issues[0]?.message ?? "family.error.invalidToken");
       return;
@@ -36,8 +39,10 @@ export default function JoinFamilyScreen() {
     setLoading(true);
     try {
       const joinedFamilyId = await acceptInvitation(parsed.data.token);
+      await setPendingToken(null);
+      setOnboardingActive(true);
       await refetchFamilies();
-      setActiveFamily(joinedFamilyId);
+      await setActiveFamily(joinedFamilyId);
       invalidateFamily();
       router.replace("/onboarding/permissions");
     } catch (error) {
@@ -65,11 +70,38 @@ export default function JoinFamilyScreen() {
         label={t("onboarding.join.tokenLabel")}
         autoCapitalize="none"
         autoCorrect={false}
-        value={pendingToken && !token ? pendingToken : token}
+        value={pendingToken && !useManualToken && !token ? pendingToken : token}
         onChangeText={setToken}
         errorKey={(errorKey as never) ?? null}
-        editable={!pendingToken}
+        editable={!pendingToken || useManualToken}
       />
+
+      {pendingToken && !useManualToken ? (
+        <Button
+          title={t("onboarding.join.useDifferentCode")}
+          variant="ghost"
+          size="md"
+          onPress={async () => {
+            await setPendingToken(null);
+            setOnboardingActive(true);
+            setUseManualToken(true);
+            setToken("");
+          }}
+        />
+      ) : null}
+
+      {family ? (
+        <Button
+          title={t("onboarding.join.returnToFamily")}
+          variant="ghost"
+          size="md"
+          onPress={async () => {
+            await setPendingToken(null);
+            setOnboardingActive(false);
+            router.replace("/");
+          }}
+        />
+      ) : null}
 
       <Button
         title={t("onboarding.join.accept")}

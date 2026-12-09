@@ -5,7 +5,7 @@ import { router } from "expo-router";
 import { mapAuthError, updatePassword } from "@/features/auth/api";
 import { resetPasswordSchema } from "@/features/auth/schemas";
 import { useSession } from "@/features/auth/hooks";
-import { usePendingInvite } from "@/features/family/pendingInvite";
+import { hydratePendingInvite, usePendingInvite } from "@/features/family/pendingInvite";
 import { getPostAuthDestination } from "@/features/family/pendingInviteRoute";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -18,7 +18,6 @@ import { AppText } from "@/shared/ui/Text";
 // by handleRecoveryUrl() in the root layout before this screen renders.
 export default function ResetPasswordScreen() {
   const { session } = useSession();
-  const pendingInviteToken = usePendingInvite((state) => state.token);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -60,7 +59,10 @@ export default function ResetPasswordScreen() {
       {done ? (
         <>
           <AppText variant="body" color="success" tKey="auth.resetDone" />
-          <Button title={t("common.continue")} onPress={() => router.replace(getPostAuthDestination(!!pendingInviteToken))} />
+          <Button title={t("common.continue")} onPress={async () => {
+            await hydratePendingInvite();
+            router.replace(getPostAuthDestination(!!usePendingInvite.getState().token));
+          }} />
         </>
       ) : (
         <>

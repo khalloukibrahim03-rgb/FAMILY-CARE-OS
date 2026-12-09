@@ -8,7 +8,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { handleRecoveryUrl } from "@/features/auth/api";
 import { getDeepLinkQueryParam, getDeepLinkRoute } from "@/features/auth/deepLinks";
 import { SessionProvider } from "@/features/auth/hooks";
-import { usePendingInvite } from "@/features/family/pendingInvite";
+import { hydratePendingInvite, usePendingInvite } from "@/features/family/pendingInvite";
 import { getRecoveryDestination } from "@/features/family/pendingInviteRoute";
 import { theme } from "@/shared/theme";
 
@@ -30,11 +30,12 @@ async function handleIncomingUrl(
   url: string,
   navigate: (path: string) => void,
 ): Promise<void> {
+  await hydratePendingInvite();
   const route = getDeepLinkRoute(url);
   const token = getDeepLinkQueryParam(url, "token");
 
   if (route === "invite" && token) {
-    usePendingInvite.getState().setToken(token);
+    await usePendingInvite.getState().setToken(token);
     navigate("/onboarding/decide");
     return;
   }
@@ -58,6 +59,10 @@ export default function RootLayout() {
   const rootNavigationState = useRootNavigationState();
   const pendingUrlRef = useRef<string | null>(null);
   const lastHandledUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    void hydratePendingInvite();
+  }, []);
 
   // Android can deliver the cold-start URL before Expo Router has mounted its
   // navigation container. Queue it instead of silently losing the callback.

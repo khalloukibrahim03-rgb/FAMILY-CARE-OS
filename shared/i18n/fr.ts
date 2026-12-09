@@ -8,6 +8,8 @@ export const frStrings: Partial<Dictionary> = {
   "settings.familySwitcherHint": "Choisissez l’espace familial à afficher.",
   "settings.language": "Langue",
   "settings.languageHint": "Choisissez la langue utilisée dans l’application.",
+  "onboarding.join.useDifferentCode": "Saisir un autre code d’invitation",
+  "onboarding.join.returnToFamily": "Retourner à ma famille actuelle",
   "common.loading": "Chargement…",
   "auth.welcomeTitle": "Bienvenue dans votre maison familiale",
   "parent.checkIn": "Je vais bien ❤️",

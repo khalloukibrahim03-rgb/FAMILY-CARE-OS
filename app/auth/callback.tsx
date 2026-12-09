@@ -33,7 +33,7 @@ export default function AuthCallbackScreen() {
       <View style={styles.container}>
         {!timedOut ? (
           <>
-            <ActivityIndicator size="large" color={theme.colors.primary} />
+            <ActivityIndicator size="large" color={theme.colors.forest} />
             <AppText variant="title">Confirming your email</AppText>
             <AppText variant="body" color="textSecondary">
               Please wait while FAMILY CARE OS completes your sign-in.

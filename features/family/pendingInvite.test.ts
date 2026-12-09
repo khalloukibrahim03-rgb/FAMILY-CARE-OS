@@ -66,7 +66,7 @@ describe("pendingInvite store", () => {
   it("does not overwrite a fresh deep link with a stale in-flight read", async () => {
     let resolveRead!: (value: string | null) => void;
     secureStore.getItemAsync.mockReturnValue(
-      new Promise((resolve) => {
+      new Promise<string | null>((resolve) => {
         resolveRead = resolve;
       }),
     );

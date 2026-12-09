@@ -1,6 +1,7 @@
 -- 0059_rls_initplan_optimization.sql
--- Wrap stable JWT helper calls in scalar subqueries so PostgreSQL can cache
--- them as initplans instead of re-evaluating them for every row.
+-- Wrap stable JWT helper calls in public and Storage RLS policies in scalar
+-- subqueries so PostgreSQL can cache them as initplans instead of re-evaluating
+-- them for every row.
 
 do $migration$
 declare
@@ -13,7 +14,7 @@ begin
   for policy_row in
     select schemaname, tablename, policyname, roles, cmd, permissive, qual, with_check
     from pg_catalog.pg_policies
-    where schemaname = 'public'
+    where schemaname in ('public', 'storage')
       and (
         coalesce(qual, '') ~* 'auth\.(uid|email|role)\s*\('
         or coalesce(with_check, '') ~* 'auth\.(uid|email|role)\s*\('

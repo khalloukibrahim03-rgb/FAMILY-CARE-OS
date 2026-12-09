@@ -4,7 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 
 import { acceptInvitation, mapFamilyError } from "@/features/family/api";
-import { useInvalidateFamily } from "@/features/family/hooks";
+import { useInvalidateFamily, useMyFamily } from "@/features/family/hooks";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { joinSchema } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
@@ -25,6 +25,7 @@ export default function JoinFamilyScreen() {
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const invalidateFamily = useInvalidateFamily();
+  const { refetch: refetchFamilies, setActiveFamily } = useMyFamily();
 
   async function submit() {
     setErrorKey(null);
@@ -35,7 +36,9 @@ export default function JoinFamilyScreen() {
     }
     setLoading(true);
     try {
-      await acceptInvitation(parsed.data.token);
+      const joinedFamilyId = await acceptInvitation(parsed.data.token);
+      await refetchFamilies();
+      setActiveFamily(joinedFamilyId);
       setPendingToken(null);
       invalidateFamily();
       router.replace("/onboarding/permissions");

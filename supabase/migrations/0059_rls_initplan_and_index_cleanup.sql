@@ -69,23 +69,3 @@ begin
   end loop;
 end
 $migration$;
-
--- 0028 added a second index with the same columns and predicate as the
--- original 0003 index. Keep the newer, explicitly named invariant index.
-drop index if exists public.family_invitations_one_pending;
-
--- Anonymous users may read only the public feature flag. Authenticated users
--- use one combined policy for the public flag and platform-admin settings.
-drop policy if exists system_settings_public_config_select on public.system_settings;
-create policy system_settings_public_config_select
-  on public.system_settings
-  for select
-  to anon
-  using (key = 'payments_enabled');
-
-drop policy if exists settings_select on public.system_settings;
-create policy settings_select
-  on public.system_settings
-  for select
-  to authenticated
-  using (key = 'payments_enabled' or app.is_platform_admin());

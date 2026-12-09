@@ -8,7 +8,7 @@ import { upsertNotificationPrefs } from "@/features/family/api";
 import { useInvalidateNotificationPrefs, useMyFamily, useNotificationPrefs } from "@/features/family/hooks";
 import { notificationPrefsSchema, type NotificationPrefs } from "@/features/family/schemas";
 import { supabase } from "@/services/supabase/client";
-import { t } from "@/shared/i18n";
+import { setLocale, t, useLocale } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
@@ -31,6 +31,7 @@ type ExportPayload = {
 
 export default function SettingsScreen() {
   const { session, signOut } = useSession();
+  const locale = useLocale();
   const adminAccess = useIsPlatformAdmin();
   const { family, families, setActiveFamily } = useMyFamily();
   const notificationPrefs = useNotificationPrefs(family?.family.id);
@@ -176,9 +177,30 @@ export default function SettingsScreen() {
 
       <View style={styles.card}>
         <AppText variant="heading" tKey="settings.language" />
-        <AppText variant="body" color="textSecondary">
-          English · العربية · Français
-        </AppText>
+        <AppText variant="caption" color="textSecondary" tKey="settings.languageHint" />
+        <View style={styles.languageOptions}>
+          <Button
+            title="English"
+            size="md"
+            variant={locale === "en" ? "secondary" : "ghost"}
+            disabled={locale === "en"}
+            onPress={() => void setLocale("en")}
+          />
+          <Button
+            title="العربية"
+            size="md"
+            variant={locale === "ar" ? "secondary" : "ghost"}
+            disabled={locale === "ar"}
+            onPress={() => void setLocale("ar")}
+          />
+          <Button
+            title="Français"
+            size="md"
+            variant={locale === "fr" ? "secondary" : "ghost"}
+            disabled={locale === "fr"}
+            onPress={() => void setLocale("fr")}
+          />
+        </View>
       </View>
 
 
@@ -259,6 +281,11 @@ export default function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
+  languageOptions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+  },
   card: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.l,

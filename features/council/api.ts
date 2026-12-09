@@ -282,30 +282,13 @@ export async function toggleReaction(input: {
   userId: string;
   reaction: ReactionKind;
 }): Promise<void> {
-  const { data: existing, error: selectError } = await supabase
-    .from("post_reactions")
-    .select("post_id")
-    .eq("post_id", input.postId)
-    .eq("user_id", input.userId)
-    .eq("reaction", input.reaction)
-    .maybeSingle();
-  if (selectError) throw selectError;
-  if (existing) {
-    const { error } = await supabase
-      .from("post_reactions")
-      .delete()
-      .eq("post_id", input.postId)
-      .eq("user_id", input.userId)
-      .eq("reaction", input.reaction);
-    if (error) throw error;
-  } else {
-    const { error } = await supabase.from("post_reactions").insert({
-      post_id: input.postId,
-      user_id: input.userId,
-      reaction: input.reaction,
-    });
-    if (error) throw error;
-  }
+  // The database derives the actor from auth.uid() and serializes toggles
+  // with a transaction-scoped advisory lock.
+  const { error } = await supabase.rpc("toggle_post_reaction", {
+    p_post_id: input.postId,
+    p_reaction: input.reaction,
+  });
+  if (error) throw error;
 }
 
 export async function deletePost(postId: string): Promise<void> {

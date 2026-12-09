@@ -1,5 +1,5 @@
 begin;
-select plan(6);
+select plan(8);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
@@ -67,6 +67,33 @@ select is(
      and m.name = 'Family A medication'),
   2,
   'both schedule rows are persisted with the medication'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claim.sub', 'a0530000-0000-4000-8000-000000000001', true);
+select throws_ok(
+  $$select public.create_family_medication(
+    'a0530000-0000-4000-8000-000000000010',
+    'a0530000-0000-4000-8000-000000000001',
+    'Duplicate schedule medication',
+    '',
+    '',
+    '2026-12-09',
+    null,
+    'a0530000-0000-4000-8000-000000000001',
+    array['07:00'::time, '07:00'::time]
+  )$$,
+  '22023',
+  'duplicate medication schedule times',
+  'duplicate schedule times are rejected before creating a medication'
+);
+reset role;
+select is(
+  (select count(*)::int from public.medications
+   where family_id = 'a0530000-0000-4000-8000-000000000010'
+     and name = 'Duplicate schedule medication'),
+  0,
+  'invalid schedule input leaves no partial medication row'
 );
 
 select throws_ok(

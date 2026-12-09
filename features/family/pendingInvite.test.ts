@@ -13,6 +13,9 @@ const secureStore = SecureStore as jest.Mocked<typeof SecureStore>;
 describe("pendingInvite store", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    secureStore.getItemAsync.mockResolvedValue(null);
+    secureStore.setItemAsync.mockResolvedValue(undefined);
+    secureStore.deleteItemAsync.mockResolvedValue(undefined);
     usePendingInvite.setState({
       token: null,
       onboardingActive: false,

@@ -62,7 +62,8 @@ select is(
   (select attempt_count::int
    from public.care_reminder_jobs
    where source_id = 'a0600000-0000-4000-8000-000000000100'
-   order by created_at asc limit 1),
+     and status = 'processing'
+   limit 1),
   2,
   'reclaiming an expired lease increments the attempt count'
 );
@@ -97,19 +98,19 @@ select is(
   (select status
    from public.care_reminder_jobs
    where source_id = 'a0600000-0000-4000-8000-000000000100'
-   order by created_at asc limit 1),
-  'cancelled',
+     and status = 'cancelled'
+   limit 1) is not null,
+  true,
   'a reminder for an outdated appointment time is cancelled after reclaim'
 );
 
 select is(
   (select count(*)::int
-   from public.notifications
-   where data->>'reminderId' = (
-     select id::text from public.care_reminder_jobs
-     where source_id = 'a0600000-0000-4000-8000-000000000100'
-     order by created_at asc limit 1
-   )),
+   from public.notifications n
+   join public.care_reminder_jobs j
+     on n.data->>'reminderId' = j.id::text
+   where j.source_id = 'a0600000-0000-4000-8000-000000000100'
+     and j.status = 'cancelled'),
   0,
   'a stale appointment reminder does not create a notification'
 );

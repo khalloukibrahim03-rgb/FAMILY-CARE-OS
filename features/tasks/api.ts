@@ -110,35 +110,19 @@ export async function createTask(input: {
   recurrence: TaskRecurrence | null;
   assigneeIds: string[];
 }): Promise<string> {
-  const { data, error } = await supabase
-    .from("care_tasks")
-    .insert({
-      family_id: input.familyId,
-      created_by: input.userId,
-      title: input.title,
-      notes: input.notes,
-      priority: input.priority,
-      due_date: input.dueDate,
-      recurrence: input.recurrence,
-    })
-    .select("id")
-    .single();
+  const { data, error } = await supabase.rpc("create_family_task", {
+    p_family_id: input.familyId,
+    p_created_by: input.userId,
+    p_title: input.title,
+    p_notes: input.notes,
+    p_priority: input.priority,
+    p_due_date: input.dueDate,
+    p_recurrence: input.recurrence,
+    p_assignee_ids: input.assigneeIds,
+  });
   if (error) throw error;
-  const taskId = data.id;
-  if (input.assigneeIds.length > 0) {
-    const { error: assignError } = await supabase
-      .from("task_assignments")
-      .insert(
-        input.assigneeIds.map((assignee) => ({
-          task_id: taskId,
-          family_id: input.familyId,
-          user_id: assignee,
-          assigned_by: input.userId,
-        })),
-      );
-    if (assignError) throw assignError;
-  }
-  return taskId;
+  if (!data) throw new Error("Task creation returned no task id");
+  return data;
 }
 
 // An unassigned/open task can be picked up by any member.

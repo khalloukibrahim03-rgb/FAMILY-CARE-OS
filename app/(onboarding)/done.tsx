@@ -26,6 +26,7 @@ const FEATURES = [
 
 export default function DoneScreen() {
   const setPendingToken = usePendingInvite((state) => state.setToken);
+  const setOnboardingActive = usePendingInvite((state) => state.setOnboardingActive);
   return (
     <Screen>
       <OnboardingProgress step={STEP} total={TOTAL} labelKey="onboarding.done.title" />
@@ -44,6 +45,7 @@ export default function DoneScreen() {
         title={t("onboarding.done.enter")}
         onPress={() => {
           setPendingToken(null);
+          setOnboardingActive(false);
           router.replace("/");
         }}
         accessibilityLabel={t("onboarding.done.enter")}

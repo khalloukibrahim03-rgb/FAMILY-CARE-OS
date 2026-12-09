@@ -15,6 +15,7 @@ export default function OnboardingLayout() {
   const { session, initialized } = useSession();
   const { family, isPending, isError, refetch } = useMyFamily();
   const pendingInviteToken = usePendingInvite((state) => state.token);
+  const onboardingActive = usePendingInvite((state) => state.onboardingActive);
 
   if (!initialized) return null;
   if (!session) return <Redirect href="/sign-in" />;
@@ -34,7 +35,7 @@ export default function OnboardingLayout() {
 
   // An authenticated user may accept an invitation to an additional family.
   // Only redirect existing members when there is no pending invite to process.
-  if (family && !pendingInviteToken) return <Redirect href="/" />;
+  if (family && !pendingInviteToken && !onboardingActive) return <Redirect href="/" />;
 
   return (
     <Stack

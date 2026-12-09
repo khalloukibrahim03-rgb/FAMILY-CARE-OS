@@ -4,6 +4,8 @@ import { Link, router } from "expo-router";
 
 import { mapAuthError, signUp } from "@/features/auth/api";
 import { signUpSchema, type SignUpInput } from "@/features/auth/schemas";
+import { usePendingInvite } from "@/features/family/pendingInvite";
+import { getPostAuthDestination } from "@/features/family/pendingInviteRoute";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
@@ -12,6 +14,7 @@ import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
 export default function SignUpScreen() {
+  const pendingInviteToken = usePendingInvite((state) => state.token);
   const [form, setForm] = useState<SignUpInput>({
     fullName: "",
     email: "",
@@ -40,7 +43,7 @@ export default function SignUpScreen() {
     try {
       const session = await signUp(parsed.data);
       if (session) {
-        router.replace("/");
+        router.replace(getPostAuthDestination(!!pendingInviteToken));
       } else {
         setSubmitted(true);
       }

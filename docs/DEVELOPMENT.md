@@ -25,7 +25,7 @@ Use `w` for web. Android/iOS development requires an emulator/device and an Expo
 
 The current development baseline is linked to project ref `nazpagmkoayxpuiqdsov`.
 
-The hosted project already records migrations `0001` through `0039` (there is no migration `0023`). The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled.
+The hosted project records migrations `0001` through `0039` (there is no migration `0023`). The repository now contains migrations through `0058`, but `0040`–`0058` have not been applied to the hosted project. The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled.
 
 **Do not run a fresh migration replay against this hosted project.** For future schema work:
 
@@ -70,12 +70,12 @@ GitHub Actions runs the client quality gates on pushes to `main` and pull reques
 
 ## Remaining release-readiness work
 
-- Complete the real-user flow for sign-up, sign-in, password recovery, invitation acceptance, and multi-family isolation.
+- Complete real-user flows for sign-up, sign-in, password recovery, accepting invitations into multiple family spaces, and switching active families.
 - Test account export with a dedicated test account; the export currently returns structured JSON and media object paths, not the binary media files.
 - Test account deletion only with a disposable test account and test Storage objects.
 - Complete rate-limit/abuse review for anonymous feedback endpoints.
-- Finish the Memory Vault/calendar UI and protected admin experience.
-- Set production Auth Site URL and redirect allowlist to the final deployed domain and app schemes before public launch.
+- Validate Memory Vault and calendar flows on real devices; finish the protected admin experience.
+- Set the production Auth Site URL and redirect allowlist to the final deployed domain and app schemes; enable leaked-password protection before public launch.
 - Complete accessibility, device/browser, backup/restore, monitoring, privacy-policy, and store-release checks.
 
 Payments, push notifications, and email delivery remain disabled.

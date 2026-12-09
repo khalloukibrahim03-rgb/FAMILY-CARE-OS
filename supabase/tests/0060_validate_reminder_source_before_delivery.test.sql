@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(14);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
@@ -146,6 +146,47 @@ select is(
    where source_id = 'a0600000-0000-4000-8000-000000000103'),
   'cancelled',
   'a reminder for a cancelled appointment is suppressed'
+);
+
+-- A repeatedly crashing worker must not leave a job in processing forever.
+insert into public.appointments (
+  id, family_id, title, appointment_at, created_by
+) values (
+  'a0600000-0000-4000-8000-000000000104',
+  'a0600000-0000-4000-8000-000000000010',
+  'Exhausted appointment',
+  now() + interval '40 minutes',
+  'a0600000-0000-4000-8000-000000000001'
+);
+
+update public.care_reminder_jobs
+set status = 'processing',
+    locked_until = now() - interval '1 second',
+    attempt_count = 10
+where source_id = 'a0600000-0000-4000-8000-000000000104';
+
+select is(
+  (select count(*)::int
+   from public.claim_due_care_reminders(10)
+   where source_id = 'a0600000-0000-4000-8000-000000000104'),
+  0,
+  'jobs at the attempt limit are not reclaimed'
+);
+
+select is(
+  (select status
+   from public.care_reminder_jobs
+   where source_id = 'a0600000-0000-4000-8000-000000000104'),
+  'failed',
+  'jobs at the attempt limit are marked failed'
+);
+
+select is(
+  (select last_error_code
+   from public.care_reminder_jobs
+   where source_id = 'a0600000-0000-4000-8000-000000000104'),
+  'max_attempts',
+  'exhausted jobs record a stable failure reason'
 );
 
 -- Inactive medications must not produce reminders from a previously

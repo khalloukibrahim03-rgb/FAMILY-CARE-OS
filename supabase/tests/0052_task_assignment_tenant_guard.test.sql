@@ -48,8 +48,8 @@ select throws_ok(
       'a0520000-0000-4000-8000-000000000002',
       'assigned'
     )$$,
-  '23514',
-  'task and assignment must belong to the same family',
+  'P0001',
+  'task assignment family must match its task',
   'a member cannot attach an assignment in their family to another family task'
 );
 

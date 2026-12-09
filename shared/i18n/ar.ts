@@ -4,6 +4,8 @@ import type { Dictionary } from "./en";
 
 export const arStrings: Partial<Dictionary> = {
   "app.name": "FAMILY CARE OS",
+  "tasks.loadError": "تعذّر تحميل أفراد العائلة أو المهام اللازمة لإنشاء هذه المهمة. لم يتم حفظ المهمة.",
+  "tasks.retry": "إعادة المحاولة",
   "app.tagline": "عائلات أقرب. رعاية أفضل. روابط أقوى.",
   "common.loading": "جارٍ التحميل…",
   "family.membershipLoadError": "تعذّر التحقق من عضويتك العائلية. تحقق من اتصالك بالإنترنت ثم حاول مجدداً.",

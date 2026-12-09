@@ -9,6 +9,7 @@ import { handleRecoveryUrl } from "@/features/auth/api";
 import { getDeepLinkQueryParam, getDeepLinkRoute } from "@/features/auth/deepLinks";
 import { SessionProvider } from "@/features/auth/hooks";
 import { usePendingInvite } from "@/features/family/pendingInvite";
+import { getRecoveryDestination } from "@/features/family/pendingInviteRoute";
 import { theme } from "@/shared/theme";
 
 if (Platform.OS !== "web") {

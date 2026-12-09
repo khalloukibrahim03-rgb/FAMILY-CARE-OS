@@ -36,10 +36,6 @@ begin
   if not app.is_family_member(v_task.family_id) then
     raise exception 'family membership required' using errcode = '42501';
   end if;
-  if v_task.status in ('done', 'cancelled') then
-    return;
-  end if;
-
   select * into v_assignment
   from public.task_assignments
   where id = p_assignment_id and task_id = p_task_id
@@ -48,6 +44,12 @@ begin
   if not found or v_assignment.user_id is distinct from auth.uid() then
     raise exception 'assignment does not belong to the authenticated user'
       using errcode = '42501';
+  end if;
+  if v_assignment.status = 'declined' then
+    raise exception 'declined assignment cannot be completed' using errcode = '22023';
+  end if;
+  if v_task.status in ('done', 'cancelled') then
+    return;
   end if;
 
   if v_assignment.status <> 'completed' then

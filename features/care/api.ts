@@ -146,13 +146,21 @@ export async function updateCareRequest(
     action === "claim"
       ? { status: "claimed" as const, claimed_by: userId }
       : action === "resolve"
-        ? { status: "resolved" as const, resolved_at: new Date().toISOString() }
+        // PostgreSQL assigns resolved_at from its own clock in the update guard.
+        ? { status: "resolved" as const }
         : action === "cancel"
           ? { status: "cancelled" as const }
           : { status: "open" as const, claimed_by: null, resolved_at: null };
-  const { error } = await supabase
+
+  const { data, error } = await supabase
     .from("care_requests")
     .update(patch)
-    .eq("id", requestId);
+    .eq("id", requestId)
+    .select("id")
+    .maybeSingle();
+
   if (error) throw error;
+  // PostgREST returns no row when RLS filters the update or the request no
+  // longer exists. Do not report a successful action for a silent no-op.
+  if (!data) throw new Error("not_allowed");
 }

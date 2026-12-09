@@ -1695,6 +1695,10 @@ export type Database = {
       }
     }
     Functions: {
+      toggle_post_reaction: {
+        Args: { p_post_id: string; p_reaction: string }
+        Returns: boolean
+      }
       get_admin_metrics: {
         Args: Record<PropertyKey, never>
         Returns: {

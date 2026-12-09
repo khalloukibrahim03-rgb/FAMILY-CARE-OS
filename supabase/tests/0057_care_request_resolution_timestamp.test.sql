@@ -36,9 +36,9 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0570000-0000-4000-8000-000000000002', true);
 
 select lives_ok(
- $cmd$update public.care_requests
+ $$update public.care_requests
    set status = 'resolved', resolved_at = '2099-01-01T00:00:00Z'
-   where id = 'a0570000-0000-4000-8000-000000000020'$cmd$,
+   where id = 'a0570000-0000-4000-8000-000000000020'$$,
  'the requester can resolve their own open request'
 );
 
@@ -51,19 +51,19 @@ select ok(
 );
 
 select throws_ok(
- $cmd$update public.care_requests
+ $$update public.care_requests
    set resolved_at = '2099-01-01T00:00:00Z'
-   where id = 'a0570000-0000-4000-8000-000000000020'$cmd$,
+   where id = 'a0570000-0000-4000-8000-000000000020'$$,
  'P0001',
  'request is already resolved; only admins can reopen it',
  'a non-admin cannot alter a terminal request timestamp'
 );
 
 select lives_ok(
- $cmd$update public.care_requests
+ $$update public.care_requests
    set status = 'claimed', claimed_by = 'a0570000-0000-4000-8000-000000000002',
        resolved_at = '2099-01-01T00:00:00Z'
-   where id = 'a0570000-0000-4000-8000-000000000021'$cmd$,
+   where id = 'a0570000-0000-4000-8000-000000000021'$$,
  'the requester can claim their own request without forging a resolution time'
 );
 
@@ -74,9 +74,9 @@ select ok(
 );
 
 select lives_ok(
- $cmd$update public.care_requests
+ $$update public.care_requests
    set status = 'cancelled', resolved_at = '2099-01-01T00:00:00Z'
-   where id = 'a0570000-0000-4000-8000-000000000022'$cmd$,
+   where id = 'a0570000-0000-4000-8000-000000000022'$$,
  'the requester can cancel their own request'
 );
 

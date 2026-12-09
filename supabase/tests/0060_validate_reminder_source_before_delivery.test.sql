@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(11);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
@@ -67,6 +67,14 @@ select is(
   'reclaiming an expired lease increments the attempt count'
 );
 
+select ok(
+  (select locked_until > now()
+   from public.care_reminder_jobs
+   where source_id = 'a0600000-0000-4000-8000-000000000100'
+   order by created_at asc limit 1),
+  'a reclaimed job receives a fresh processing lease'
+);
+
 -- Reschedule while the job is processing. The trigger only cancels queued
 -- jobs, so the processor must detect the old appointment timestamp itself.
 update public.appointments
@@ -104,6 +112,39 @@ select is(
    )),
   0,
   'a stale appointment reminder does not create a notification'
+);
+
+-- A cancellation that races with a claimed job must also suppress delivery.
+insert into public.appointments (
+  id, family_id, title, appointment_at, created_by
+) values (
+  'a0600000-0000-4000-8000-000000000103',
+  'a0600000-0000-4000-8000-000000000010',
+  'Cancelled appointment',
+  now() + interval '50 minutes',
+  'a0600000-0000-4000-8000-000000000001'
+);
+
+update public.care_reminder_jobs
+set status = 'processing', locked_until = now() - interval '1 second'
+where source_id = 'a0600000-0000-4000-8000-000000000103';
+
+update public.appointments
+set status = 'cancelled'
+where id = 'a0600000-0000-4000-8000-000000000103';
+
+update public.care_reminder_jobs
+set locked_until = now() - interval '1 second'
+where source_id = 'a0600000-0000-4000-8000-000000000103'
+  and status = 'processing';
+
+select public.process_due_care_reminders(10);
+
+select is(
+  (select status from public.care_reminder_jobs
+   where source_id = 'a0600000-0000-4000-8000-000000000103'),
+  'cancelled',
+  'a reminder for a cancelled appointment is suppressed'
 );
 
 -- Inactive medications must not produce reminders from a previously
@@ -282,7 +323,7 @@ select is(
 
 select is(
   (select count(*)::int from public.notifications
-   where data->>'sourceType' = 'appointment_reminder'),
+   where data->>'sourceType' = 'appointment'),
   1,
   'only the current appointment produces an appointment reminder notification'
 );

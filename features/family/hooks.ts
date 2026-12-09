@@ -66,9 +66,9 @@ export function useMyFamily(): {
     isError: query.isError,
     refetch: query.refetch,
     setActiveFamily: (familyId) => {
-      if (userId && query.data?.some((item) => item.family.id === familyId)) {
-        void select(userId, familyId);
-      }
+      // The id can come from a just-accepted invitation before the membership
+      // query has refreshed; the next query result validates the selection.
+      if (userId) void select(userId, familyId);
     },
   };
 }

@@ -1,5 +1,5 @@
 begin;
-select plan(3);
+select plan(7);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
@@ -22,7 +22,15 @@ values
  ('a0570000-0000-4000-8000-000000000020',
   'a0570000-0000-4000-8000-000000000010',
   'a0570000-0000-4000-8000-000000000002',
-  'general', 'Resolve timestamp test');
+  'general', 'Resolve timestamp test'),
+ ('a0570000-0000-4000-8000-000000000021',
+  'a0570000-0000-4000-8000-000000000010',
+  'a0570000-0000-4000-8000-000000000002',
+  'general', 'Claim timestamp test'),
+ ('a0570000-0000-4000-8000-000000000022',
+  'a0570000-0000-4000-8000-000000000010',
+  'a0570000-0000-4000-8000-000000000002',
+  'general', 'Cancel timestamp test');
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0570000-0000-4000-8000-000000000002', true);
@@ -43,12 +51,39 @@ select ok(
 );
 
 select throws_ok(
- $$update public.care_requests
+ $update public.care_requests
    set resolved_at = '2099-01-01T00:00:00Z'
-   where id = 'a0570000-0000-4000-8000-000000000020'$$,
+   where id = 'a0570000-0000-4000-8000-000000000020'$,
  'P0001',
  'request is already resolved; only admins can reopen it',
  'a non-admin cannot alter a terminal request timestamp'
+);
+
+select lives_ok(
+ $update public.care_requests
+   set status = 'claimed', claimed_by = 'a0570000-0000-4000-8000-000000000002',
+       resolved_at = '2099-01-01T00:00:00Z'
+   where id = 'a0570000-0000-4000-8000-000000000021'$,
+ 'the requester can claim their own request without forging a resolution time'
+);
+
+select ok(
+ (select resolved_at is null from public.care_requests
+  where id = 'a0570000-0000-4000-8000-000000000021'),
+ 'claiming does not populate resolved_at'
+);
+
+select lives_ok(
+ $update public.care_requests
+   set status = 'cancelled', resolved_at = '2099-01-01T00:00:00Z'
+   where id = 'a0570000-0000-4000-8000-000000000022'$,
+ 'the requester can cancel their own request'
+);
+
+select ok(
+ (select resolved_at is null from public.care_requests
+  where id = 'a0570000-0000-4000-8000-000000000022'),
+ 'cancellation does not populate resolved_at'
 );
 
 select * from finish();

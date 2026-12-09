@@ -148,11 +148,14 @@ export async function setTaskStatus(
   taskId: string,
   status: TaskStatus,
 ): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("care_tasks")
     .update({ status })
-    .eq("id", taskId);
+    .eq("id", taskId)
+    .select("id")
+    .maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error("not_allowed");
 }
 
 // Complete my assignment; when nobody is left active, close the task; and

@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(8);
 
 select ok(
   has_function_privilege('authenticated', 'public.create_family_task(uuid, uuid, text, text, text, date, text, uuid[])', 'EXECUTE'),

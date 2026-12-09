@@ -36,9 +36,9 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0570000-0000-4000-8000-000000000002', true);
 
 select lives_ok(
- $$cmd$update public.care_requests
+ $cmd$update public.care_requests
    set status = 'resolved', resolved_at = '2099-01-01T00:00:00Z'
-   where id = 'a0570000-0000-4000-8000-000000000020'$$,
+   where id = 'a0570000-0000-4000-8000-000000000020'$cmd$,
  'the requester can resolve their own open request'
 );
 

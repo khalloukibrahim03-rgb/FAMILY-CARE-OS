@@ -52,7 +52,8 @@ begin
 
   if new.status <> old.status then
     if old.status = 'open' and new.status = 'claimed' then
-      null;
+      -- Claiming is not resolution; preserve the original resolution value.
+      new.resolved_at := old.resolved_at;
     elsif old.status in ('open', 'claimed') and new.status = 'resolved' then
       if old.claimed_by = v_uid or old.requested_by = v_uid then
         -- Always use the database clock; never trust a client timestamp.
@@ -64,6 +65,8 @@ begin
       if old.requested_by <> v_uid then
         raise exception 'only the requester can cancel a request';
       end if;
+      -- Cancellation must not create a misleading resolution timestamp.
+      new.resolved_at := old.resolved_at;
     else
       raise exception 'status transition % -> % is not allowed here',
         old.status, new.status;

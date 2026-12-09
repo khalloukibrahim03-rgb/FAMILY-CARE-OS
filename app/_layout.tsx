@@ -43,7 +43,9 @@ async function handleIncomingUrl(
     try {
       const handled = await handleRecoveryUrl(url);
       if (handled) {
-        navigate(route === "reset-password" ? "/reset-password" : "/");
+        navigate(
+          getRecoveryDestination(route, !!usePendingInvite.getState().token),
+        );
       }
     } catch {
       // Invalid, expired, or already-used auth links must not create a session.

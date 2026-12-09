@@ -1,7 +1,7 @@
 // Text input with label + error, accessible by default.
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 
-import { t, type StringKey } from "@/shared/i18n";
+import { t, type StringKey, useLocale } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { AppText } from "./Text";
 
@@ -11,6 +11,7 @@ export type InputProps = TextInputProps & {
 };
 
 export function Input({ label, errorKey, style, ...rest }: InputProps) {
+  const locale = useLocale();
   return (
     <View style={styles.container}>
       <AppText variant="bodyStrong">{label}</AppText>
@@ -20,6 +21,10 @@ export function Input({ label, errorKey, style, ...rest }: InputProps) {
         placeholderTextColor={theme.colors.textSecondary}
         style={[
           styles.input,
+          {
+            writingDirection: locale === "ar" ? "rtl" : "ltr",
+            textAlign: "auto",
+          },
           errorKey ? styles.inputError : null,
           style,
         ]}

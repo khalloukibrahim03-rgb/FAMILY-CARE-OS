@@ -1,24 +1,80 @@
-import { getLocale, setLocale, t } from "./index";
+jest.mock("expo-secure-store", () => ({
+  getItemAsync: jest.fn(async () => null),
+  setItemAsync: jest.fn(async () => undefined),
+}));
+
+import * as SecureStore from "expo-secure-store";
+
+import {
+  getLocale,
+  hydrateLocale,
+  isLocale,
+  setLocale,
+  t,
+  useLocaleStore,
+} from "./index";
+
+const secureStore = SecureStore as jest.Mocked<typeof SecureStore>;
 
 describe("i18n", () => {
-  afterEach(() => setLocale("en"));
+  beforeEach(() => {
+    jest.clearAllMocks();
+    useLocaleStore.setState({
+      locale: "en",
+      hydrated: false,
+      hydrating: false,
+      userSelected: false,
+    });
+  });
+
+  afterEach(async () => {
+    await setLocale("en");
+  });
 
   it("returns canonical English strings", () => {
     expect(t("auth.signIn")).toBe("Sign in");
     expect(t("parent.checkIn")).toBe("I'M OK ❤️");
   });
 
-  it("switches locale and uses provided translations", () => {
-    setLocale("ar");
+  it("switches locale and uses provided translations", async () => {
+    await setLocale("ar");
     expect(getLocale()).toBe("ar");
     expect(t("parent.checkIn")).toBe("أنا بخير ❤️");
   });
 
-  it("falls back to English for missing keys in a locale", () => {
-    setLocale("ar");
-    expect(t("auth.signIn")).toBe("Sign in"); // not yet translated
-    setLocale("fr");
+  it("falls back to English for missing keys in a locale", async () => {
+    await setLocale("ar");
+    expect(t("auth.signIn")).toBe("Sign in");
+    await setLocale("fr");
     expect(t("feedback.title")).toBe("VOTRE VOIX COMPTE ❤️");
-    expect(t("nav.settings")).toBe("Settings"); // fallback
+    expect(t("nav.settings")).toBe("Settings");
+  });
+
+  it("hydrates a supported saved locale", async () => {
+    secureStore.getItemAsync.mockResolvedValue("fr");
+    await hydrateLocale();
+    expect(getLocale()).toBe("fr");
+    expect(t("settings.language")).toBe("Langue");
+  });
+
+  it("falls back to English for an unsupported saved locale", async () => {
+    secureStore.getItemAsync.mockResolvedValue("de");
+    await hydrateLocale();
+    expect(getLocale()).toBe("en");
+  });
+
+  it("persists a user selection", async () => {
+    await setLocale("ar");
+    expect(secureStore.setItemAsync).toHaveBeenCalledWith(
+      "family-care-os.locale.v1",
+      "ar",
+    );
+  });
+
+  it("recognizes only supported locales", () => {
+    expect(isLocale("en")).toBe(true);
+    expect(isLocale("ar")).toBe(true);
+    expect(isLocale("fr")).toBe(true);
+    expect(isLocale("de")).toBe(false);
   });
 });

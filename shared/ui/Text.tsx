@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, Text as RNText, type TextProps } from "react-native";
 
-import { t, type StringKey } from "@/shared/i18n";
+import { t, type StringKey, useLocale } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 
 type Variant = keyof typeof theme.typography;
@@ -23,10 +23,19 @@ export function AppText({
   children,
   ...rest
 }: AppTextProps) {
+  const locale = useLocale();
   return (
     <RNText
       {...rest}
-      style={[variantStyles[variant], { color: theme.colors[color] }, style]}
+      style={[
+        variantStyles[variant],
+        {
+          color: theme.colors[color],
+          writingDirection: locale === "ar" ? "rtl" : "ltr",
+          textAlign: "auto",
+        },
+        style,
+      ]}
     >
       {tKey ? t(tKey) : children}
     </RNText>

@@ -13,6 +13,7 @@ export const en = {
   "council.retry": "Try again",
   "council.loadError": "We couldn't load your family feed. Check your connection and try again.",
   "common.error": "Something went wrong. Please try again.",
+  "family.membershipLoadError": "We couldn't verify your family membership. Check your connection and try again.",
   "common.back": "Back",
   "common.copy": "Copy",
 

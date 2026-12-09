@@ -6,6 +6,7 @@ export const arStrings: Partial<Dictionary> = {
   "app.name": "FAMILY CARE OS",
   "app.tagline": "عائلات أقرب. رعاية أفضل. روابط أقوى.",
   "common.loading": "جارٍ التحميل…",
+  "family.membershipLoadError": "تعذّر التحقق من عضويتك العائلية. تحقق من اتصالك بالإنترنت ثم حاول مجدداً.",
   "auth.welcomeTitle": "مرحبًا بك في بيتك العائلي",
   "auth.error.emailNotConfirmed": "يرجى تأكيد بريدك الإلكتروني قبل تسجيل الدخول. تحقق من صندوق الوارد وافتح رابط التأكيد.",
   "parent.checkIn": "أنا بخير ❤️",

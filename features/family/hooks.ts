@@ -13,7 +13,12 @@ import {
 import { useSession } from "@/features/auth/hooks";
 import type { NotificationPrefs } from "./schemas";
 
-export function useMyFamily(): { family: MyFamily | null | undefined; isPending: boolean } {
+export function useMyFamily(): {
+  family: MyFamily | null | undefined;
+  isPending: boolean;
+  isError: boolean;
+  refetch: () => Promise<unknown>;
+} {
   const { session } = useSession();
   const query = useQuery<MyFamily | null>({
     queryKey: ["myFamily", session?.user.id],
@@ -21,7 +26,12 @@ export function useMyFamily(): { family: MyFamily | null | undefined; isPending:
     enabled: !!session,
     staleTime: 30_000,
   });
-  return { family: query.data, isPending: query.isPending };
+  return {
+    family: query.data,
+    isPending: query.isPending,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
 }
 
 export function useFamilyMembers(familyId: string | undefined): FamilyMemberRow[] {

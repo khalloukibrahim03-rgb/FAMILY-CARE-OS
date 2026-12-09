@@ -27,7 +27,7 @@ export default function JoinFamilyScreen() {
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const invalidateFamily = useInvalidateFamily();
-  const { refetch: refetchFamilies, setActiveFamily } = useMyFamily();
+  const { family, refetch: refetchFamilies, setActiveFamily } = useMyFamily();
 
   async function submit() {
     setErrorKey(null);
@@ -86,6 +86,19 @@ export default function JoinFamilyScreen() {
             setOnboardingActive(true);
             setUseManualToken(true);
             setToken("");
+          }}
+        />
+      ) : null}
+
+      {family ? (
+        <Button
+          title={t("onboarding.join.returnToFamily")}
+          variant="ghost"
+          size="md"
+          onPress={async () => {
+            await setPendingToken(null);
+            setOnboardingActive(false);
+            router.replace("/");
           }}
         />
       ) : null}

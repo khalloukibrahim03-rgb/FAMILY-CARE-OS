@@ -9,6 +9,12 @@ language plpgsql
 set search_path = pg_catalog, public, app
 as $$
 begin
+  -- Trusted backend jobs and migration/test sessions may update appointments
+  -- without an end-user JWT. Client writes remain governed by RLS below.
+  if auth.uid() is null and current_user in ('postgres', 'service_role', 'supabase_admin') then
+    return new;
+  end if;
+
   if new.family_id is distinct from old.family_id
      or new.created_by is distinct from old.created_by then
     raise exception 'appointment family and creator are immutable'

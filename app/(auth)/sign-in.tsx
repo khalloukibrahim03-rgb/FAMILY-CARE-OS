@@ -14,7 +14,6 @@ import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
 export default function SignInScreen() {
-  const pendingInviteToken = usePendingInvite((state) => state.token);
   const [form, setForm] = useState<SignInInput>({ email: "", password: "" });
   const [errors, setErrors] = useState<Partial<Record<keyof SignInInput, string>>>({});
   const [formError, setFormError] = useState<string | null>(null);

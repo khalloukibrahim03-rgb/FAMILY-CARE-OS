@@ -78,37 +78,49 @@ export async function setFeatureRequestStatus(input: {
   id: string;
   status: Enums<"feedback_status">;
 }): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("feature_requests")
     .update({ status: input.status })
-    .eq("id", input.id);
+    .eq("id", input.id)
+    .select("id")
+    .maybeSingle();
   throwIfError(error);
+  if (!data) throw new Error("not_allowed");
 }
 
 export async function setBugReportStatus(input: {
   id: string;
   status: "received" | "under_review" | "fixed" | "wont_fix";
 }): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("bug_reports")
     .update({ status: input.status })
-    .eq("id", input.id);
+    .eq("id", input.id)
+    .select("id")
+    .maybeSingle();
   throwIfError(error);
+  if (!data) throw new Error("not_allowed");
 }
 
 /** Internal notes are protected by the platform-admin table policies. */
 export async function saveFeatureRequestAdminNote(input: { id: string; note: string }): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("feature_requests")
     .update({ admin_notes: input.note.trim() || null })
-    .eq("id", input.id);
+    .eq("id", input.id)
+    .select("id")
+    .maybeSingle();
   throwIfError(error);
+  if (!data) throw new Error("not_allowed");
 }
 
 export async function saveBugReportAdminNote(input: { id: string; note: string }): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("bug_reports")
     .update({ admin_notes: input.note.trim() || null })
-    .eq("id", input.id);
+    .eq("id", input.id)
+    .select("id")
+    .maybeSingle();
   throwIfError(error);
+  if (!data) throw new Error("not_allowed");
 }

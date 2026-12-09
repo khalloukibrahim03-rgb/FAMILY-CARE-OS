@@ -67,6 +67,8 @@ begin
     end if;
   end if;
 
+  perform app.require_family_member(new.family_id, new.logged_by);
+
   if auth.uid() is not null and new.logged_by is distinct from auth.uid() then
     raise exception 'medication log author must match authenticated user'
       using errcode = '42501';

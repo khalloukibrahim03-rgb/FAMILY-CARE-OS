@@ -53,7 +53,7 @@ select ok(
 select throws_ok(
  $cmd$update public.care_requests
    set resolved_at = '2099-01-01T00:00:00Z'
-   where id = 'a0570000-0000-4000-8000-000000000020'$,
+   where id = 'a0570000-0000-4000-8000-000000000020'$cmd$,
  'P0001',
  'request is already resolved; only admins can reopen it',
  'a non-admin cannot alter a terminal request timestamp'

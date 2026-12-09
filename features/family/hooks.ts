@@ -33,7 +33,9 @@ export function useMyFamily(): {
     staleTime: 30_000,
   });
 
-  const selection = useActiveFamily((state) => state.selection);
+  const activeFamilyId = useActiveFamily((state) =>
+    userId ? state.selections[userId] ?? null : null,
+  );
   const hydrated = useActiveFamily((state) => state.hydrated);
   const hydrate = useActiveFamily((state) => state.hydrate);
   const select = useActiveFamily((state) => state.select);
@@ -44,21 +46,17 @@ export function useMyFamily(): {
 
   useEffect(() => {
     if (!userId || !query.data || !hydrated) return;
-    const selectedFamilyId =
-      selection?.userId === userId ? selection.familyId : null;
     const selectedIsAvailable =
-      selectedFamilyId !== null &&
-      query.data.some((item) => item.family.id === selectedFamilyId);
+      activeFamilyId !== null &&
+      query.data.some((item) => item.family.id === activeFamilyId);
     if (!selectedIsAvailable) {
       void select(userId, query.data[0]?.family.id ?? null);
     }
-  }, [userId, query.data, hydrated, selection, select]);
+  }, [userId, query.data, hydrated, activeFamilyId, select]);
 
-  const selectedId =
-    selection?.userId === userId ? selection.familyId : null;
   const family = useMemo(
-    () => (hydrated && query.data ? resolveActiveFamily(query.data, selectedId) : undefined),
-    [hydrated, query.data, selectedId],
+    () => (hydrated && query.data ? resolveActiveFamily(query.data, activeFamilyId) : undefined),
+    [hydrated, query.data, activeFamilyId],
   );
 
   return {

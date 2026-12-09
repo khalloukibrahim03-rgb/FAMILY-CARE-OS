@@ -2,7 +2,10 @@ jest.mock("@/services/supabase/client", () => ({
   supabase: {
     auth: {
       signInWithPassword: jest.fn().mockResolvedValue({ error: null }),
-      signUp: jest.fn().mockResolvedValue({ error: null }),
+      signUp: jest.fn().mockResolvedValue({
+        data: { user: { identities: [{ provider: "email" }] }, session: null },
+        error: null,
+      }),
       resetPasswordForEmail: jest.fn().mockResolvedValue({ error: null }),
     },
   },
@@ -19,6 +22,10 @@ const authMock = supabase.auth as unknown as {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  authMock.signUp.mockResolvedValue({
+    data: { user: { identities: [{ provider: "email" }] }, session: null },
+    error: null,
+  });
 });
 
 describe("auth email normalization", () => {
@@ -45,6 +52,38 @@ describe("auth email normalization", () => {
         emailRedirectTo: "familycareos://auth/callback",
       },
     });
+  });
+
+  it("returns a session when email confirmation is disabled", async () => {
+    const session = { access_token: "access", refresh_token: "refresh" };
+    authMock.signUp.mockResolvedValueOnce({
+      data: {
+        user: { identities: [{ provider: "email" }] },
+        session,
+      },
+      error: null,
+    });
+
+    await expect(signUp({
+      fullName: "Amal Family",
+      email: "amal@example.com",
+      password: "password-123",
+      confirmPassword: "password-123",
+    })).resolves.toBe(session);
+  });
+
+  it("detects Supabase's obfuscated duplicate-account response", async () => {
+    authMock.signUp.mockResolvedValueOnce({
+      data: { user: { identities: [] }, session: null },
+      error: null,
+    });
+
+    await expect(signUp({
+      fullName: "Amal Family",
+      email: "amal@example.com",
+      password: "password-123",
+      confirmPassword: "password-123",
+    })).rejects.toMatchObject({ code: "email_exists" });
   });
 
   it("normalizes email and keeps the native reset redirect", async () => {

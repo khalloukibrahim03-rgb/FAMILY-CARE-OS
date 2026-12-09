@@ -1,6 +1,7 @@
 // All Supabase Auth calls live here; screens never touch the client directly.
 import { supabase } from "@/services/supabase/client";
 import { getAuthCallbackParams } from "./deepLinks";
+import type { Session } from "@supabase/supabase-js";
 import type {
   ResetPasswordInput,
   ResetRequestInput,
@@ -20,8 +21,8 @@ export async function signIn(input: SignInInput): Promise<void> {
   if (error) throw error;
 }
 
-export async function signUp(input: SignUpInput): Promise<void> {
-  const { error } = await supabase.auth.signUp({
+export async function signUp(input: SignUpInput): Promise<Session | null> {
+  const { data, error } = await supabase.auth.signUp({
     email: normalizeEmail(input.email),
     password: input.password,
     options: {
@@ -30,6 +31,19 @@ export async function signUp(input: SignUpInput): Promise<void> {
     },
   });
   if (error) throw error;
+
+  // Supabase intentionally returns an obfuscated user with no identities
+  // when this email already belongs to an OAuth account. No email is sent.
+  // Treat it as an existing account rather than falsely claiming success.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    throw Object.assign(new Error("An account with this email already exists."), {
+      code: "email_exists",
+    });
+  }
+
+  // When email confirmation is disabled, Supabase returns an active session.
+  // The UI should continue into the app instead of asking the user to check email.
+  return data.session;
 }
 
 export async function requestPasswordReset(input: ResetRequestInput): Promise<void> {

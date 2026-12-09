@@ -13,8 +13,8 @@ begin
   where id = new.medication_id;
 
   if not found or v_medication.family_id is distinct from new.family_id then
-    raise exception 'medication schedule must belong to the medication family'
-      using errcode = '23514';
+    raise exception 'medication schedule family must match its medication'
+      using errcode = 'P0001';
   end if;
 
   if not (
@@ -49,8 +49,8 @@ begin
   where id = new.medication_id;
 
   if not found or v_medication_family is distinct from new.family_id then
-    raise exception 'medication log must belong to the medication family'
-      using errcode = '23514';
+    raise exception 'medication log family must match its medication'
+      using errcode = 'P0001';
   end if;
 
   if new.schedule_id is not null then
@@ -62,8 +62,8 @@ begin
     if not found
        or v_schedule_medication is distinct from new.medication_id
        or v_schedule_family is distinct from new.family_id then
-      raise exception 'medication log schedule does not match medication'
-        using errcode = '23514';
+      raise exception 'medication log schedule must match its medication and family'
+        using errcode = 'P0001';
     end if;
   end if;
 

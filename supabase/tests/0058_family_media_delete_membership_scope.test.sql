@@ -38,6 +38,7 @@ values (
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', 'a0580000-0000-4000-8000-000000000002', true);
+select set_config('storage.allow_delete_query', 'true', true);
 
 select lives_ok(
   'delete from storage.objects where bucket_id = ''family-media'' and name = ''a0580000-0000-4000-8000-000000000010/memories/a0580000-0000-4000-8000-000000000020.jpg''',

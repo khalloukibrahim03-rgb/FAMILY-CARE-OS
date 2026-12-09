@@ -22,7 +22,7 @@ export default function OnboardingLayout() {
       <Screen>
         <AppText variant="title" color="danger">{t("common.error")}</AppText>
         <AppText variant="body" color="textSecondary">
-          We couldn't verify your family membership. Check your connection and try again.
+          {t("family.membershipLoadError")}
         </AppText>
         <Button title={t("parent.requestsRetry")} onPress={() => void refetch()} />
       </Screen>

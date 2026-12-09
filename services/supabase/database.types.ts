@@ -1734,6 +1734,19 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      create_family_task: {
+        Args: {
+          p_family_id: string
+          p_created_by: string
+          p_title: string
+          p_notes?: string
+          p_priority?: string
+          p_due_date?: string | null
+          p_recurrence?: string | null
+          p_assignee_ids?: string[]
+        }
+        Returns: string
+      }
       create_family: {
         Args: { p_name: string; p_timezone?: string }
         Returns: string

@@ -30,9 +30,11 @@ export default function OnboardingLayout() {
       </Screen>
     );
   }
+  if (isPending) return null;
+
   // An authenticated user may accept an invitation to an additional family.
   // Only redirect existing members when there is no pending invite to process.
-  if (!isPending && family && !pendingInviteToken) return <Redirect href="/" />;
+  if (family && !pendingInviteToken) return <Redirect href="/" />;
 
   return (
     <Stack

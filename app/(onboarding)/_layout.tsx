@@ -1,5 +1,5 @@
-// Onboarding: requires a session; requires NO family yet.
-// Exits automatically once the user has a family or drops their session.
+// Onboarding requires a session. Existing members may continue only for a
+// pending invitation or an unfinished family setup flow.
 import { Redirect, Stack } from "expo-router";
 
 import { useSession } from "@/features/auth/hooks";
@@ -15,9 +15,10 @@ export default function OnboardingLayout() {
   const { session, initialized } = useSession();
   const { family, isPending, isError, refetch } = useMyFamily();
   const pendingInviteToken = usePendingInvite((state) => state.token);
+  const inviteHydrated = usePendingInvite((state) => state.hydrated);
   const onboardingActive = usePendingInvite((state) => state.onboardingActive);
 
-  if (!initialized) return null;
+  if (!initialized || !inviteHydrated) return null;
   if (!session) return <Redirect href="/sign-in" />;
   // Never assume "no family" when the membership request itself failed.
   if (isError && !family) {

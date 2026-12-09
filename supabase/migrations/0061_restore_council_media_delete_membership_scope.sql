@@ -20,7 +20,7 @@ create policy family_media_delete
         where pm.storage_path = name
           and app.is_family_member(p.family_id)
           and (
-            p.author_id = auth.uid()
+            p.author_id = (select auth.uid())
             or app.is_family_admin(p.family_id)
           )
       )
@@ -30,7 +30,7 @@ create policy family_media_delete
         where m.storage_path = name
           and app.is_family_member(m.family_id)
           and (
-            m.created_by = auth.uid()
+            m.created_by = (select auth.uid())
             or app.is_family_admin(m.family_id)
           )
       )
@@ -40,7 +40,7 @@ create policy family_media_delete
         where a.cover_path = name
           and app.is_family_member(a.family_id)
           and (
-            a.created_by = auth.uid()
+            a.created_by = (select auth.uid())
             or app.is_family_admin(a.family_id)
           )
       )

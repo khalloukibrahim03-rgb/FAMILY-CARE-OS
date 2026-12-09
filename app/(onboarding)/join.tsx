@@ -39,7 +39,6 @@ export default function JoinFamilyScreen() {
       const joinedFamilyId = await acceptInvitation(parsed.data.token);
       await refetchFamilies();
       setActiveFamily(joinedFamilyId);
-      setPendingToken(null);
       invalidateFamily();
       router.replace("/onboarding/permissions");
     } catch (error) {

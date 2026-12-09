@@ -5,7 +5,7 @@
 project_id = "family-care-os"
 
 [auth]
-site_url = "http://localhost:8081"
+site_url = "familycareos://auth/callback"
 additional_redirect_urls = ["familycareos://auth/callback", "familycareos://reset-password"]
 
 [auth.email]

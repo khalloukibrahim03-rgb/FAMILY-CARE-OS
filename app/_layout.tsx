@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { focusManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useRootNavigationState, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AppState, Linking, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -52,23 +52,37 @@ async function handleIncomingUrl(
 
 export default function RootLayout() {
   const router = useRouter();
+  const rootNavigationState = useRootNavigationState();
+  const pendingUrlRef = useRef<string | null>(null);
+  const lastHandledUrlRef = useRef<string | null>(null);
+
+  // Android can deliver the cold-start URL before Expo Router has mounted its
+  // navigation container. Queue it instead of silently losing the callback.
+  const processUrl = useCallback((url: string) => {
+    if (!rootNavigationState?.key) {
+      pendingUrlRef.current = url;
+      return;
+    }
+    // Android may deliver the same cold-start link through both APIs.
+    if (lastHandledUrlRef.current === url) return;
+    lastHandledUrlRef.current = url;
+    void handleIncomingUrl(url, (path) => router.replace(path));
+  }, [rootNavigationState?.key, router]);
 
   useEffect(() => {
-    const navigate = (path: string) => {
-      try {
-        router.replace(path);
-      } catch {
-        // router not ready yet — decide screen picks up the token later
-      }
-    };
-    const sub = Linking.addEventListener("url", ({ url }) =>
-      handleIncomingUrl(url, navigate),
-    );
+    const sub = Linking.addEventListener("url", ({ url }) => processUrl(url));
     void Linking.getInitialURL().then((url) => {
-      if (url) handleIncomingUrl(url, navigate);
+      if (url) processUrl(url);
     });
     return () => sub.remove();
-  }, [router]);
+  }, [processUrl]);
+
+  useEffect(() => {
+    if (!rootNavigationState?.key || !pendingUrlRef.current) return;
+    const pendingUrl = pendingUrlRef.current;
+    pendingUrlRef.current = null;
+    processUrl(pendingUrl);
+  }, [rootNavigationState?.key, processUrl]);
 
   return (
     <QueryClientProvider client={queryClient}>

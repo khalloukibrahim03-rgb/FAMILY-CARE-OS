@@ -67,8 +67,7 @@ begin
     end if;
   end if;
 
-  if new.logged_by is distinct from auth.uid()
-     and current_user <> 'postgres' then
+  if auth.uid() is not null and new.logged_by is distinct from auth.uid() then
     raise exception 'medication log author must match authenticated user'
       using errcode = '42501';
   end if;

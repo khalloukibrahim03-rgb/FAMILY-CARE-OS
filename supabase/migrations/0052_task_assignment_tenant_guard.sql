@@ -34,8 +34,8 @@ begin
     where task.id = new.task_id
       and task.family_id = new.family_id
   ) then
-    raise exception 'task and assignment must belong to the same family'
-      using errcode = '23514';
+    raise exception 'task assignment family must match its task'
+      using errcode = 'P0001';
   end if;
 
   return new;

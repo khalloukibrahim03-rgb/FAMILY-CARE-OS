@@ -59,7 +59,10 @@ export default function ResetPasswordScreen() {
       {done ? (
         <>
           <AppText variant="body" color="success" tKey="auth.resetDone" />
-          <Button title={t("common.continue")} onPress={() => router.replace(getPostAuthDestination(!!pendingInviteToken))} />
+          <Button title={t("common.continue")} onPress={async () => {
+            await hydratePendingInvite();
+            router.replace(getPostAuthDestination(!!usePendingInvite.getState().token));
+          }} />
         </>
       ) : (
         <>

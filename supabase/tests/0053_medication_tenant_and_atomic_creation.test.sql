@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(14);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
@@ -172,8 +172,8 @@ select throws_ok(
   $$update public.medications
     set family_id = 'a0530000-0000-4000-8000-000000000010'
     where id = 'a0530000-0000-4000-8000-000000000030'$$,
-  'P0001',
-  'medication family and creator are immutable',
+  '23514',
+  'family_id is immutable on medications',
   'a medication cannot be moved to another family by changing its tenant id'
 );
 select is(
@@ -181,6 +181,21 @@ select is(
    where id = 'a0530000-0000-4000-8000-000000000030'),
   'a0530000-0000-4000-8000-000000000020'::uuid,
   'the medication remains in its original family'
+);
+
+select throws_ok(
+  $$update public.medications
+    set created_by = 'a0530000-0000-4000-8000-000000000001'
+    where id = 'a0530000-0000-4000-8000-000000000030'$$,
+  'P0001',
+  'medication family and creator are immutable',
+  'a medication creator cannot be reassigned after creation'
+);
+select is(
+  (select created_by from public.medications
+   where id = 'a0530000-0000-4000-8000-000000000030'),
+  'a0530000-0000-4000-8000-000000000002'::uuid,
+  'the original medication creator remains unchanged'
 );
 
 select * from finish();

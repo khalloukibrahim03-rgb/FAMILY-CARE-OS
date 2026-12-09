@@ -103,8 +103,8 @@ select throws_ok(
       'a0530000-0000-4000-8000-000000000010',
       '10:00'
     )$$,
-  '23514',
-  'medication schedule must belong to the medication family',
+  'P0001',
+  'medication schedule family must match its medication',
   'a schedule cannot point across family boundaries'
 );
 
@@ -117,8 +117,8 @@ select throws_ok(
       'a0530000-0000-4000-8000-000000000001',
       true
     )$$,
-  '23514',
-  'medication log must belong to the medication family',
+  'P0001',
+  'medication log family must match its medication',
   'a medication log cannot reference another family medication'
 );
 
@@ -134,8 +134,8 @@ select throws_ok(
       'a0530000-0000-4000-8000-000000000001',
       true
     )$$,
-  '23514',
-  'medication log schedule does not match medication',
+  'P0001',
+  'medication log schedule must match its medication and family',
   'a medication log cannot reference another medication schedule'
 );
 

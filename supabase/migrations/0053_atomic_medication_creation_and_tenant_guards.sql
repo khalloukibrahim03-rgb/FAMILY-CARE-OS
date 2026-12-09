@@ -17,10 +17,10 @@ begin
       using errcode = 'P0001';
   end if;
 
-  if not (
-    app.is_family_admin(v_medication.family_id)
-    or v_medication.responsible_member_id = auth.uid()
-    or v_medication.created_by = auth.uid()
+  if auth.uid() is not null and not (
+    coalesce(app.is_family_admin(v_medication.family_id), false)
+    or v_medication.responsible_member_id is not distinct from auth.uid()
+    or v_medication.created_by is not distinct from auth.uid()
   ) then
     raise exception 'medication manager required' using errcode = '42501';
   end if;
@@ -126,9 +126,9 @@ begin
       using errcode = '23514';
   end if;
   if not (
-    app.is_family_admin(p_family_id)
-    or p_responsible_member_id = auth.uid()
-    or app.member_has_permission(p_family_id, 'manageMedications')
+    coalesce(app.is_family_admin(p_family_id), false)
+    or p_responsible_member_id is not distinct from auth.uid()
+    or coalesce(app.member_has_permission(p_family_id, 'manageMedications'), false)
   ) then
     raise exception 'medication manager required' using errcode = '42501';
   end if;

@@ -79,6 +79,44 @@ $$;
 revoke all on function app.care_reminder_job_is_current(public.care_reminder_jobs)
   from public, anon, authenticated;
 
+create or replace function public.claim_due_care_reminders(p_limit integer default 50)
+returns setof public.care_reminder_jobs
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+begin
+  if p_limit is null or p_limit < 1 or p_limit > 200 then
+    raise exception 'invalid_batch_size';
+  end if;
+
+  return query
+  with due as (
+    select j.id
+    from public.care_reminder_jobs j
+    where (
+        (j.status = 'queued' and j.available_at <= pg_catalog.now())
+        or (j.status = 'processing' and j.locked_until <= pg_catalog.now())
+      )
+      and (j.locked_until is null or j.locked_until <= pg_catalog.now())
+    order by j.available_at, j.created_at
+    for update skip locked
+    limit p_limit
+  )
+  update public.care_reminder_jobs j
+     set status = 'processing',
+         attempt_count = least(j.attempt_count + 1, 10),
+         locked_until = pg_catalog.now() + interval '2 minutes',
+         updated_at = pg_catalog.now()
+    from due
+   where j.id = due.id
+  returning j.*;
+end;
+$$;
+
+revoke all on function public.claim_due_care_reminders(integer) from public, anon, authenticated;
+grant execute on function public.claim_due_care_reminders(integer) to service_role;
+
 create or replace function public.process_due_care_reminders(p_limit integer default 50)
 returns jsonb
 language plpgsql

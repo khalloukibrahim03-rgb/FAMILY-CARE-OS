@@ -11,17 +11,17 @@ The work completed through the account-lifecycle/security-hardening milestone is
 | Area | Current status |
 |---|---|
 | Architecture, Expo app, authentication and onboarding | Implemented |
-| Families, invitations, roles and permissions | Implemented |
+| Families, invitations, roles, permissions and family switching | Implemented; multi-family real-account validation remains |
 | Family Council, Parent Home, feed and coordination | Implemented |
 | Medications and appointments | Implemented |
 | In-app notifications and scheduled reminder queue | Implemented; push/email delivery remains disabled |
 | Account export and deletion workflows | Implemented; real-account end-to-end validation remains |
-| Database security | Migrations 0001–0039 applied to the connected Supabase project; RLS and tenant-isolation tests included |
+| Database security | Hosted project has migrations 0001–0039; migrations 0040–0058 are in the repository and must be reviewed before hosted rollout; RLS and tenant-isolation tests included |
 | Feedback screen | Present; end-to-end abuse/rate-limit review remains |
-| Memory Vault and family calendar UI | Implemented in PR #11; pending merge and real-account validation |
+| Memory Vault and family calendar UI | Merged into main; real-account and device validation remains |
 | Admin panel and store release preparation | Not yet complete |
 
-The Memory Vault and family calendar implementation is currently on draft PR #11 and is not yet part of `main`. This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
+The repository contains the Memory Vault, family calendar, multi-family selection, and security hardening through migration 0058. The hosted Supabase project is still at migration 0039; later migrations have not been applied there. This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
 
 ## Quickstart
 

@@ -1,10 +1,11 @@
 // Family feature hooks (server state via TanStack Query).
+import { useEffect, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   fetchInvitations,
   fetchMembers,
-  fetchMyFamily,
+  fetchMyFamilies,
   fetchNotificationPrefs,
   type FamilyMemberRow,
   type InvitationRow,
@@ -12,25 +13,63 @@ import {
 } from "./api";
 import { useSession } from "@/features/auth/hooks";
 import type { NotificationPrefs } from "./schemas";
+import { useActiveFamily } from "./activeFamily";
+import { resolveActiveFamily } from "./selection";
 
 export function useMyFamily(): {
   family: MyFamily | null | undefined;
+  families: MyFamily[];
   isPending: boolean;
   isError: boolean;
   refetch: () => Promise<unknown>;
+  setActiveFamily: (familyId: string) => void;
 } {
   const { session } = useSession();
-  const query = useQuery<MyFamily | null>({
-    queryKey: ["myFamily", session?.user.id],
-    queryFn: fetchMyFamily,
+  const userId = session?.user.id;
+  const query = useQuery<MyFamily[]>({
+    queryKey: ["myFamilies", userId],
+    queryFn: fetchMyFamilies,
     enabled: !!session,
     staleTime: 30_000,
   });
+
+  const activeFamilyId = useActiveFamily((state) =>
+    userId ? state.selections[userId] ?? null : null,
+  );
+  const hydrated = useActiveFamily((state) => state.hydrated);
+  const hydrate = useActiveFamily((state) => state.hydrate);
+  const select = useActiveFamily((state) => state.select);
+
+  useEffect(() => {
+    void hydrate();
+  }, [hydrate]);
+
+  useEffect(() => {
+    if (!userId || !query.data || !hydrated) return;
+    const selectedIsAvailable =
+      activeFamilyId !== null &&
+      query.data.some((item) => item.family.id === activeFamilyId);
+    if (!selectedIsAvailable) {
+      void select(userId, query.data[0]?.family.id ?? null);
+    }
+  }, [userId, query.data, hydrated, activeFamilyId, select]);
+
+  const family = useMemo(
+    () => (hydrated && query.data ? resolveActiveFamily(query.data, activeFamilyId) : undefined),
+    [hydrated, query.data, activeFamilyId],
+  );
+
   return {
-    family: query.data,
-    isPending: query.isPending,
+    family,
+    families: query.data ?? [],
+    isPending: query.isPending || !hydrated,
     isError: query.isError,
     refetch: query.refetch,
+    setActiveFamily: (familyId) => {
+      // The id can come from a just-accepted invitation before the membership
+      // query has refreshed; the next query result validates the selection.
+      if (userId) void select(userId, familyId);
+    },
   };
 }
 
@@ -63,7 +102,7 @@ export function useInvitations(familyId: string | undefined): InvitationRow[] {
 export function useInvalidateFamily(): () => void {
   const queryClient = useQueryClient();
   return () => {
-    void queryClient.invalidateQueries({ queryKey: ["myFamily"] });
+    void queryClient.invalidateQueries({ queryKey: ["myFamilies"] });
     void queryClient.invalidateQueries({ queryKey: ["familyMembers"] });
     void queryClient.invalidateQueries({ queryKey: ["familyInvitations"] });
   };

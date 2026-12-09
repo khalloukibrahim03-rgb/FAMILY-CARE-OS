@@ -32,7 +32,7 @@ type ExportPayload = {
 export default function SettingsScreen() {
   const { session, signOut } = useSession();
   const adminAccess = useIsPlatformAdmin();
-  const { family } = useMyFamily();
+  const { family, families, setActiveFamily } = useMyFamily();
   const notificationPrefs = useNotificationPrefs(family?.family.id);
   const invalidateNotificationPrefs = useInvalidateNotificationPrefs();
   const [prefs, setPrefs] = useState<NotificationPrefs>(DEFAULT_NOTIFICATION_PREFS);
@@ -154,6 +154,25 @@ export default function SettingsScreen() {
         <AppText variant="caption" color="textSecondary" tKey="auth.signedInAs" />
         <AppText variant="bodyStrong">{session?.user.email ?? ""}</AppText>
       </View>
+
+      {families.length > 1 ? (
+        <View style={styles.card}>
+          <AppText variant="heading" tKey="settings.familySwitcherTitle" />
+          <AppText variant="caption" color="textSecondary" tKey="settings.familySwitcherHint" />
+          {families.map((item) => {
+            const active = item.family.id === family?.family.id;
+            return (
+              <Button
+                key={item.family.id}
+                title={`${active ? "✓ " : ""}${item.family.name}`}
+                variant={active ? "secondary" : "ghost"}
+                onPress={() => setActiveFamily(item.family.id)}
+                disabled={active}
+              />
+            );
+          })}
+        </View>
+      ) : null}
 
       <View style={styles.card}>
         <AppText variant="heading" tKey="settings.language" />

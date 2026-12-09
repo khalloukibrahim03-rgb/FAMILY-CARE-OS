@@ -42,23 +42,24 @@ export type InvitationRow = {
   created_at: string;
 };
 
-export async function fetchMyFamily(): Promise<MyFamily | null> {
+export async function fetchMyFamilies(): Promise<MyFamily[]> {
   const { data, error } = await supabase
     .from("family_members")
     .select(
-      "user_id, role, display_name, permissions, family:families(id, name, timezone, checkin_expected_at, checkin_grace_minutes, rotation_enabled)",
+      "user_id, role, display_name, permissions, joined_at, family:families(id, name, timezone, checkin_expected_at, checkin_grace_minutes, rotation_enabled)",
     )
-    .limit(1);
+    .order("joined_at", { ascending: true });
   if (error) throw error;
-  const row = data[0];
-  if (!row || !row.family) return null;
-  return {
-    role: row.role,
-    userId: row.user_id,
-    displayName: row.display_name,
-    permissions: normalizeMemberPermissions(row.permissions),
-    family: row.family,
-  };
+  return (data ?? []).flatMap((row) => {
+    if (!row.family) return [];
+    return [{
+      role: row.role,
+      userId: row.user_id,
+      displayName: row.display_name,
+      permissions: normalizeMemberPermissions(row.permissions),
+      family: row.family,
+    }];
+  });
 }
 
 export async function createFamily(input: {

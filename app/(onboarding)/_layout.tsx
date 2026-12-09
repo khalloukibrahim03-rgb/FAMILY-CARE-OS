@@ -4,6 +4,7 @@ import { Redirect, Stack } from "expo-router";
 
 import { useSession } from "@/features/auth/hooks";
 import { useMyFamily } from "@/features/family/hooks";
+import { usePendingInvite } from "@/features/family/pendingInvite";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { Button } from "@/shared/ui/Button";
@@ -13,6 +14,7 @@ import { AppText } from "@/shared/ui/Text";
 export default function OnboardingLayout() {
   const { session, initialized } = useSession();
   const { family, isPending, isError, refetch } = useMyFamily();
+  const pendingInviteToken = usePendingInvite((state) => state.token);
 
   if (!initialized) return null;
   if (!session) return <Redirect href="/sign-in" />;
@@ -28,7 +30,11 @@ export default function OnboardingLayout() {
       </Screen>
     );
   }
-  if (!isPending && family) return <Redirect href="/" />;
+  if (isPending) return null;
+
+  // An authenticated user may accept an invitation to an additional family.
+  // Only redirect existing members when there is no pending invite to process.
+  if (family && !pendingInviteToken) return <Redirect href="/" />;
 
   return (
     <Stack

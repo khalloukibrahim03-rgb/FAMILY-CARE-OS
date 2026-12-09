@@ -96,7 +96,7 @@ begin
     from public.care_reminder_jobs j
     where (
         (j.status = 'queued' and j.available_at <= pg_catalog.now())
-        or (j.status = 'processing' and j.locked_until <= pg_catalog.now())
+        or (j.status = 'processing' and (j.locked_until is null or j.locked_until <= pg_catalog.now()))
       )
       and (j.locked_until is null or j.locked_until <= pg_catalog.now())
     order by j.available_at, j.created_at

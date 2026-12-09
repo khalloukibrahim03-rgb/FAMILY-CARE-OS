@@ -15,6 +15,7 @@ const TOTAL = 8;
 
 export default function DecideScreen() {
   const pendingToken = usePendingInvite((s) => s.token);
+  const setOnboardingActive = usePendingInvite((s) => s.setOnboardingActive);
 
   // An invite link was opened before sign-in: jump straight to joining.
   useEffect(() => {
@@ -32,7 +33,10 @@ export default function DecideScreen() {
       <Pressable
         accessibilityRole="button"
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-        onPress={() => router.push("/onboarding/create-family")}
+        onPress={() => {
+          setOnboardingActive(true);
+          router.push("/onboarding/create-family");
+        }}
       >
         <AppText variant="title" tKey="onboarding.decide.createTitle" />
         <AppText variant="body" color="textSecondary" tKey="onboarding.decide.createBody" />
@@ -41,7 +45,10 @@ export default function DecideScreen() {
       <Pressable
         accessibilityRole="button"
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-        onPress={() => router.push("/onboarding/join")}
+        onPress={() => {
+          setOnboardingActive(true);
+          router.push("/onboarding/join");
+        }}
       >
         <AppText variant="title" tKey="onboarding.decide.joinTitle" />
         <AppText variant="body" color="textSecondary" tKey="onboarding.decide.joinBody" />

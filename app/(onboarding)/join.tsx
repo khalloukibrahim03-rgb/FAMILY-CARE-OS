@@ -20,7 +20,6 @@ const TOTAL = 8;
 
 export default function JoinFamilyScreen() {
   const pendingToken = usePendingInvite((s) => s.token);
-  const setPendingToken = usePendingInvite((s) => s.setToken);
   const [token, setToken] = useState("");
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

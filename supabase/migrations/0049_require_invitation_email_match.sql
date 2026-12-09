@@ -1,20 +1,17 @@
 -- Require an actual matching email claim when accepting email invitations.
--- In PL/pgSQL, "email <> NULL" evaluates to NULL (not TRUE), so the old
--- condition could be bypassed by an authenticated account with no email claim.
+-- SQL's <> comparison yields NULL when auth.email() is NULL, and PL/pgSQL
+-- does not treat NULL as TRUE in an IF condition. IS DISTINCT FROM closes it.
 create or replace function public.accept_invitation(p_token text)
 returns uuid
 language plpgsql
 security definer
-set search_path to 'pg_catalog', 'public', 'auth', 'extensions', 'app'
-as $function$
+set search_path = public
+as $$
 declare
   v_invite public.family_invitations%rowtype;
 begin
   if auth.uid() is null then
-    raise exception 'authentication required' using errcode = '28000';
-  end if;
-  if p_token is null or p_token !~ '^[0-9a-fA-F]{64}$' then
-    raise exception 'invalid invitation token' using errcode = '22023';
+    raise exception 'authentication required';
   end if;
 
   select *
@@ -31,13 +28,17 @@ begin
   if v_invite.expires_at < now() then
     raise exception 'invitation expired';
   end if;
-  if v_invite.email is distinct from auth.email()::extensions.citext then
+  if v_invite.email is distinct from auth.email() then
     raise exception 'this invitation was sent to another email address';
   end if;
 
+  -- If another authorized flow added this person after the invitation was
+  -- issued, accept the link without changing their existing role or settings.
   if not exists (
-    select 1 from public.family_members
-    where family_id = v_invite.family_id and user_id = auth.uid()
+    select 1
+    from public.family_members
+    where family_id = v_invite.family_id
+      and user_id = auth.uid()
   ) then
     insert into public.family_members (family_id, user_id, role, display_name, invited_by)
     values (
@@ -56,4 +57,4 @@ begin
 
   return v_invite.family_id;
 end;
-$function$;
+$$;

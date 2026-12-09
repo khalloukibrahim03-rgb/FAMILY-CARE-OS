@@ -9,7 +9,7 @@ insert into auth.users (
    'authenticated', 'authenticated', 'email-owner@example.invalid',
    '', now(), now(), now()),
   ('a0490000-0000-4000-8000-000000000002',
-   'authenticated', 'authenticated', null,
+   'authenticated', 'authenticated', 'claim-omitted@example.invalid',
    '', now(), now(), now());
 
 insert into public.families (id, name)

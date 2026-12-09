@@ -14,7 +14,6 @@ import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
 export default function SignUpScreen() {
-  const pendingInviteToken = usePendingInvite((state) => state.token);
   const [form, setForm] = useState<SignUpInput>({
     fullName: "",
     email: "",

@@ -7,6 +7,8 @@ export const arStrings: Partial<Dictionary> = {
   "app.tagline": "عائلات أقرب. رعاية أفضل. روابط أقوى.",
   "settings.familySwitcherTitle": "عائلاتك",
   "settings.familySwitcherHint": "اختر مساحة العائلة التي تريد عرضها.",
+  "settings.language": "اللغة",
+  "settings.languageHint": "اختر اللغة المستخدمة في التطبيق.",
   "common.loading": "جارٍ التحميل…",
   "family.membershipLoadError": "تعذّر التحقق من عضويتك العائلية. تحقق من اتصالك بالإنترنت ثم حاول مجدداً.",
   "auth.welcomeTitle": "مرحبًا بك في بيتك العائلي",

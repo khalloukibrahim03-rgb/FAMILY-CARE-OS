@@ -18,7 +18,6 @@ import { AppText } from "@/shared/ui/Text";
 // by handleRecoveryUrl() in the root layout before this screen renders.
 export default function ResetPasswordScreen() {
   const { session } = useSession();
-  const pendingInviteToken = usePendingInvite((state) => state.token);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errorKey, setErrorKey] = useState<string | null>(null);

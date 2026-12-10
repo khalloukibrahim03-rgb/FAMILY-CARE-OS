@@ -111,13 +111,13 @@ begin
       and (
         pg_catalog.regexp_replace(
           coalesce(qual, ''),
-          '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)[[:space:]]*\)',
+          '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)([[:space:]]+as[[:space:]]+[a-z_][a-z0-9_]*)?[[:space:]]*\)',
           '',
           'gi'
         ) ~* 'auth\.(uid|email|role)[[:space:]]*\('
         or pg_catalog.regexp_replace(
           coalesce(with_check, ''),
-          '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)[[:space:]]*\)',
+          '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)([[:space:]]+as[[:space:]]+[a-z_][a-z0-9_]*)?[[:space:]]*\)',
           '',
           'gi'
         ) ~* 'auth\.(uid|email|role)[[:space:]]*\('

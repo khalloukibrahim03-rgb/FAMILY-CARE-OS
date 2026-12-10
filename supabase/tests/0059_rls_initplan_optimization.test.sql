@@ -77,8 +77,8 @@ select ok(
     from pg_catalog.pg_policies
     where schemaname in ('public', 'storage')
       and (
-        coalesce(qual, '') ~* '\(select auth\.(uid|email|role)\(\)\)'
-        or coalesce(with_check, '') ~* '\(select auth\.(uid|email|role)\(\)\)'
+        coalesce(qual, '') ~* '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)([[:space:]]+as[[:space:]]+[a-z_][a-z0-9_]*)?[[:space:]]*\)'
+        or coalesce(with_check, '') ~* '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)([[:space:]]+as[[:space:]]+[a-z_][a-z0-9_]*)?[[:space:]]*\)'
       )
   ),
   'public and Storage policies retain canonical initplan expressions'

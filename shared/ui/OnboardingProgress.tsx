@@ -23,7 +23,7 @@ export function OnboardingProgress({ step, total, labelKey }: OnboardingProgress
         ))}
       </View>
       <AppText variant="caption" color="textSecondary">
-        {`Step ${step} of ${total}`}
+        {t("onboarding.stepProgress").replace("{step}", String(step)).replace("{total}", String(total))}
         {labelKey ? ` — ${t(labelKey)}` : ""}
       </AppText>
     </View>

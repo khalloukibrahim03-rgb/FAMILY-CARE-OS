@@ -71,6 +71,14 @@ describe("i18n", () => {
     );
   });
 
+  it("localizes the onboarding progress label in all supported locales", async () => {
+    expect(t("onboarding.stepProgress")).toBe("Step {step} of {total}");
+    await setLocale("ar");
+    expect(t("onboarding.stepProgress")).toBe("الخطوة {step} من {total}");
+    await setLocale("fr");
+    expect(t("onboarding.stepProgress")).toBe("Étape {step} sur {total}");
+  });
+
   it("recognizes only supported locales", () => {
     expect(isLocale("en")).toBe(true);
     expect(isLocale("ar")).toBe(true);

@@ -4,6 +4,7 @@ import type { Dictionary } from "./en";
 export const frStrings: Partial<Dictionary> = {
   "app.name": "FAMILY CARE OS",
   "app.tagline": "Familles plus proches. Mieux accompagner. Liens plus forts.",
+  "onboarding.stepProgress": "Étape {step} sur {total}",
   "settings.familySwitcherTitle": "Vos familles",
   "settings.familySwitcherHint": "Choisissez l’espace familial à afficher.",
   "settings.language": "Langue",

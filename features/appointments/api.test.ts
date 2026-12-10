@@ -121,6 +121,6 @@ describe("appointments API", () => {
     fromMock.mockReturnValue(query);
 
     await expect(setAppointmentStatus("appointment-1", "completed"))
-      .rejects.toThrow("transition rejected");
+      .rejects.toMatchObject({ message: "transition rejected" });
   });
 });

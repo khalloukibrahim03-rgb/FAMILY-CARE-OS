@@ -32,14 +32,13 @@ export const inviteSchema = z.object({
   role: inviteRoleSchema,
 });
 
-// Invitation tokens are 64 hex chars; accept anything in a sane envelope so
-// users can paste with whitespace or from shortened copies.
+// Invitation tokens are generated from 32 random bytes and encoded as 64 lowercase hex chars.
 export const joinSchema = z.object({
   token: z
     .string()
     .trim()
     .toLowerCase()
-    .regex(/^[a-f0-9]{32,128}$/i, "family.error.invalidToken"),
+    .regex(/^[a-f0-9]{64}$/, "family.error.invalidToken"),
 });
 
 export const memberPermissionsSchema = z.object({

@@ -1,5 +1,6 @@
 // Time utilities + permission normalization (deny-by-default).
 import { isValidDateString, yearlyOccurrences } from "./time";
+import { formatDate } from "./time";
 import { normalizeMemberPermissions } from "@/features/family/schemas";
 import { clockTime, formatDuration, relativeTime, utcDayStartIso, utcToday } from "./time";
 
@@ -100,5 +101,12 @@ describe("yearlyOccurrences", () => {
   it("returns no occurrences for invalid source or current dates", () => {
     expect(yearlyOccurrences("2026-02-30", "yearly", "2026-01-01")).toEqual([]);
     expect(yearlyOccurrences("2026-02-01", "yearly", "not-a-date")).toEqual([]);
+  });
+});
+
+
+describe("formatDate", () => {
+  it("formats date-only values in UTC so device offsets cannot shift the day", () => {
+    expect(formatDate("2026-12-07")).toBe("Dec 7");
   });
 });

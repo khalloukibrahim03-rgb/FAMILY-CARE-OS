@@ -1,4 +1,4 @@
-export const MAX_REQUEST_BODY_BYTES = 16 * 1024;
+export const MAX_REQUEST_BODY_BYTES = 24 * 1024;
 
 export type JsonBodyResult =
   | { ok: true; value: unknown }

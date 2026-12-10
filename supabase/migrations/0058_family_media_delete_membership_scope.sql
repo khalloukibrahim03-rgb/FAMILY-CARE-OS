@@ -48,3 +48,27 @@ create policy family_media_delete
       )
     )
   );
+
+-- Fail this migration immediately if the Council branch ever loses the
+-- active-membership predicate. This prevents a committed insecure 0058 state.
+do $verify_family_media_policy$
+declare
+  council_policy_qual text;
+begin
+  select qual
+    into council_policy_qual
+  from pg_catalog.pg_policies
+  where schemaname = 'storage'
+    and tablename = 'objects'
+    and policyname = 'family_media_delete';
+
+  if council_policy_qual is null
+     or pg_catalog.strpos(
+       pg_catalog.lower(council_policy_qual),
+       'is_family_member'
+     ) = 0 then
+    raise exception
+      'family_media_delete must enforce active family membership for Council media';
+  end if;
+end
+$verify_family_media_policy$;

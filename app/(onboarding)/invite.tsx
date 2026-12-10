@@ -245,6 +245,6 @@ const styles = StyleSheet.create({
   pendingInfo: {
     flex: 1,
     gap: theme.spacing.xs,
-    marginRight: theme.spacing.s,
+    marginEnd: theme.spacing.s,
   },
 });

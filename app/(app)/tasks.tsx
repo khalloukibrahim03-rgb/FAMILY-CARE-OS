@@ -32,9 +32,8 @@ const priorityColor: Record<TaskPriority, string> = {
   high: theme.colors.danger,
 };
 
-function dueLabel(task: TaskRow): { text: string; overdue: boolean } | null {
+function dueLabel(task: TaskRow, today: string): { text: string; overdue: boolean } | null {
   if (!task.dueDate) return null;
-  const today = todayInTimeZone(family?.family.timezone ?? "UTC");
   if (task.dueDate < today) return { text: `${t("tasks.overdue")} · ${formatDate(task.dueDate)}`, overdue: true };
   if (task.dueDate === today) return { text: t("tasks.dueToday"), overdue: false };
   return { text: `${t("tasks.due")} ${formatDate(task.dueDate)}`, overdue: false };
@@ -55,7 +54,7 @@ export default function TasksScreen() {
   const [errorKey, setErrorKey] = useState<StringKey | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const today = utcToday();
+  const today = todayInTimeZone(family?.family.timezone ?? "UTC");
   const myPending = (task: TaskRow) =>
     task.status !== "done" &&
     task.assignments.some((a) => a.isMine && (a.status === "assigned" || a.status === "accepted"));
@@ -178,7 +177,7 @@ function TaskCard({
   onClaim: () => void;
   onCancel: () => void;
 }) {
-  const due = dueLabel(task);
+  const due = dueLabel(task, today);
   const unassigned = task.status !== "done" && task.assignments.length === 0;
   const myPendingAssignment = task.assignments.find(
     (a) => a.isMine && (a.status === "assigned" || a.status === "accepted"),

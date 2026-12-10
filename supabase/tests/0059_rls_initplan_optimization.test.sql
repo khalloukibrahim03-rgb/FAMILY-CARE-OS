@@ -1,5 +1,5 @@
 begin;
-select plan(4);
+select plan(6);
 
 select ok(
   (
@@ -40,18 +40,48 @@ select is(
     from pg_catalog.pg_policies
     where schemaname in ('public', 'storage')
       and (
-        (
-          coalesce(qual, '') ~* 'auth\.(uid|email|role)\s*\('
-          and coalesce(qual, '') !~* '\(\s*select\s+auth\.(uid|email|role)\s*\('
-        )
-        or (
-          coalesce(with_check, '') ~* 'auth\.(uid|email|role)\s*\('
-          and coalesce(with_check, '') !~* '\(\s*select\s+auth\.(uid|email|role)\s*\('
-        )
+        pg_catalog.regexp_replace(
+          coalesce(qual, ''),
+          '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)([[:space:]]+as[[:space:]]+[a-z_][a-z0-9_]*)?[[:space:]]*\)',
+          '',
+          'gi'
+        ) ~* 'auth\.(uid|email|role)[[:space:]]*\('
+        or pg_catalog.regexp_replace(
+          coalesce(with_check, ''),
+          '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)([[:space:]]+as[[:space:]]+[a-z_][a-z0-9_]*)?[[:space:]]*\)',
+          '',
+          'gi'
+        ) ~* 'auth\.(uid|email|role)[[:space:]]*\('
       )
   ),
   0,
-  'no public or Storage RLS policy leaves JWT helper calls unwrapped'
+  'no public or Storage RLS policy leaves JWT helper calls unwrapped, including mixed expressions'
+);
+select is(
+  (
+    select count(*)::int
+    from pg_catalog.pg_policies
+    where schemaname in ('public', 'storage')
+      and (
+        coalesce(qual, '') ~* '\(\s*select\s+\(\s*select\s+auth\.(uid|email|role)'
+        or coalesce(with_check, '') ~* '\(\s*select\s+\(\s*select\s+auth\.(uid|email|role)'
+      )
+  ),
+  0,
+  'JWT helper initplans are not accidentally nested'
+);
+
+select ok(
+  (
+    select count(*) > 0
+    from pg_catalog.pg_policies
+    where schemaname in ('public', 'storage')
+      and (
+        coalesce(qual, '') ~* '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)([[:space:]]+as[[:space:]]+[a-z_][a-z0-9_]*)?[[:space:]]*\)'
+        or coalesce(with_check, '') ~* '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)([[:space:]]+as[[:space:]]+[a-z_][a-z0-9_]*)?[[:space:]]*\)'
+      )
+  ),
+  'public and Storage policies retain canonical initplan expressions'
 );
 
 select * from finish();

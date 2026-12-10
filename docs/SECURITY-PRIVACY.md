@@ -39,7 +39,7 @@ Repository migrations `0019`–`0062` add layered protections, including:
 - Atomic task creation/completion, tenant-safe task assignments, medication/schedule creation and validation, and appointment assignee mutation limits.
 - Atomic Council reactions, server-authoritative check-in/resolution timestamps, and active-membership checks for family-media deletion.
 - Revalidation of reminder source records immediately before delivery, plus RLS JWT-helper init-plan optimization.
-- Anonymous feedback is accepted only through the service-role Edge Function after an IP-hash rate limit; direct anon/authenticated table inserts remain denied. Request bodies are capped at 16 KiB, and migration `0062` schedules deletion of stale IP hashes after 30 days.
+- Anonymous feedback is accepted only through the service-role Edge Function after an IP-hash rate limit; direct anon/authenticated table inserts remain denied. Request bodies are capped at 24 KiB, and migration `0062` schedules deletion of stale IP hashes after 30 days.
 
 The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0062` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
 
@@ -69,7 +69,7 @@ The live Supabase security advisor reports four authenticated-callable `SECURITY
 - Current general feedback, feature requests, bug reports and ratings are authenticated submissions. The app API supplies the signed-in user ID; RLS and database-side rate limiting are the enforcement boundary.
 - Migration `0042` rejects direct anonymous inserts and requires authenticated submissions to match `auth.uid()`.
 - Migration `0048` adds a separate anonymous path through `submit-anonymous-feedback`, with server-side field validation and a five-per-IP-hash/24-hour limit. The Edge Function uses the service-role key only server-side; the client cannot call the rate-limit table or RPC.
-- Request bodies are bounded to 16 KiB before JSON parsing. IP hashes are retained for no more than 30 days by the scheduled cleanup migration `0062`.
+- Request bodies are bounded to 24 KiB before JSON parsing. IP hashes are retained for no more than 30 days by the scheduled cleanup migration `0062`.
 - Direct anon/authenticated inserts into feedback tables remain denied. Do not weaken those table policies.
 - Bug reports must not attach family content, medication details, photos or other private records automatically.
 

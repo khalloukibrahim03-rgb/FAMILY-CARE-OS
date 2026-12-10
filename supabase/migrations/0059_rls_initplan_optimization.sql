@@ -102,21 +102,25 @@ begin
     raise exception '0059 changed RLS policy metadata or policy count';
   end if;
 
-  -- A selector match that the rewrite failed to transform must abort the
-  -- migration rather than silently leave an expensive helper call behind.
+  -- Strip canonical wrappers before checking for remaining direct helper calls.
+  -- This catches a policy expression that mixes wrapped and unwrapped calls.
   if exists (
     select 1
     from pg_catalog.pg_policies
     where schemaname in ('public', 'storage')
       and (
-        (
-          coalesce(qual, '') ~* 'auth\.(uid|email|role)[[:space:]]*\('
-          and coalesce(qual, '') !~* '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)'
-        )
-        or (
-          coalesce(with_check, '') ~* 'auth\.(uid|email|role)[[:space:]]*\('
-          and coalesce(with_check, '') !~* '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)'
-        )
+        pg_catalog.regexp_replace(
+          coalesce(qual, ''),
+          '\\([[:space:]]*select[[:space:]]+auth\\.(uid|email|role)[[:space:]]*\\([[:space:]]*\\)[[:space:]]*\\)',
+          '',
+          'gi'
+        ) ~* 'auth\\.(uid|email|role)[[:space:]]*\\('
+        or pg_catalog.regexp_replace(
+          coalesce(with_check, ''),
+          '\\([[:space:]]*select[[:space:]]+auth\\.(uid|email|role)[[:space:]]*\\([[:space:]]*\\)[[:space:]]*\\)',
+          '',
+          'gi'
+        ) ~* 'auth\\.(uid|email|role)[[:space:]]*\\('
       )
   ) then
     raise exception '0059 left an unwrapped JWT helper call in a public or Storage RLS policy';

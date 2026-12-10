@@ -29,13 +29,20 @@ export async function fetchNotifications(userId: string): Promise<NotificationRo
 }
 
 export async function markNotificationRead(userId: string, id: string): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("notifications")
     .update({ read_at: new Date().toISOString() })
     .eq("id", id)
     .eq("recipient_id", userId)
-    .is("read_at", null);
+    .is("read_at", null)
+    .select("id")
+    .maybeSingle();
+
   if (error) throw error;
+  // PostgREST can return no error when RLS filters the update to zero rows.
+  // Report that outcome instead of presenting an unauthorized/missing row
+  // as successfully marked read.
+  if (!data) throw new Error("not_allowed");
 }
 
 export async function markAllNotificationsRead(userId: string): Promise<void> {

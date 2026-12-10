@@ -30,12 +30,12 @@
 
 ## Phase 3 — Android build/release preparation
 
-**Repository status: configuration merged; additional hardening in review.**
+**Repository status: configuration merged; release-hardening implementation is covered by PR #101.**
 
 - PR #70 is merged into `main` as commit `9b2251fc3ef792e290b98401d032136788891d9d`.
 - Expo owner/EAS project ID, public Supabase client defaults, internal APK and production AAB profiles are configured.
 - A prior EAS preview APK build exists, but it is not proof of installation or successful app operation on a physical device.
-- This closeout branch adds required release-config CI validation, EAS upload exclusions, app icon/adaptive icon/favicon configuration, and stricter invitation-token validation with regression tests.
+- PR #101 adds required release-config CI validation, EAS upload exclusions, app icon/adaptive icon/favicon configuration, and stricter invitation-token validation with regression tests.
 
 **Not closed for beta distribution:** fresh Android build, physical-device install/launch, authentication/deep-link lifecycle, two-family tenant-isolation tests, production backup/migration review, privacy/support/incident-response readiness, and independent Claude review remain required.
 
@@ -44,7 +44,7 @@
 - PR #100 head: CI and isolated Supabase pgTAP passed.
 - Post-merge main commit `0e05e2a93cc96892c40a7156a7a21bf9b61881b8`: CI passed (run `48522067285`) and database-tests passed (run `48522067397`).
 - PR #70 head `28b17f270d5734c919aa6b1cb1dd0bed366b88ea`: CI passed (run `48276987792`).
-- This closeout branch must pass fresh CI and database tests before merge.
+- PR #101 CI passed on exact head `69bcc71a353b7befd190fd1e7821a2a393acd12e` (run `48523049663`): release-config validation, TypeScript, Jest, web export, all three Edge Function typechecks, and bounded request-body Deno tests passed. No SQL/migration files changed in PR #101, so the database-test workflow was not triggered for that PR.
 
 ## Explicit release restrictions
 

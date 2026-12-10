@@ -123,8 +123,8 @@ select is(
 select is(
   (select count(*)::int from public.care_tasks
    where family_id = 'a0640000-0000-4000-8000-000000000020'),
-  0,
-  'no cross-family task was persisted'
+  1,
+  'family B retains only its original task; no cross-family task was inserted'
 );
 select is(
   (select count(*)::int from public.care_requests

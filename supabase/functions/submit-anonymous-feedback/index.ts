@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { readJsonBody } from "../_shared/request-body.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -55,12 +56,9 @@ Deno.serve(async (req: Request) => {
     return json({ error: "feedback_unavailable" }, 503);
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return json({ error: "invalid_json" }, 400);
-  }
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) return json({ error: parsedBody.error }, parsedBody.status);
+  const body = parsedBody.value;
   if (!isRecord(body)) return json({ error: "invalid_payload" }, 400);
 
   const kind = body.kind;

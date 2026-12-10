@@ -37,7 +37,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: "com.familycareos.app",
-    versionCode: 1,
+    versionCode: 2,
     adaptiveIcon: {
       foregroundImage: "./assets/android-icon-foreground.png",
       backgroundImage: "./assets/android-icon-background.png",

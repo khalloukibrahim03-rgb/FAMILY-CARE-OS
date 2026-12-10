@@ -50,7 +50,7 @@ describe("i18n", () => {
     expect(t("auth.signIn")).toBe("Sign in");
     await setLocale("fr");
     expect(t("feedback.title")).toBe("VOTRE VOIX COMPTE ❤️");
-    expect(t("nav.settings")).toBe("Settings");
+    expect(t("auth.signIn")).toBe("Sign in");
   });
 
   it("hydrates a supported saved locale", async () => {

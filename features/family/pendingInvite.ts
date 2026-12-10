@@ -4,6 +4,11 @@ import { create } from "zustand";
 
 const STORAGE_KEY = "family-care-os.pending-invite.v1";
 
+export function isValidInvitationToken(token: string): boolean {
+  // create_invitation generates 32 random bytes encoded as 64 lowercase hex chars.
+  return /^[a-f0-9]{64}$/.test(token);
+}
+
 type PendingInviteState = {
   token: string | null;
   onboardingActive: boolean;
@@ -34,7 +39,11 @@ export const usePendingInvite = create<PendingInviteState>((set, get) => ({
       try {
         const saved = await SecureStore.getItemAsync(STORAGE_KEY);
         if (!get().tokenSet && saved) {
-          set({ token: saved });
+          if (isValidInvitationToken(saved)) {
+            set({ token: saved });
+          } else {
+            await SecureStore.deleteItemAsync(STORAGE_KEY);
+          }
         }
       } catch {
         // Continue without a saved invitation if secure storage is unavailable.
@@ -48,11 +57,12 @@ export const usePendingInvite = create<PendingInviteState>((set, get) => ({
   },
 
   setToken: async (token) => {
-    set({ token, tokenSet: true, hydrated: true });
+    const safeToken = token && isValidInvitationToken(token) ? token : null;
+    set({ token: safeToken, tokenSet: true, hydrated: true });
     persistenceQueue = persistenceQueue
       .then(async () => {
-        if (token) {
-          await SecureStore.setItemAsync(STORAGE_KEY, token);
+        if (safeToken) {
+          await SecureStore.setItemAsync(STORAGE_KEY, safeToken);
         } else {
           await SecureStore.deleteItemAsync(STORAGE_KEY);
         }

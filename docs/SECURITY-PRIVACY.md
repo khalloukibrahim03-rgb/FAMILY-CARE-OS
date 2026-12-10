@@ -25,7 +25,7 @@
 
 ## Database hardening
 
-Repository migrations `0019`–`0047` add layered protections, including:
+Repository migrations `0019`–`0062` add layered protections, including:
 
 - Care-request transition and claimant validation; immutable notification identity and recipient-only read state.
 - Single-owner invariants, safe family deletion locking, immutable family tenant anchors, and active-membership checks.
@@ -36,8 +36,12 @@ Repository migrations `0019`–`0047` add layered protections, including:
 - Server-only reminder queue with RLS enabled and no client-role access.
 - Authenticated account lifecycle RPC guards, fixed search paths, and explicit execution grants.
 - Relocation of `citext` into the `extensions` schema and refreshed invitation function references.
+- Atomic task creation/completion, tenant-safe task assignments, medication/schedule creation and validation, and appointment assignee mutation limits.
+- Atomic Council reactions, server-authoritative check-in/resolution timestamps, and active-membership checks for family-media deletion.
+- Revalidation of reminder source records immediately before delivery, plus RLS JWT-helper init-plan optimization.
+- Anonymous feedback is accepted only through the service-role Edge Function after an IP-hash rate limit; direct anon/authenticated table inserts remain denied. Request bodies are capped at 16 KiB, and migration `0062` schedules deletion of stale IP hashes after 30 days.
 
-The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0047` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
+The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0062` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
 
 ## Automated tests
 
@@ -47,7 +51,7 @@ Passing automated tests apply to the exact commit and test environment. They do 
 
 ## Supabase findings that remain visible
 
-The Supabase security advisor has reported authenticated-callable `SECURITY DEFINER` RPCs including `create_family`, `create_invitation`, `accept_invitation`, and `revoke_invitation`. These workflows require explicit authentication/input checks, fixed search paths, narrowly scoped grants and review of their function bodies whenever changed. Do not describe the security scan as warning-free without a fresh advisor result.
+The live Supabase security advisor reports four authenticated-callable `SECURITY DEFINER` RPCs: `create_family`, `create_invitation`, `accept_invitation`, and `revoke_invitation`. They are intentional application entry points: the deployed definitions explicitly require `auth.uid()`, validate inputs and family-admin membership, bind invitation acceptance to the signed-in email, use a locked search path, revoke PUBLIC/anon execution, and grant authenticated execution only. The advisor warnings are therefore documented exceptions, not evidence that the functions are safe by name alone; keep the pgTAP permission/body tests and review them whenever changed.
 
 ## Notifications and reminders
 
@@ -63,8 +67,10 @@ The Supabase security advisor has reported authenticated-callable `SECURITY DEFI
 ## Feedback privacy and abuse controls
 
 - Current general feedback, feature requests, bug reports and ratings are authenticated submissions. The app API supplies the signed-in user ID; RLS and database-side rate limiting are the enforcement boundary.
-- Migration `0042` rejects inserts when `auth.uid()` is null and requires the submitted `user_id` to match the authenticated user. Therefore anonymous feedback is **not supported** by the current implementation.
-- Do not bypass this guard or weaken RLS to simulate anonymous feedback. A future anonymous path needs a server-side design with abuse controls, rate limiting, input validation and privacy review before implementation.
+- Migration `0042` rejects direct anonymous inserts and requires authenticated submissions to match `auth.uid()`.
+- Migration `0048` adds a separate anonymous path through `submit-anonymous-feedback`, with server-side field validation and a five-per-IP-hash/24-hour limit. The Edge Function uses the service-role key only server-side; the client cannot call the rate-limit table or RPC.
+- Request bodies are bounded to 16 KiB before JSON parsing. IP hashes are retained for no more than 30 days by the scheduled cleanup migration `0062`.
+- Direct anon/authenticated inserts into feedback tables remain denied. Do not weaken those table policies.
 - Bug reports must not attach family content, medication details, photos or other private records automatically.
 
 ## Platform administration metrics
@@ -84,4 +90,8 @@ We do not claim HIPAA compliance. Assess legal, contractual, and jurisdictional 
 
 ## Remaining security and launch work
 
-Verify deep-link/session handling and memory-media playback on real devices; continue auditing feedback abuse/rate limits, Auth URL configuration, profile visibility, and remaining column-level mutation boundaries. Complete real-account export/deletion and two-account isolation tests. Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.
+- Enable Supabase Auth leaked-password protection in the project Auth security settings; the live advisor currently reports it disabled. This is a dashboard-level Auth setting, not a SQL migration.
+- The hosted migration ledger is still at `0039`; migrations `0040`–`0062` require an isolated restore/staging rehearsal, a verified database and Storage backup, and explicit owner approval before hosted application.
+- Re-run the Supabase security/performance advisors after the migration batch. The reminder queue intentionally has RLS enabled with no client policies and no anon/authenticated table privileges; it is service-role-only.
+- Verify deep-link/session handling and memory-media playback on real devices; complete real-account export/deletion and two-family isolation tests.
+- Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.

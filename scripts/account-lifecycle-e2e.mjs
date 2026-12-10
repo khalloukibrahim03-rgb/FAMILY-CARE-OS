@@ -34,8 +34,8 @@ async function createFamily(user, name) {
   return data;
 }
 async function upload(bucket, path) {
-  const { error } = await admin.storage.from(bucket).upload(path, new Blob(["phase7-test-object"]), {
-    contentType: "text/plain", upsert: true,
+  const { error } = await admin.storage.from(bucket).upload(path, new Blob(["phase7-test-object"], { type: "image/png" }), {
+    contentType: "image/png", upsert: true,
   });
   if (error) throw error;
 }
@@ -89,9 +89,9 @@ try {
   // 3) Delete a dedicated synthetic owner and verify Auth plus all three private Storage prefixes.
   const deleteUser = await createTestUser("delete-target");
   const deleteFamily = await createFamily(deleteUser, "Phase 7 Deletion Family");
-  await upload("avatars", `${deleteUser.id}/avatar.txt`);
-  await upload("feedback-screenshots", `${deleteUser.id}/feedback.txt`);
-  await upload("family-media", `${deleteFamily}/phase7-test/media.txt`);
+  await upload("avatars", `${deleteUser.id}/avatar.png`);
+  await upload("feedback-screenshots", `${deleteUser.id}/feedback.png`);
+  await upload("family-media", `${deleteFamily}/phase7-test/media.png`);
 
   const deletion = await invoke("delete-account", deleteUser);
   assert(deletion.response.status === 200 && deletion.body.ok === true,

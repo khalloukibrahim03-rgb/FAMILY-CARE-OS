@@ -13,6 +13,9 @@ import {
   t,
   useLocaleStore,
 } from "./index";
+import { arStrings } from "./ar";
+import { en } from "./en";
+import { frStrings } from "./fr";
 
 const secureStore = SecureStore as jest.Mocked<typeof SecureStore>;
 
@@ -77,6 +80,17 @@ describe("i18n", () => {
     expect(t("onboarding.stepProgress")).toBe("الخطوة {step} من {total}");
     await setLocale("fr");
     expect(t("onboarding.stepProgress")).toBe("Étape {step} sur {total}");
+  });
+
+  it("provides Arabic and French translations for every onboarding string", () => {
+    const onboardingKeys = Object.keys(en).filter((key) =>
+      key.startsWith("onboarding."),
+    );
+
+    for (const key of onboardingKeys) {
+      expect(Object.prototype.hasOwnProperty.call(arStrings, key)).toBe(true);
+      expect(Object.prototype.hasOwnProperty.call(frStrings, key)).toBe(true);
+    }
   });
 
   it("recognizes only supported locales", () => {

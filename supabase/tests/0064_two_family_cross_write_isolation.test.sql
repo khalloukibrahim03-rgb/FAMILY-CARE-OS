@@ -88,14 +88,14 @@ select throws_ok(
 );
 
 select lives_ok(
-  $update public.care_tasks
+  $$update public.care_tasks
     set title = 'Tampered by family A'
-    where id = 'a0640000-0000-4000-8000-000000000030'$,
+    where id = 'a0640000-0000-4000-8000-000000000030'$$,
   'family A cannot update family B task'
 );
 select lives_ok(
-  $delete from public.care_tasks
-    where id = 'a0640000-0000-4000-8000-000000000030'$,
+  $$delete from public.care_tasks
+    where id = 'a0640000-0000-4000-8000-000000000030'$$,
   'family A cannot delete family B task'
 );
 

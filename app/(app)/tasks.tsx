@@ -34,7 +34,7 @@ const priorityColor: Record<TaskPriority, string> = {
 
 function dueLabel(task: TaskRow): { text: string; overdue: boolean } | null {
   if (!task.dueDate) return null;
-  const today = utcToday();
+  const today = todayInTimeZone(family?.family.timezone ?? "UTC");
   if (task.dueDate < today) return { text: `${t("tasks.overdue")} · ${formatDate(task.dueDate)}`, overdue: true };
   if (task.dueDate === today) return { text: t("tasks.dueToday"), overdue: false };
   return { text: `${t("tasks.due")} ${formatDate(task.dueDate)}`, overdue: false };

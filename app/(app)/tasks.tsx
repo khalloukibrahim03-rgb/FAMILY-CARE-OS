@@ -21,7 +21,8 @@ import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { AppText } from "@/shared/ui/Text";
-import { formatDate, utcToday } from "@/shared/utils/time";
+import { formatDate } from "@/shared/utils/time";
+import { todayInTimeZone } from "@/shared/utils/timezone";
 
 type Filter = "mine" | "open" | "done";
 

@@ -115,5 +115,5 @@ export function nextDueDate(
 export function formatDate(isoDate: string): string {
   const d = new Date(`${isoDate}T00:00:00.000Z`);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
 }

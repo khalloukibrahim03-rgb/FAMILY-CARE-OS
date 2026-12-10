@@ -190,6 +190,10 @@ export async function recordMedicationDose(input: {
   userId: string;
   scheduledFor: string | null;
 }): Promise<void> {
+  if ((input.scheduleId === null) !== (input.scheduledFor === null)) {
+    throw new Error("scheduled_occurrence_required");
+  }
+
   const { error } = await supabase.from("medication_logs").insert({
     medication_id: input.medicationId,
     schedule_id: input.scheduleId,
@@ -200,6 +204,15 @@ export async function recordMedicationDose(input: {
     note: "",
   });
 
+  // The database enforces one confirmation per scheduled occurrence. If
+  // another family member or a retry wins the race, treat that exact unique
+  // conflict as success; do not hide unrelated authorization or DB errors.
+  if (
+    error?.code === "23505" &&
+    error.message?.includes("medication_logs_scheduled_occurrence_key")
+  ) {
+    return;
+  }
   if (error) throw error;
 }
 

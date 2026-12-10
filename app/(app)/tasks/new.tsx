@@ -30,7 +30,8 @@ import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
-import { addDaysIso, utcToday } from "@/shared/utils/time";
+import { addDaysIso } from "@/shared/utils/time";
+import { todayInTimeZone } from "@/shared/utils/timezone";
 
 export default function NewTaskScreen() {
   const router = useRouter();
@@ -88,7 +89,7 @@ export default function NewTaskScreen() {
     const dueDate =
       duePresetDays[duePreset] == null
         ? null
-        : addDaysIso(utcToday(), duePresetDays[duePreset] as number);
+        : addDaysIso(todayInTimeZone(family?.family.timezone ?? "UTC"), duePresetDays[duePreset] as number);
     const parsed = taskSchema.safeParse({ title, notes, priority, dueDate, recurrence });
     if (!parsed.success) {
       setErrorKey((parsed.error.issues[0]?.message ?? "common.error") as StringKey);

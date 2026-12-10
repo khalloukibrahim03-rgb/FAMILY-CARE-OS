@@ -8,10 +8,10 @@ select is(
   'one scheduled anonymous feedback retention job exists'
 );
 
-select like(
-  (select command from cron.job
+select ok(
+  (select command like '%updated_at < now() - interval ''30 days''%'
+   from cron.job
    where jobname = 'anonymous-feedback-rate-limit-cleanup'),
-  '%updated_at < now() - interval ''30 days''%',
   'the cleanup job removes stale IP hashes after the retention period'
 );
 

@@ -50,7 +50,7 @@ describe("i18n", () => {
     expect(t("auth.signIn")).toBe("Sign in");
     await setLocale("fr");
     expect(t("feedback.title")).toBe("VOTRE VOIX COMPTE ❤️");
-    expect(t("nav.settings")).toBe("Settings");
+    expect(t("auth.signIn")).toBe("Sign in");
   });
 
   it("hydrates a supported saved locale", async () => {
@@ -88,6 +88,18 @@ describe("i18n", () => {
     );
 
     for (const key of onboardingKeys) {
+      expect(Object.prototype.hasOwnProperty.call(arStrings, key)).toBe(true);
+      expect(Object.prototype.hasOwnProperty.call(frStrings, key)).toBe(true);
+    }
+  });
+
+  it("provides Arabic and French translations for shared interface labels", () => {
+    const sharedPrefixes = ["common.", "nav.", "roles.", "settings.", "feedback."];
+    const sharedKeys = Object.keys(en).filter((key) =>
+      sharedPrefixes.some((prefix) => key.startsWith(prefix)),
+    );
+
+    for (const key of sharedKeys) {
       expect(Object.prototype.hasOwnProperty.call(arStrings, key)).toBe(true);
       expect(Object.prototype.hasOwnProperty.call(frStrings, key)).toBe(true);
     }

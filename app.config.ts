@@ -1,6 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 
 const config: ExpoConfig = {
+  owner: "family-care-os",
   name: "FAMILY CARE OS",
   slug: "family-care-os",
   version: "0.1.0",
@@ -34,6 +35,9 @@ const config: ExpoConfig = {
   },
   android: {
     package: "com.familycareos.app",
+  },
+  extra: {
+    eas: { projectId: "ec995f32-d244-458f-ad75-efd796c8a317" },
   },
   web: {
     bundler: "metro",

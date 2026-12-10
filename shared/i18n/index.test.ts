@@ -93,6 +93,18 @@ describe("i18n", () => {
     }
   });
 
+  it("provides Arabic and French translations for shared interface labels", () => {
+    const sharedPrefixes = ["common.", "nav.", "roles.", "settings.", "feedback."];
+    const sharedKeys = Object.keys(en).filter((key) =>
+      sharedPrefixes.some((prefix) => key.startsWith(prefix)),
+    );
+
+    for (const key of sharedKeys) {
+      expect(Object.prototype.hasOwnProperty.call(arStrings, key)).toBe(true);
+      expect(Object.prototype.hasOwnProperty.call(frStrings, key)).toBe(true);
+    }
+  });
+
   it("recognizes only supported locales", () => {
     expect(isLocale("en")).toBe(true);
     expect(isLocale("ar")).toBe(true);

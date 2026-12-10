@@ -25,7 +25,7 @@
 
 ## Database hardening
 
-Repository migrations `0019`–`0062` add layered protections, including:
+Repository migrations `0019`–`0063` add layered protections, including:
 
 - Care-request transition and claimant validation; immutable notification identity and recipient-only read state.
 - Single-owner invariants, safe family deletion locking, immutable family tenant anchors, and active-membership checks.
@@ -41,7 +41,7 @@ Repository migrations `0019`–`0062` add layered protections, including:
 - Revalidation of reminder source records immediately before delivery, plus RLS JWT-helper init-plan optimization.
 - Anonymous feedback is accepted only through the service-role Edge Function after an IP-hash rate limit; direct anon/authenticated table inserts remain denied. Request bodies are capped at 24 KiB, and migration `0062` schedules deletion of stale IP hashes after 30 days.
 
-The hosted Supabase project currently records migrations `0001`–`0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0062` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
+The hosted Supabase project currently records migrations through `0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0063` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
 
 ## Automated tests
 
@@ -91,7 +91,7 @@ We do not claim HIPAA compliance. Assess legal, contractual, and jurisdictional 
 ## Remaining security and launch work
 
 - Enable Supabase Auth leaked-password protection in the project Auth security settings; the live advisor currently reports it disabled. This is a dashboard-level Auth setting, not a SQL migration.
-- The hosted migration ledger is still at `0039`; migrations `0040`–`0062` require an isolated restore/staging rehearsal, a verified database and Storage backup, and explicit owner approval before hosted application.
+- The hosted migration ledger is still at `0039`; migrations `0040`–`0063` require an isolated restore/staging rehearsal, a verified database and Storage backup, and explicit owner approval before hosted application.
 - Re-run the Supabase security/performance advisors after the migration batch. The reminder queue intentionally has RLS enabled with no client policies and no anon/authenticated table privileges; it is service-role-only.
 - Verify deep-link/session handling and memory-media playback on real devices; complete real-account export/deletion and two-family isolation tests.
 - Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.

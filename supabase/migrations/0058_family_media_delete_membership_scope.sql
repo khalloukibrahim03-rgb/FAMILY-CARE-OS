@@ -1,6 +1,7 @@
 -- 0058_family_media_delete_membership_scope.sql
--- Keep Storage deletion aligned with family_memories/family_albums RLS.
--- A former creator must not retain object-delete access after leaving a family.
+-- Keep Storage deletion aligned with the active-family membership boundary.
+-- Every family-media branch must require current membership; authorship alone
+-- must never preserve object-delete access after a member leaves a family.
 
 drop policy if exists family_media_delete on storage.objects;
 
@@ -10,7 +11,8 @@ create policy family_media_delete
   using (
     bucket_id = 'family-media'
     and (
-      -- Council post media keeps its existing author/admin lifecycle.
+      -- Council post media: active members may delete their own media;
+      -- active family admins retain the administrative delete capability.
       exists (
         select 1
         from public.post_media pm
@@ -18,8 +20,9 @@ create policy family_media_delete
           on p.id = pm.post_id
          and p.family_id = pm.family_id
         where pm.storage_path = name
+          and app.is_family_member(p.family_id)
           and (
-            p.author_id = auth.uid()
+            p.author_id = (select auth.uid())
             or app.is_family_admin(p.family_id)
           )
       )
@@ -29,7 +32,7 @@ create policy family_media_delete
         where m.storage_path = name
           and app.is_family_member(m.family_id)
           and (
-            m.created_by = auth.uid()
+            m.created_by = (select auth.uid())
             or app.is_family_admin(m.family_id)
           )
       )
@@ -39,7 +42,7 @@ create policy family_media_delete
         where a.cover_path = name
           and app.is_family_member(a.family_id)
           and (
-            a.created_by = auth.uid()
+            a.created_by = (select auth.uid())
             or app.is_family_admin(a.family_id)
           )
       )

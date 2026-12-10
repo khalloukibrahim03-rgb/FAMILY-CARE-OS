@@ -1,5 +1,5 @@
 begin;
-select plan(10);
+select plan(14);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
@@ -23,6 +23,14 @@ values
    'a0640000-0000-4000-8000-000000000001', 'owner'),
   ('a0640000-0000-4000-8000-000000000020',
    'a0640000-0000-4000-8000-000000000002', 'owner');
+
+insert into public.care_tasks (id, family_id, title, created_by)
+values (
+  'a0640000-0000-4000-8000-000000000030',
+  'a0640000-0000-4000-8000-000000000020',
+  'Family B protected task',
+  'a0640000-0000-4000-8000-000000000002'
+);
 
 set local role authenticated;
 select set_config(
@@ -79,7 +87,32 @@ select throws_ok(
   'family A cannot create a medication in family B'
 );
 
+select lives_ok(
+  $$update public.care_tasks
+    set title = 'Tampered by family A'
+    where id = 'a0640000-0000-4000-8000-000000000030'$$,
+  'family A cannot update family B task'
+);
+select lives_ok(
+  $$delete from public.care_tasks
+    where id = 'a0640000-0000-4000-8000-000000000030'$$,
+  'family A cannot delete family B task'
+);
+
 reset role;
+
+select is(
+  (select title from public.care_tasks
+   where id = 'a0640000-0000-4000-8000-000000000030'),
+  'Family B protected task',
+  'family B task remains unchanged after cross-family update attempt'
+);
+select is(
+  (select count(*)::int from public.care_tasks
+   where id = 'a0640000-0000-4000-8000-000000000030'),
+  1,
+  'family B task remains present after cross-family delete attempt'
+);
 
 select is(
   (select count(*)::int from public.family_posts
@@ -90,8 +123,8 @@ select is(
 select is(
   (select count(*)::int from public.care_tasks
    where family_id = 'a0640000-0000-4000-8000-000000000020'),
-  0,
-  'no cross-family task was persisted'
+  1,
+  'family B retains only its original task; no cross-family task was inserted'
 );
 select is(
   (select count(*)::int from public.care_requests

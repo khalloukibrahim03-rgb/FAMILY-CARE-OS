@@ -46,6 +46,14 @@ select lives_ok(
 );
 
 reset role;
+select is(
+  (select count(*)::int from storage.objects
+   where bucket_id = 'family-media'
+     and name = 'a0580000-0000-4000-8000-000000000010/memories/a0580000-0000-4000-8000-000000000020.jpg'),
+  0,
+  'an active memory creator actually removes the media object'
+);
+
 select set_config('request.jwt.claim.sub', 'a0580000-0000-4000-8000-000000000001', true);
 delete from public.family_members
 where family_id = 'a0580000-0000-4000-8000-000000000010'

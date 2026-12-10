@@ -46,6 +46,14 @@ select lives_ok(
 );
 
 reset role;
+select is(
+  (select count(*)::int from storage.objects
+   where bucket_id = 'family-media'
+     and name = 'a0580000-0000-4000-8000-000000000010/memories/a0580000-0000-4000-8000-000000000020.jpg'),
+  0,
+  'an active memory creator actually removes the media object'
+);
+
 select set_config('request.jwt.claim.sub', 'a0580000-0000-4000-8000-000000000001', true);
 delete from public.family_members
 where family_id = 'a0580000-0000-4000-8000-000000000010'
@@ -77,6 +85,26 @@ select is(
      and name = 'a0580000-0000-4000-8000-000000000010/memories/a0580000-0000-4000-8000-000000000020.jpg'),
   1,
   'the former member media object remains stored'
+);
+
+select ok(
+  (
+    select (
+      pg_catalog.length(pg_catalog.lower(qual))
+      - pg_catalog.length(
+          pg_catalog.replace(
+            pg_catalog.lower(qual),
+            'is_family_member',
+            ''
+          )
+        )
+    ) / pg_catalog.length('is_family_member') >= 3
+    from pg_catalog.pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'family_media_delete'
+  ),
+  'family-media deletion requires active membership in Council, Memory, and Album branches'
 );
 
 select * from finish();

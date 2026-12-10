@@ -1,5 +1,5 @@
 begin;
-select plan(3);
+select plan(4);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password,
@@ -56,6 +56,15 @@ select lives_ok(
 );
 
 reset role;
+select is(
+  (select count(*)::int
+   from storage.objects
+   where bucket_id = 'family-media'
+     and name = 'a0610000-0000-4000-8000-000000000010/a0610000-0000-4000-8000-000000000020/photo.jpg'),
+  0,
+  'an active Council author actually removes the media object'
+);
+
 delete from public.family_members
 where family_id = 'a0610000-0000-4000-8000-000000000010'
   and user_id = 'a0610000-0000-4000-8000-000000000002';

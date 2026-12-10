@@ -89,7 +89,7 @@ export default function NewTaskScreen() {
     const dueDate =
       duePresetDays[duePreset] == null
         ? null
-        : addDaysIso(utcToday(), duePresetDays[duePreset] as number);
+        : addDaysIso(todayInTimeZone(family?.family.timezone ?? "UTC"), duePresetDays[duePreset] as number);
     const parsed = taskSchema.safeParse({ title, notes, priority, dueDate, recurrence });
     if (!parsed.success) {
       setErrorKey((parsed.error.issues[0]?.message ?? "common.error") as StringKey);

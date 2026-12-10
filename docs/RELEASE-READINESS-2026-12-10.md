@@ -34,3 +34,13 @@ Last reconciled: 2026-12-10. This document records repository evidence and outst
 ## Current decision
 
 **NOT READY for public launch or closed-beta distribution.** Automated main-branch CI and database tests are green, but physical-device validation, real-account tenant-isolation testing, final-branch release checks, and production schema/backup verification remain outstanding. Independent code review by Claude and owner testing are required before release.
+
+
+## Live Supabase read-only snapshot (2026-12-10)
+
+- Project status: `ACTIVE_HEALTHY`; PostgreSQL 17.12.
+- Hosted migration ledger ends at `0039_refresh_invitation_citext_reference` (version `20261207101614`); `0023` is absent by design. Repository migrations newer than `0039` are not applied to this hosted project.
+- The current Supabase issue scan reports **4 security warnings** for authenticated-callable `SECURITY DEFINER` RPCs (`accept_invitation`, `create_family`, `create_invitation`, `revoke_invitation`). Their authenticated access may be intentional, but their bodies, fixed search paths, input validation and grants require a documented security review; do not dismiss the findings as harmless.
+- The scan reports **64 RLS init-plan performance findings**, one duplicate-index finding on `family_invitations`, and one multiple-permissive-policy finding on `system_settings`.
+- Supabase Auth leaked-password protection is disabled.
+- These are advisor findings, not proof of an exploitable authorization bypass. Resolve or explicitly accept each with evidence before beta. No production schema or Auth settings were changed during this inspection.

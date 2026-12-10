@@ -19,7 +19,7 @@ export function redirectSystemPath({
     if (/^(?:[a-z][a-z0-9+.-]*:)?\/*invite(?:[/?#]|$)/i.test(path)) return "/";
 
     // Bare scheme launch (familycareos:///) or empty path.
-    if (!path || /^(?:[a-z][a-z0-9+.-]*:)?\/*$/.test(path)) return "/";
+    if (!path || /^(?:[a-z][a-z0-9+.-]*:)?\/*$/i.test(path)) return "/";
 
     return path;
   } catch {

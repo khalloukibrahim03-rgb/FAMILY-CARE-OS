@@ -44,7 +44,7 @@ The existing database-tests workflow passed on the reviewed main baseline, which
 
 ## Additional fixes in this branch
 
-1. **Bounded anonymous feedback request parsing:** the Edge Function now reads the request stream with a 16 KiB hard limit, including when Content-Length is absent or inaccurate. Oversized payloads receive HTTP 413 before JSON parsing.
+1. **Bounded anonymous feedback request parsing:** the Edge Function now reads the request stream with a 24 KiB hard limit, including when Content-Length is absent or inaccurate. Oversized payloads receive HTTP 413 before JSON parsing.
 2. **Regression tests:** Deno tests cover valid JSON, declared oversize, streamed oversize, and malformed JSON; CI runs these tests.
 3. **Rate-limit hash retention:** migration `0062` schedules daily deletion of anonymous feedback IP hashes after 30 days. The per-IP submission window remains 24 hours, and rate-limit table access remains private.
 

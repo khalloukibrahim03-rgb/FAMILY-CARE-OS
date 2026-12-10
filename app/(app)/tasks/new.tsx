@@ -30,7 +30,8 @@ import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
-import { addDaysIso, utcToday } from "@/shared/utils/time";
+import { addDaysIso } from "@/shared/utils/time";
+import { todayInTimeZone } from "@/shared/utils/timezone";
 
 export default function NewTaskScreen() {
   const router = useRouter();

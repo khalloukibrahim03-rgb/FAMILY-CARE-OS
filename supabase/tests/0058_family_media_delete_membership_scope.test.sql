@@ -79,5 +79,25 @@ select is(
   'the former member media object remains stored'
 );
 
+select ok(
+  (
+    select (
+      pg_catalog.length(pg_catalog.lower(qual))
+      - pg_catalog.length(
+          pg_catalog.replace(
+            pg_catalog.lower(qual),
+            'is_family_member',
+            ''
+          )
+        )
+    ) / pg_catalog.length('is_family_member') >= 3
+    from pg_catalog.pg_policies
+    where schemaname = 'storage'
+      and tablename = 'objects'
+      and policyname = 'family_media_delete'
+  ),
+  'family-media deletion requires active membership in Council, Memory, and Album branches'
+);
+
 select * from finish();
 rollback;

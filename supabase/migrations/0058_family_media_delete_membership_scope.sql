@@ -63,12 +63,18 @@ begin
     and policyname = 'family_media_delete';
 
   if council_policy_qual is null
-     or pg_catalog.strpos(
-       pg_catalog.lower(council_policy_qual),
-       'is_family_member'
-     ) = 0 then
+     or (
+       pg_catalog.length(pg_catalog.lower(council_policy_qual))
+       - pg_catalog.length(
+           pg_catalog.replace(
+             pg_catalog.lower(council_policy_qual),
+             'is_family_member',
+             ''
+           )
+         )
+     ) / pg_catalog.length('is_family_member') < 3 then
     raise exception
-      'family_media_delete must enforce active family membership for Council media';
+      'family_media_delete must enforce active family membership in Council, Memory, and Album branches';
   end if;
 end
 $verify_family_media_policy$;

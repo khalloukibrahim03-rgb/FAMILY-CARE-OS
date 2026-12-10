@@ -40,20 +40,23 @@ select is(
     from pg_catalog.pg_policies
     where schemaname in ('public', 'storage')
       and (
-        (
-          coalesce(qual, '') ~* 'auth\.(uid|email|role)[[:space:]]*\('
-          and coalesce(qual, '') !~* '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)'
-        )
-        or (
-          coalesce(with_check, '') ~* 'auth\.(uid|email|role)[[:space:]]*\('
-          and coalesce(with_check, '') !~* '\([[:space:]]*select[[:space:]]+auth\.(uid|email|role)[[:space:]]*\([[:space:]]*\)'
-        )
+        pg_catalog.regexp_replace(
+          coalesce(qual, ''),
+          '\\([[:space:]]*select[[:space:]]+auth\\.(uid|email|role)[[:space:]]*\\([[:space:]]*\\)[[:space:]]*\\)',
+          '',
+          'gi'
+        ) ~* 'auth\\.(uid|email|role)[[:space:]]*\\('
+        or pg_catalog.regexp_replace(
+          coalesce(with_check, ''),
+          '\\([[:space:]]*select[[:space:]]+auth\\.(uid|email|role)[[:space:]]*\\([[:space:]]*\\)[[:space:]]*\\)',
+          '',
+          'gi'
+        ) ~* 'auth\\.(uid|email|role)[[:space:]]*\\('
       )
   ),
   0,
-  'no public or Storage RLS policy leaves JWT helper calls unwrapped'
+  'no public or Storage RLS policy leaves JWT helper calls unwrapped, including mixed expressions'
 );
-
 select is(
   (
     select count(*)::int

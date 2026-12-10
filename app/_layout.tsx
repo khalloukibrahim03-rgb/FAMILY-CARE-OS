@@ -6,7 +6,7 @@ import { AppState, Linking, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { handleRecoveryUrl } from "@/features/auth/api";
-import { getDeepLinkQueryParam, getDeepLinkRoute } from "@/features/auth/deepLinks";
+import { getAuthLinkRoute, getDeepLinkQueryParam, getDeepLinkRoute } from "@/features/auth/deepLinks";
 import { SessionProvider } from "@/features/auth/hooks";
 import { hydratePendingInvite, usePendingInvite } from "@/features/family/pendingInvite";
 import { getRecoveryDestination } from "@/features/family/pendingInviteRoute";
@@ -40,12 +40,13 @@ async function handleIncomingUrl(
     return;
   }
 
-  if (route === "reset-password" || route === "auth/callback") {
+  const authRoute = getAuthLinkRoute(url);
+  if (authRoute) {
     try {
       const handled = await handleRecoveryUrl(url);
       if (handled) {
         navigate(
-          getRecoveryDestination(route, !!usePendingInvite.getState().token),
+          getRecoveryDestination(authRoute, !!usePendingInvite.getState().token),
         );
       }
     } catch {
@@ -104,7 +105,7 @@ export default function RootLayout() {
             }}
           >
             <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(onboarding)" />
+            <Stack.Screen name="onboarding" />
             <Stack.Screen name="(app)" />
           </Stack>
         </SessionProvider>

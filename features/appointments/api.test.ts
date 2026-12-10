@@ -15,7 +15,7 @@ function queryMock(result: unknown) {
     query[method] = jest.fn(() => query);
   }
   query.maybeSingle = jest.fn().mockResolvedValue(result);
-  query.then = (resolve, reject) => Promise.resolve(result).then(resolve, reject);
+  query.then = (resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) => Promise.resolve(result).then(resolve, reject);
   return query;
 }
 

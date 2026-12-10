@@ -140,6 +140,7 @@ export const en = {
   "settings.language": "Language",
   "settings.languageHint": "Choose the language used across the app.",
 
+  "onboarding.stepProgress": "Step {step} of {total}",
   "onboarding.welcome.title": "Welcome to your family home",
   "onboarding.welcome.subtitle":
     "One private place to stay close and take care of each other.",

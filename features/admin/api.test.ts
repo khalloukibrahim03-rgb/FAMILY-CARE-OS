@@ -98,7 +98,7 @@ describe("admin API", () => {
     const query = queryMock({ data: null, error: null });
     fromMock.mockReturnValue(query);
 
-    await expect(setFeatureRequestStatus({ id: "fr-missing", status: "fixed" as never }))
+    await expect(setFeatureRequestStatus({ id: "fr-missing", status: "completed" }))
       .rejects.toThrow("not_allowed");
     expect(query.update).toHaveBeenCalledWith({ status: "fixed" });
   });

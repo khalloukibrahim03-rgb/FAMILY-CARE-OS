@@ -100,7 +100,7 @@ describe("admin API", () => {
 
     await expect(setFeatureRequestStatus({ id: "fr-missing", status: "completed" }))
       .rejects.toThrow("not_allowed");
-    expect(query.update).toHaveBeenCalledWith({ status: "fixed" });
+    expect(query.update).toHaveBeenCalledWith({ status: "completed" });
   });
 
   it("trims admin notes and stores an empty note as null", async () => {

@@ -21,6 +21,15 @@ export function getDeepLinkRoute(url: string): string {
     .join("/");
 }
 
+export function getAuthLinkRoute(
+  url: string,
+): "reset-password" | "auth/callback" | null {
+  const route = getDeepLinkRoute(url);
+  return route === "reset-password" || route === "auth/callback"
+    ? route
+    : null;
+}
+
 export function getDeepLinkQueryParam(url: string, key: string): string | null {
   return parseDeepLink(url)?.searchParams.get(key) ?? null;
 }

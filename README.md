@@ -17,12 +17,12 @@ The work completed through the account-lifecycle/security-hardening milestone is
 | Medications and appointments | Implemented |
 | In-app notifications and scheduled reminder queue | Implemented; push/email delivery remains disabled |
 | Account export and deletion workflows | Implemented; real-account end-to-end validation remains |
-| Database security | Hosted project has migrations 0001–0039; migrations 0040–0060 are in the repository and must be reviewed before hosted rollout; RLS and tenant-isolation tests included |
+| Database security | Hosted project has migrations 0001–0039; migrations 0040–0063 are in the repository; review them before any hosted rollout. Database tests include a separate isolation test numbered 0064 |
 | Feedback screen | Present; end-to-end abuse/rate-limit review remains |
 | Memory Vault and family calendar UI | Merged into main; real-account and device validation remains |
 | Admin panel and store release preparation | Not yet complete |
 
-The repository contains the Memory Vault, family calendar, multi-family selection, and security hardening through migration 0060. The hosted Supabase project is still at migration 0039; later migrations have not been applied there. This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
+The repository contains the Memory Vault, family calendar, multi-family selection, and database security hardening through migration 0063; the additional tenant-isolation test is `supabase/tests/0064_two_family_cross_write_isolation.test.sql`. The connected hosted Supabase project was last verified at migration 0039; migrations 0040–0063 have not been applied there. The GitHub database-tests workflow runs the repository migrations against an isolated local Supabase stack, not the hosted project. This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
 
 ## Quickstart
 

@@ -53,7 +53,7 @@ export default function CreateFamilyScreen() {
       if (!refreshed.data?.some((item) => item.family.id === familyId)) {
         throw new Error("Created family is not visible in the membership list");
       }
-      setActiveFamily(familyId);
+      await setActiveFamily(familyId);
       router.replace("/onboarding/invite");
     } catch (error) {
       setFormError(t(mapFamilyError(error) as Parameters<typeof t>[0]));

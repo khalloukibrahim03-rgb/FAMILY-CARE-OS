@@ -22,7 +22,7 @@ export function useMyFamily(): {
   isPending: boolean;
   isError: boolean;
   refetch: () => Promise<QueryObserverResult<MyFamily[], Error>>;
-  setActiveFamily: (familyId: string) => void;
+  setActiveFamily: (familyId: string) => Promise<void>;
 } {
   const { session } = useSession();
   const userId = session?.user.id;
@@ -65,10 +65,10 @@ export function useMyFamily(): {
     isPending: query.isPending || !hydrated,
     isError: query.isError,
     refetch: query.refetch,
-    setActiveFamily: (familyId) => {
+    setActiveFamily: async (familyId) => {
       // The id can come from a just-accepted invitation before the membership
       // query has refreshed; the next query result validates the selection.
-      if (userId) void select(userId, familyId);
+      if (userId) await select(userId, familyId);
     },
   };
 }

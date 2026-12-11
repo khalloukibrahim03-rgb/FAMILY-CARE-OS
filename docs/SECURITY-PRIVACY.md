@@ -92,9 +92,7 @@ We do not claim HIPAA compliance. Assess legal, contractual, and jurisdictional 
 ## Remaining security and launch work
 
 - Enable Supabase Auth leaked-password protection in the project Auth security settings; the live advisor currently reports it disabled. This is a dashboard-level Auth setting, not a SQL migration.
-- Supabase Auth leaked-password protection is still disabled and should be enabled before public launch.
 - The hosted migration ledger matches all checked-in migrations through `0065`; do not replay them. A disposable upgrade rehearsal from the historical `0039` baseline and verified backup/restore evidence remain useful release checks, but they are not prerequisites for schema-ledger alignment.
 - Re-run Supabase security/performance advisors after database changes. The reminder queue and anonymous-feedback quota table intentionally have RLS enabled with no client policies and no anon/authenticated table privileges.
-- Re-run the Supabase security/performance advisors after the migration batch. The reminder queue intentionally has RLS enabled with no client policies and no anon/authenticated table privileges; it is service-role-only.
 - Verify deep-link/session handling and memory-media playback on real devices; complete real-account export/deletion and two-family isolation tests.
 - Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.

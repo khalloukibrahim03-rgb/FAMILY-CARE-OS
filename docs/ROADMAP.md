@@ -27,7 +27,7 @@ This document distinguishes **code present** from **verified product readiness**
 
 - The hosted Supabase migration ledger matches all 63 checked-in migrations: `0001`–`0063` except `0023`, plus `0065`. Migration `0023` is intentionally absent; `0064` is a pgTAP isolation test file, not a migration.
 - The repository and hosted migration ledger are aligned through `0065`, including Family Memory and Council media protections, anonymous-feedback quota controls, stale IP-hash cleanup (`0062`), medication-dose idempotency (`0063`), and the restricted rate-limit RPC bridge (`0065`).
-- Do not apply these migrations blindly or mark them as applied to silence the difference. Review their dependency order, test against a disposable database, take a backup, and prepare a rollback/recovery plan first.
+- Do not replay the already-applied migrations against production. For future schema changes, review dependency order, rehearse on a disposable database, take a backup, and prepare a rollback/recovery plan.
 - Authenticated feedback remains bound to `auth.uid()`. The anonymous-feedback Edge Function is deployed; the client cannot access its private quota table or rate-limit RPC directly.
 - The calendar route now provides agenda, day, week and month views with a Monday-first month grid; full real-account validation of create/edit/delete, recurrence, timezone and permissions remains.
 - In-app reminders exist, but push and email delivery are disabled.

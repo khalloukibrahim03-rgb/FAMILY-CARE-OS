@@ -49,14 +49,27 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Load public Supabase client configuration
+      - name: Validate isolated preview backend configuration
         shell: bash
+        env:
+          PREVIEW_SUPABASE_URL: ${{ vars.PREVIEW_SUPABASE_URL }}
+          PREVIEW_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PREVIEW_SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          set -a
-          source .env.example
-          set +a
-          echo "EXPO_PUBLIC_SUPABASE_URL=$EXPO_PUBLIC_SUPABASE_URL" >> "$GITHUB_ENV"
-          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$EXPO_PUBLIC_SUPABASE_ANON_KEY" >> "$GITHUB_ENV"
+          set -euo pipefail
+          if [[ -z "${PREVIEW_SUPABASE_URL}" || -z "${PREVIEW_SUPABASE_PUBLISHABLE_KEY}" ]]; then
+            echo "::error::Set PREVIEW_SUPABASE_URL and PREVIEW_SUPABASE_PUBLISHABLE_KEY repository variables to a dedicated non-production Supabase project."
+            exit 1
+          fi
+          if [[ "${PREVIEW_SUPABASE_URL}" == "https://nazpagmkoayxpuiqdsov.supabase.co" ]]; then
+            echo "::error::Refusing to build a test APK against the production Supabase project."
+            exit 1
+          fi
+          if [[ ! "${PREVIEW_SUPABASE_URL}" =~ ^https://[a-z0-9-]+\.supabase\.co$ ]]; then
+            echo "::error::PREVIEW_SUPABASE_URL is not a valid Supabase HTTPS project URL."
+            exit 1
+          fi
+          echo "EXPO_PUBLIC_SUPABASE_URL=${PREVIEW_SUPABASE_URL}" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=${PREVIEW_SUPABASE_PUBLISHABLE_KEY}" >> "$GITHUB_ENV"
 
       - name: Generate Android native project
         run: npx expo prebuild --platform android --no-install

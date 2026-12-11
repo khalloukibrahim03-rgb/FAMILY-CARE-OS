@@ -25,7 +25,7 @@ Use `w` for web. Android/iOS development requires an emulator/device and an Expo
 
 The current development baseline is linked to project ref `nazpagmkoayxpuiqdsov`.
 
-The hosted project records migrations `0001` through `0039` (there is no migration `0023`). The repository now contains migrations through `0060`, but `0040`–`0060` have not been applied to the hosted project. The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled.
+The hosted migration ledger contains 63 checked-in migrations through `0065`: migrations `0001`–`0063` except `0023`, plus `0065`. Migration number `0064` is a pgTAP isolation test file, not a migration. The live ledger matches the checked-in migration set; do not replay these migrations. The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled. `submit-anonymous-feedback` is deployed with JWT verification disabled and enforces its own request validation and rate limit.
 
 **Do not run a fresh migration replay against this hosted project.** For future schema work:
 
@@ -51,10 +51,11 @@ Never expose `service_role`, secret API keys, or database passwords in the clien
 
 Deployed functions in the connected project:
 
-- `delete-account`
-- `export-account`
+- `delete-account` — JWT verification enabled.
+- `export-account` — JWT verification enabled.
+- `submit-anonymous-feedback` — JWT verification disabled by design; the function validates bounded request bodies and consumes the service-role-only IP-hash quota before inserting anonymous feedback.
 
-Both require a valid authenticated JWT. When changing them, typecheck locally with Deno and deploy only after review. Do not disable JWT verification for these endpoints.
+When changing these functions, typecheck locally with Deno and deploy only after review. Keep JWT verification enabled for account lifecycle endpoints.
 
 ## Verification commands
 

@@ -4,7 +4,7 @@ Postgres (Supabase). Everything is applied through versioned SQL migrations in `
 
 ## Hosted baseline
 
-The connected project `nazpagmkoayxpuiqdsov` records migrations `0001`–`0039` as applied. Migration `0023` is absent from the repository and migration history. The deployed Edge Functions are `delete-account` and `export-account`, both with JWT verification enabled.
+The connected project `nazpagmkoayxpuiqdsov` records 63 checked-in migrations: `0001`–`0063` except `0023`, plus `0065`. Migration `0023` is intentionally absent. `supabase/tests/0064_two_family_cross_write_isolation.test.sql` is a pgTAP test, not a migration. The hosted migration ledger matches the repository migration set. Deployed Edge Functions: `delete-account` and `export-account` (JWT verification enabled), and `submit-anonymous-feedback` (JWT verification disabled; server-side request validation and rate limiting).
 
 ## Schema map (by migration)
 
@@ -48,6 +48,33 @@ The connected project `nazpagmkoayxpuiqdsov` records migrations `0001`–`0039` 
 | `0037_account_lifecycle_rpc_guards.sql` | auth/input checks and execution grants for family/invitation RPCs |
 | `0038_move_citext_to_extensions.sql` | move citext extension out of public schema |
 | `0039_refresh_invitation_citext_reference.sql` | refresh invitation acceptance function after extension move |
+| `0040_security_advisor_cleanup.sql` | remove redundant index and normalize system-settings policies |
+| `0041_admin_authorization_rpc.sql` | protected platform-admin authorization RPC |
+| `0042_feedback_rate_limit.sql` | authenticated feedback rate limits |
+| `0043_memory_media_upload_policy.sql` | private memory media upload policy |
+| `0044_admin_platform_metrics.sql` | protected aggregate admin metrics |
+| `0045_memory_media_video_audio.sql` | private memory video/audio support |
+| `0046_family_memory_tenant_integrity.sql` | family-memory tenant and metadata guards |
+| `0047_council_media_upload_limits.sql` | Council media MIME, size and count limits |
+| `0048_secure_anonymous_feedback.sql` | private IP-hash quota and anonymous-feedback server path |
+| `0049_require_invitation_email_match.sql` | bind invitation acceptance to the invited email |
+| `0050_atomic_task_creation.sql` | atomically create tasks and assignments |
+| `0051_atomic_task_completion.sql` | atomically complete assignments and recurring tasks |
+| `0052_task_assignment_tenant_guard.sql` | enforce task-assignment tenant boundaries |
+| `0053_atomic_medication_creation_and_tenant_guards.sql` | atomic medication/schedule creation and tenant guards |
+| `0054_appointment_assignee_update_scope.sql` | restrict appointment assignee updates |
+| `0055_atomic_council_reactions.sql` | atomic reaction toggles |
+| `0056_daily_checkin_timestamp_integrity.sql` | server-authoritative check-in timestamps |
+| `0057_care_request_resolution_timestamp.sql` | server-authoritative care-request resolution timestamps |
+| `0058_family_media_delete_membership_scope.sql` | active-membership guard for family-media deletion |
+| `0059_rls_initplan_optimization.sql` | optimize JWT helper evaluation in RLS policies |
+| `0060_validate_reminder_source_before_delivery.sql` | revalidate reminder source before delivery |
+| `0061_restore_council_media_delete_membership_scope.sql` | restore Council media deletion membership scope |
+| `0062_anonymous_feedback_rate_limit_retention.sql` | remove stale anonymous IP hashes after 30 days |
+| `0063_medication_dose_idempotency.sql` | prevent duplicate scheduled-dose confirmations |
+| `0065_public_anonymous_feedback_rate_limit_rpc.sql` | expose a service-role-only PostgREST bridge for anonymous-feedback rate limiting |
+
+`0064` is the two-family cross-write isolation pgTAP test, not a schema migration.
 
 ## RLS model
 

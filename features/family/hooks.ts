@@ -1,6 +1,6 @@
 // Family feature hooks (server state via TanStack Query).
 import { useEffect, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryObserverResult } from "@tanstack/react-query";
 
 import {
   fetchInvitations,
@@ -21,12 +21,12 @@ export function useMyFamily(): {
   families: MyFamily[];
   isPending: boolean;
   isError: boolean;
-  refetch: () => Promise<unknown>;
+  refetch: () => Promise<QueryObserverResult<MyFamily[], Error>>;
   setActiveFamily: (familyId: string) => void;
 } {
   const { session } = useSession();
   const userId = session?.user.id;
-  const query = useQuery<MyFamily[]>({
+  const query = useQuery<MyFamily[], Error>({
     queryKey: ["myFamilies", userId],
     queryFn: fetchMyFamilies,
     enabled: !!session,

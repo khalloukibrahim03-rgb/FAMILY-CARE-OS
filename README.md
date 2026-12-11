@@ -6,23 +6,24 @@ A private digital family ecosystem that connects parents with their children and
 
 ## Current baseline
 
-The work completed through the account-lifecycle/security-hardening milestone is now merged into `main`.
+The engineering work for Phases 1–3 is merged into `main`. Phase 4 is focused on integration QA and evidence needed for an independent review; this is not yet a release candidate.
 
 | Area | Current status |
 |---|---|
-| Architecture, Expo app, authentication and onboarding | Implemented |
-| Families, invitations, roles, permissions and family switching | Implemented; multi-family real-account validation remains |
+| Architecture, Expo app, authentication and onboarding | Implemented; complete real-account journeys remain to be verified |
+| Families, invitations, roles, permissions and family switching | Implemented; two-family and role-boundary E2E validation remains |
 | Language selection | English, Arabic and French selectable; Arabic RTL layout; Arabic/French dictionaries remain partial with English fallback |
-| Family Council, Parent Home, feed and coordination | Implemented |
-| Medications and appointments | Implemented |
-| In-app notifications and scheduled reminder queue | Implemented; push/email delivery remains disabled |
-| Account export and deletion workflows | Implemented; real-account end-to-end validation remains |
-| Database security | Hosted project has migrations 0001–0039; migrations 0040–0060 are in the repository and must be reviewed before hosted rollout; RLS and tenant-isolation tests included |
-| Feedback screen | Present; end-to-end abuse/rate-limit review remains |
-| Memory Vault and family calendar UI | Merged into main; real-account and device validation remains |
-| Admin panel and store release preparation | Not yet complete |
+| Family Council, Parent Home, feed and coordination | Core flows implemented; real-account/media failure and permission tests remain |
+| Medications and appointments | Core flows implemented; scheduled-dose idempotency and timezone regression tests included; full CRUD/E2E remains |
+| In-app notifications and scheduled reminder queue | Implemented; push/email delivery remains disabled and operational execution needs verification |
+| Account export and deletion workflows | Implemented; real-account end-to-end validation remains; export does not package binary media |
+| Database security | Repository migrations through 0063; hosted project last verified through 0039; later migrations require staged rehearsal and owner approval |
+| Feedback | Authenticated flow and anonymous-feedback Edge Function path exist in repository; anonymous function deployment is not confirmed |
+| Memory Vault and family calendar | Implemented in repository; real-account, device and tenant-isolation validation remains |
+| Admin dashboard | Core protected triage and aggregate metrics exist; real-admin operational review remains |
+| Android delivery | Internal APK profile and production AAB profile configured; existing preview build is from an older commit and has not been evidenced as installed on a physical device |
 
-The repository contains the Memory Vault, family calendar, multi-family selection, and security hardening through migration 0060. The hosted Supabase project is still at migration 0039; later migrations have not been applied there. This is a consolidated, buildable development baseline—not a claim that the product is already production-launched or fully security-certified.
+The hosted Supabase project is still recorded through migration 0039 (migration 0023 is absent by design). Repository migrations 0040–0063 have not been confirmed applied to the hosted project. This is a development baseline, not a production launch or security certification.
 
 ## Quickstart
 
@@ -58,13 +59,15 @@ Never put a Supabase secret/service-role key or database password in the app, `.
 
 ## Connected backend
 
-The development baseline is connected to Supabase project `nazpagmkoayxpuiqdsov`. Migrations through `0039` are recorded as applied. The `delete-account` and `export-account` Edge Functions are deployed and require JWT verification.
+The development baseline is connected to Supabase project `nazpagmkoayxpuiqdsov`. Hosted migration history was last verified through `0039`. The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled. The anonymous feedback function exists in the repository; its hosted deployment is not confirmed.
 
 For a fresh environment, read [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) before applying migrations or deploying functions. Do not blindly replay migrations against the already-migrated hosted project.
 
 ## Quality gates
 
-GitHub Actions runs TypeScript checks, unit tests, web-export smoke tests, and Edge Function typechecks. The isolated Supabase pgTAP workflow runs on database-related pull requests and on pushes to `main`.
+GitHub Actions runs TypeScript checks, unit tests, web-export smoke tests, release-configuration checks, and Edge Function typechecks. The isolated Supabase pgTAP workflow starts a fresh local Supabase environment and applies the repository migrations before running database tests. This is useful regression evidence, but it is **not** the same as rehearsing migrations 0040–0063 against a restored hosted 0039 baseline.
+
+See [Phase 4 QA findings](docs/PHASE-4-QA-FINDINGS.md) and [Phase 4 plan](docs/PHASE-4-PLAN.md) for evidence and remaining gates.
 
 ## Product principles
 

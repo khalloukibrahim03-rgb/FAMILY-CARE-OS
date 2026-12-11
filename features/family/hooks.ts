@@ -99,12 +99,21 @@ export function useInvitations(familyId: string | undefined): InvitationRow[] {
   return data ?? [];
 }
 
-export function useInvalidateFamily(): () => void {
+export function useInvalidateFamily(): () => Promise<void> {
+  const queryClient = useQueryClient();
+  return async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["myFamilies"] }),
+      queryClient.invalidateQueries({ queryKey: ["familyMembers"] }),
+      queryClient.invalidateQueries({ queryKey: ["familyInvitations"] }),
+    ]);
+  };
+}
+
+export function useInvalidateNotificationPrefs(): () => void {
   const queryClient = useQueryClient();
   return () => {
-    void queryClient.invalidateQueries({ queryKey: ["myFamilies"] });
-    void queryClient.invalidateQueries({ queryKey: ["familyMembers"] });
-    void queryClient.invalidateQueries({ queryKey: ["familyInvitations"] });
+    void queryClient.invalidateQueries({ queryKey: ["notificationPrefs"] });
   };
 }
 
@@ -116,11 +125,4 @@ export function useNotificationPrefs(familyId: string | undefined) {
     enabled: !!familyId && !!session,
     staleTime: 30_000,
   });
-}
-
-export function useInvalidateNotificationPrefs(): () => void {
-  const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: ["notificationPrefs"] });
-  };
 }

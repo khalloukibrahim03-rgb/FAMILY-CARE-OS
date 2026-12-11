@@ -1,5 +1,5 @@
 // Onboarding Step 5 (§5): invite relatives via secure invitation links.
-// Raw tokens exist only in the shared link; the DB stores SHA-256 hashes.
+// Raw tokens exist only inside the app's secure pending-invite store; the DB stores SHA-256 hashes.
 import { useState } from "react";
 import { Clipboard, Platform, Pressable, Share, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
@@ -10,7 +10,7 @@ import {
   mapFamilyError,
   revokeInvitation,
 } from "@/features/family/api";
-import { useFamilyMembers, useInvitations, useMyFamily, useInvalidateFamily } from "@/features/family/hooks";
+import { useInvitations, useMyFamily, useInvalidateFamily } from "@/features/family/hooks";
 import { inviteSchema, type InviteRole } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -26,7 +26,6 @@ const ROLES: InviteRole[] = ["admin", "parent", "member"];
 
 export default function InviteScreen() {
   const { family } = useMyFamily();
-  const members = useFamilyMembers(family?.family.id);
   const invitations = useInvitations(family?.family.id);
   const invalidateFamily = useInvalidateFamily();
 
@@ -38,13 +37,13 @@ export default function InviteScreen() {
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const isAdmin = members.some(
-    (m) => m.role === "owner" || m.role === "admin",
-  );
-
   async function submit() {
+    if (loading) return;
     setFormError(null);
-    if (!family) return;
+    if (!family) {
+      setFormError(t("common.error"));
+      return;
+    }
     const parsed = inviteSchema.safeParse({ email, role });
     if (!parsed.success) {
       setEmailError(parsed.error.issues[0]?.message ?? "auth.error.required");
@@ -59,7 +58,8 @@ export default function InviteScreen() {
         role: parsed.data.role,
       });
       setCreatedToken(token);
-      invalidateFamily();
+      setCopied(false);
+      await invalidateFamily();
     } catch (error) {
       setFormError(t(mapFamilyError(error) as Parameters<typeof t>[0]));
     } finally {
@@ -72,24 +72,32 @@ export default function InviteScreen() {
     try {
       await Share.share({ message: invitationLink(createdToken) });
     } catch {
-      // sharing cancelled — nothing to do
+      // A dismissed share sheet is not an application error.
     }
   }
 
-  function copyToken() {
+  async function copyLink() {
     if (!createdToken) return;
-    if (Platform.OS === "web") {
-      void navigator.clipboard?.writeText(createdToken).catch(() => undefined);
-    } else {
-      Clipboard.setString(createdToken);
+    const link = invitationLink(createdToken);
+    try {
+      if (Platform.OS === "web") {
+        if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+        await navigator.clipboard.writeText(link);
+      } else {
+        Clipboard.setString(link);
+      }
+      setCopied(true);
+      setFormError(null);
+    } catch {
+      setCopied(false);
+      setFormError(t("common.error"));
     }
-    setCopied(true);
   }
 
   async function revoke(id: string) {
     try {
       await revokeInvitation(id);
-      invalidateFamily();
+      await invalidateFamily();
     } catch (error) {
       setFormError(t(mapFamilyError(error) as Parameters<typeof t>[0]));
     }
@@ -107,14 +115,14 @@ export default function InviteScreen() {
         <View style={styles.createdCard}>
           <AppText variant="body" color="success" tKey="onboarding.invite.created" />
           <AppText variant="caption" color="textSecondary" selectable>
-            {createdToken}
+            {invitationLink(createdToken)}
           </AppText>
           <View style={styles.createdActions}>
             <Button title={t("onboarding.invite.share")} onPress={share} />
             <Button
               title={copied ? "✓" : t("common.copy")}
               variant="secondary"
-              onPress={copyToken}
+              onPress={copyLink}
             />
           </View>
         </View>
@@ -203,7 +211,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.l,
     padding: theme.spacing.m,
     gap: theme.spacing.s,
-    marginBottom: theme.spacing.s,
+    marginBottom: theme.spacing.m,
   },
   createdActions: {
     flexDirection: "row",
@@ -213,7 +221,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: theme.spacing.s,
-    marginVertical: theme.spacing.s,
   },
   chip: {
     borderRadius: theme.radius.pill,
@@ -235,16 +242,13 @@ const styles = StyleSheet.create({
   pendingRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.l,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    padding: theme.spacing.m,
+    gap: theme.spacing.s,
+    paddingVertical: theme.spacing.s,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
   },
   pendingInfo: {
     flex: 1,
-    gap: theme.spacing.xs,
-    marginEnd: theme.spacing.s,
+    gap: 2,
   },
 });

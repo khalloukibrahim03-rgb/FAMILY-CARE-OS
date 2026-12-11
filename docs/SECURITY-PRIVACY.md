@@ -12,7 +12,8 @@
 - Authentication is provided by Supabase Auth; session material uses platform secure storage.
 - Password recovery uses Supabase email templates and app deep links.
 - The authenticated `delete-account` Edge Function is deployed with JWT verification enabled. It validates family ownership, purges private Storage objects, finalizes eligible empty-family deletion, and deletes the Auth user last.
-- The authenticated `export-account` Edge Function is deployed with JWT verification enabled. It exports authorized user-visible structured data and media object paths. It does **not** currently package the binary image/video/audio files.
+- The authenticated `export-account` Edge Function is deployed with JWT verification enabled. It exports authorized user-visible structured data and media object paths in stable pages (with an explicit per-table safety ceiling). It does **not** currently package the binary image/video/audio files.
+- The `submit-anonymous-feedback` Edge Function is deployed with JWT verification disabled by design; it bounds and validates request bodies, consumes a service-role-only IP-hash quota, and only then inserts anonymous feedback.
 - Account deletion requires the family owner to resolve ownership/transfer requirements first. Test deletion only with a disposable account and isolated test Storage objects.
 - Real signed-in end-to-end validation of export, deletion, and two-account invitation flows remains a launch-readiness task.
 
@@ -41,7 +42,7 @@ Repository migrations `0019`–`0063` add layered protections, including:
 - Revalidation of reminder source records immediately before delivery, plus RLS JWT-helper init-plan optimization.
 - Anonymous feedback is accepted only through the service-role Edge Function after an IP-hash rate limit; direct anon/authenticated table inserts remain denied. Request bodies are capped at 24 KiB, and migration `0062` schedules deletion of stale IP hashes after 30 days.
 
-The hosted Supabase project currently records migrations through `0039` (migration `0023` is intentionally absent). Repository migrations `0040`–`0063` are newer and have not been confirmed applied to the hosted database. Do not treat the hosted database as aligned with the latest repository schema until the migrations are reviewed, tested and safely deployed.
+The hosted Supabase migration ledger currently matches all 63 checked-in migrations: `0001`–`0063` except `0023`, plus `0065`. `0023` is intentionally absent; `0064` is a pgTAP isolation test, not a migration. The database has 33 public tables and all 33 have RLS enabled. This ledger reconciliation does not replace ongoing schema-drift, backup/restore, and real-account testing.
 
 ## Automated tests
 
@@ -51,7 +52,7 @@ Passing automated tests apply to the exact commit and test environment. They do 
 
 ## Supabase findings that remain visible
 
-The live Supabase security advisor reports four authenticated-callable `SECURITY DEFINER` RPCs: `create_family`, `create_invitation`, `accept_invitation`, and `revoke_invitation`. They are intentional application entry points: the deployed definitions explicitly require `auth.uid()`, validate inputs and family-admin membership, bind invitation acceptance to the signed-in email, use a locked search path, revoke PUBLIC/anon execution, and grant authenticated execution only. The advisor warnings are therefore documented exceptions, not evidence that the functions are safe by name alone; keep the pgTAP permission/body tests and review them whenever changed.
+The live Supabase security advisor currently reports 10 authenticated-callable `SECURITY DEFINER` RPCs. They are intentional application entry points for family, invitation, task, medication, Council-reaction, and platform-admin flows. Live grant inspection confirmed that anon cannot execute these RPCs; authenticated execution is deliberate, with fixed search paths and in-function authentication, membership, or platform-admin checks. Keep their pgTAP permission/body tests and re-review each function whenever changed. Two informational RLS-without-policy findings are for the server-only `anonymous_feedback_rate_limits` and `care_reminder_jobs` tables; both intentionally have no client-role access.
 
 ## Notifications and reminders
 
@@ -91,7 +92,9 @@ We do not claim HIPAA compliance. Assess legal, contractual, and jurisdictional 
 ## Remaining security and launch work
 
 - Enable Supabase Auth leaked-password protection in the project Auth security settings; the live advisor currently reports it disabled. This is a dashboard-level Auth setting, not a SQL migration.
-- The hosted migration ledger is still at `0039`; migrations `0040`–`0063` require an isolated restore/staging rehearsal, a verified database and Storage backup, and explicit owner approval before hosted application.
+- Supabase Auth leaked-password protection is still disabled and should be enabled before public launch.
+- The hosted migration ledger matches all checked-in migrations through `0065`; do not replay them. A disposable upgrade rehearsal from the historical `0039` baseline and verified backup/restore evidence remain useful release checks, but they are not prerequisites for schema-ledger alignment.
+- Re-run Supabase security/performance advisors after database changes. The reminder queue and anonymous-feedback quota table intentionally have RLS enabled with no client policies and no anon/authenticated table privileges.
 - Re-run the Supabase security/performance advisors after the migration batch. The reminder queue intentionally has RLS enabled with no client policies and no anon/authenticated table privileges; it is service-role-only.
 - Verify deep-link/session handling and memory-media playback on real devices; complete real-account export/deletion and two-family isolation tests.
 - Review Supabase Advisor findings after each database change. Never commit `.env`, a service-role key, or a database password.

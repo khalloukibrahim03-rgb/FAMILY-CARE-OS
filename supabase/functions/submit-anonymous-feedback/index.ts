@@ -79,6 +79,8 @@ Deno.serve(async (req: Request) => {
 
   try {
     const ipHash = await hashClientIp(req, serviceRoleKey);
+    // This public PostgREST bridge delegates to app.consume... and is executable
+    // only by service_role; the underlying implementation remains private.
     const { error: limitError } = await admin.rpc("consume_anonymous_feedback_rate_limit", {
       p_ip_hash: ipHash,
     });

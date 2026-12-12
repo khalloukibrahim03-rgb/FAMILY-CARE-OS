@@ -23,6 +23,7 @@ import {
 import { useInvalidateFamilySpace } from "@/features/memories/hooks";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
@@ -37,6 +38,7 @@ type SelectedMemoryMedia = {
 };
 
 export default function NewMemoryScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { session } = useSession();
   const { family } = useMyFamily();
@@ -190,7 +192,7 @@ export default function NewMemoryScreen() {
           {media ? (
             <View style={styles.selectedMedia}>
               {media.mediaType === "photo" ? (
-                <Image source={{ uri: media.uri }} resizeMode="cover" style={styles.preview} />
+                <Image source={{ uri: media.uri }} resizeMode="cover" style={[styles.preview, { backgroundColor: colors.surfaceMuted }]} />
               ) : (
                 <AppText color="textSecondary" tKey={
                   media.mediaType === "video" ? "memories.videoSelected" : "memories.audioSelected"

@@ -408,7 +408,6 @@ export const arStrings: Partial<Dictionary> = {
   "nav.council": "مجلس العائلة",
   "nav.family": "العائلة",
   "nav.tasks": "المهام",
-  "nav.memories": "الذكريات",
   "nav.more": "المزيد",
   "more.section.care": "الرعاية",
   "more.section.family": "العائلة",

@@ -28,6 +28,15 @@ const hiddenScreens = [
   "memories-new",
 ] as const;
 
+const hideTabBarScreens = new Set([
+  "tasks/new",
+  "council/new-post",
+  "appointments-new",
+  "calendar-new",
+  "medications-new",
+  "memories-new",
+]);
+
 export default function ProtectedLayout() {
   const { session, initialized } = useSession();
   const { family, isPending, isError, refetch } = useMyFamily();
@@ -83,7 +92,7 @@ export default function ProtectedLayout() {
       <Tabs.Screen name="memories" options={{ title: t("nav.memories"), tabBarLabel: t("nav.memories") }} />
       <Tabs.Screen name="more" options={{ title: t("nav.more"), tabBarLabel: t("nav.more") }} />
       {hiddenScreens.map((name) => (
-        <Tabs.Screen key={name} name={name as never} options={{ href: null }} />
+        <Tabs.Screen key={name} name={name as never} options={{ href: null, tabBarStyle: hideTabBarScreens.has(name) ? { display: "none" } : undefined }} />
       ))}
     </Tabs>
   );

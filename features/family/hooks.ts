@@ -88,15 +88,19 @@ export function useFamilyMembers(familyId: string | undefined): FamilyMemberRow[
   return query.data ?? [];
 }
 
-export function useInvitations(familyId: string | undefined): InvitationRow[] {
+export function useInvitationsQuery(familyId: string | undefined) {
   const { session } = useSession();
-  const { data } = useQuery<InvitationRow[]>({
+  return useQuery<InvitationRow[]>({
     queryKey: ["familyInvitations", familyId],
     queryFn: () => fetchInvitations(familyId as string),
     enabled: !!familyId && !!session,
     staleTime: 15_000,
   });
-  return data ?? [];
+}
+
+export function useInvitations(familyId: string | undefined): InvitationRow[] {
+  const query = useInvitationsQuery(familyId);
+  return query.data ?? [];
 }
 
 export function useInvalidateFamily(): () => void {

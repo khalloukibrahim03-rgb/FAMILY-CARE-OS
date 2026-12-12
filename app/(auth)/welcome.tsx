@@ -23,6 +23,7 @@ export default function WelcomeScreen() {
         <AppText variant="caption" color="forest">
           {t("app.name")}
         </AppText>
+        <AppText variant="caption" color="textSecondary" tKey="app.tagline" />
         <AppText variant="display" tKey="onboarding.welcome.title" />
         <AppText variant="body" color="textSecondary" tKey="onboarding.welcome.subtitle" />
       </View>

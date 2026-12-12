@@ -244,6 +244,7 @@ export const en = {
   "roles.memberDescription": "Joins the feed and helps with care.",
   "family.membersEmpty": "No family members are available yet.",
   "family.membersSubtitle": "The people connected to your family space.",
+  "family.inviteMembers": "Invite family members",
 
   "nav.council": "Family Council",
 

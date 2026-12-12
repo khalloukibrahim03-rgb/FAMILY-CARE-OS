@@ -1,6 +1,6 @@
 // Family invitation management: create, share, copy, and revoke invitations.
 import { useState } from "react";
-import { Clipboard, Platform, ScrollView, Share, StyleSheet, View } from "react-native";
+import { Clipboard, Platform, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import {

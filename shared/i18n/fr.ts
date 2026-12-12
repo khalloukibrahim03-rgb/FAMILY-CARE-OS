@@ -404,6 +404,7 @@ export const frStrings: Partial<Dictionary> = {
   "roles.memberDescription": "Participe au fil familial et contribue aux soins.",
   "family.membersEmpty": "Aucun membre de la famille à afficher pour le moment.",
   "family.membersSubtitle": "Les personnes liées à votre espace familial.",
+  "family.inviteMembers": "Inviter des membres de la famille",
   "nav.council": "Conseil familial",
   "nav.family": "Famille",
   "nav.tasks": "Tâches",

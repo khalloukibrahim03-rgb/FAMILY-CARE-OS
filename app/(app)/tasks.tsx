@@ -17,6 +17,7 @@ import { useInvalidateTasks, useTasksQuery } from "@/features/tasks/hooks";
 import type { TaskPriority } from "@/features/tasks/schemas";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -40,6 +41,7 @@ function dueLabel(task: TaskRow, today: string): { text: string; overdue: boolea
 }
 
 export default function TasksScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { session } = useSession();
   const { family } = useMyFamily();
@@ -104,7 +106,7 @@ export default function TasksScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: filter === f }}
               onPress={() => setFilter(f)}
-              style={[styles.filterChip, filter === f ? styles.filterChipActive : null]}
+              style={[styles.filterChip, filter === f ? styles.filterChipActive : null, { backgroundColor: filter === f ? colors.sageSoft : colors.surface, borderColor: filter === f ? colors.primary : colors.border }]}
             >
               <AppText variant="bodyStrong" color={filter === f ? "forest" : "textSecondary"}>
                 {t(`tasks.filter.${f}`)}
@@ -125,7 +127,7 @@ export default function TasksScreen() {
             <Skeleton height={96} radius={theme.radius.l} />
           </>
         ) : tasksQuery.isError ? (
-          <View style={styles.empty}>
+          <View style={[styles.empty, { backgroundColor: colors.surface }]}>
             <AppText variant="body" color="danger" tKey="tasks.loadError" />
             <Button
               title={t("tasks.retry")}
@@ -134,7 +136,7 @@ export default function TasksScreen() {
             />
           </View>
         ) : visible.length === 0 ? (
-          <View style={styles.empty}>
+          <View style={[styles.empty, { backgroundColor: colors.surface }]}>
             <AppText variant="body" color="textSecondary" tKey={`tasks.empty.${filter}`} />
           </View>
         ) : (
@@ -184,7 +186,7 @@ function TaskCard({
   );
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.cardTop}>
         <View style={[styles.priorityDot, { backgroundColor: priorityColor[task.priority] }]} />
         <View style={styles.titleBlock}>

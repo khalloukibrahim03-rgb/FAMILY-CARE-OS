@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { router } from "expo-router";
 
 import { mapFamilyError, createFamily } from "@/features/family/api";
-import { useInvalidateFamily } from "@/features/family/hooks";
+import { useInvalidateFamily, useMyFamily } from "@/features/family/hooks";
 import {
   FAMILY_TIMEZONES,
   familyNameSchema,
@@ -30,8 +30,10 @@ export default function CreateFamilyScreen() {
   const [formError, setFormError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const invalidateFamily = useInvalidateFamily();
+  const { refetch: refetchFamilies, setActiveFamily } = useMyFamily();
 
   async function submit() {
+    if (loading) return;
     setFormError(null);
     const parsedName = familyNameSchema.safeParse(name);
     if (!parsedName.success) {
@@ -46,8 +48,14 @@ export default function CreateFamilyScreen() {
     setNameError(null);
     setLoading(true);
     try {
-      await createFamily({ name: parsedName.data, timezone: parsedTz.data });
-      invalidateFamily();
+      const familyId = await createFamily({ name: parsedName.data, timezone: parsedTz.data });
+      await invalidateFamily();
+      const refreshed = await refetchFamilies();
+      if (refreshed.error) throw refreshed.error;
+      if (!refreshed.data?.some((item) => item.family.id === familyId)) {
+        throw new Error("Created family is not visible in the membership list");
+      }
+      await setActiveFamily(familyId);
       router.replace("/onboarding/invite");
     } catch (error) {
       setFormError(t(mapFamilyError(error) as Parameters<typeof t>[0]));

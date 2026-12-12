@@ -64,16 +64,17 @@ describe("family API workflows", () => {
   });
 
   it("creates and accepts invitations through their scoped RPCs", async () => {
+    const token = "a".repeat(64);
     rpcMock
-      .mockResolvedValueOnce({ data: "raw-invite-token", error: null })
+      .mockResolvedValueOnce({ data: token, error: null })
       .mockResolvedValueOnce({ data: "family-joined", error: null });
 
     await expect(createInvitation({
       familyId: "family-1",
       email: "member@example.com",
       role: "member",
-    })).resolves.toBe("raw-invite-token");
-    await expect(acceptInvitation("a".repeat(64))).resolves.toBe("family-joined");
+    })).resolves.toBe(token);
+    await expect(acceptInvitation(token)).resolves.toBe("family-joined");
 
     expect(rpcMock).toHaveBeenNthCalledWith(1, "create_invitation", {
       p_family_id: "family-1",
@@ -81,8 +82,17 @@ describe("family API workflows", () => {
       p_role: "member",
     });
     expect(rpcMock).toHaveBeenNthCalledWith(2, "accept_invitation", {
-      p_token: "a".repeat(64),
+      p_token: token,
     });
+  });
+
+  it("rejects an invalid token returned by the invitation RPC", async () => {
+    rpcMock.mockResolvedValueOnce({ data: "not-a-token", error: null });
+    await expect(createInvitation({
+      familyId: "family-1",
+      email: "member@example.com",
+      role: "member",
+    })).rejects.toThrow("Invitation service returned an invalid token");
   });
 
   it("returns only pending invitations and validates returned roles", async () => {

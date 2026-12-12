@@ -2,6 +2,7 @@
 // client directly. Authorization is enforced server-side (RPCs + RLS).
 import { supabase } from "@/services/supabase/client";
 import type { Json } from "@/services/supabase/database.types";
+export { invitationLink } from "./invitationLinks";
 import { normalizeMemberPermissions, notificationPrefsSchema, type MemberPermissions, type NotificationPrefs } from "./schemas";
 
 export type FamilyRole = "owner" | "admin" | "parent" | "member";
@@ -71,6 +72,9 @@ export async function createFamily(input: {
     p_timezone: input.timezone,
   });
   if (error) throw error;
+  if (typeof data !== "string" || data.length === 0) {
+    throw new Error("Family creation did not return a family id");
+  }
   return data;
 }
 
@@ -85,6 +89,9 @@ export async function createInvitation(input: {
     p_role: input.role,
   });
   if (error) throw error;
+  if (typeof data !== "string" || !/^[a-f0-9]{64}$/.test(data)) {
+    throw new Error("Invitation service returned an invalid token");
+  }
   return data;
 }
 
@@ -188,10 +195,6 @@ export async function upsertNotificationPrefs(input: {
     prefs: input.prefs as unknown as NonNullable<Json>,
   });
   if (error) throw error;
-}
-
-export function invitationLink(token: string): string {
-  return `familycareos://invite?token=${token}`;
 }
 
 // Map server-side RPC errors to i18n keys (never leak raw messages).

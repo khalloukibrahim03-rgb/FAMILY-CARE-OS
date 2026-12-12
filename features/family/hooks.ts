@@ -1,6 +1,6 @@
 // Family feature hooks (server state via TanStack Query).
 import { useEffect, useMemo } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryObserverResult } from "@tanstack/react-query";
 
 import {
   fetchInvitations,
@@ -21,12 +21,12 @@ export function useMyFamily(): {
   families: MyFamily[];
   isPending: boolean;
   isError: boolean;
-  refetch: () => Promise<unknown>;
-  setActiveFamily: (familyId: string) => void;
+  refetch: () => Promise<QueryObserverResult<MyFamily[], Error>>;
+  setActiveFamily: (familyId: string) => Promise<void>;
 } {
   const { session } = useSession();
   const userId = session?.user.id;
-  const query = useQuery<MyFamily[]>({
+  const query = useQuery<MyFamily[], Error>({
     queryKey: ["myFamilies", userId],
     queryFn: fetchMyFamilies,
     enabled: !!session,
@@ -65,10 +65,10 @@ export function useMyFamily(): {
     isPending: query.isPending || !hydrated,
     isError: query.isError,
     refetch: query.refetch,
-    setActiveFamily: (familyId) => {
+    setActiveFamily: async (familyId) => {
       // The id can come from a just-accepted invitation before the membership
       // query has refreshed; the next query result validates the selection.
-      if (userId) void select(userId, familyId);
+      if (userId) await select(userId, familyId);
     },
   };
 }
@@ -103,12 +103,14 @@ export function useInvitations(familyId: string | undefined): InvitationRow[] {
   return query.data ?? [];
 }
 
-export function useInvalidateFamily(): () => void {
+export function useInvalidateFamily(): () => Promise<void> {
   const queryClient = useQueryClient();
-  return () => {
-    void queryClient.invalidateQueries({ queryKey: ["myFamilies"] });
-    void queryClient.invalidateQueries({ queryKey: ["familyMembers"] });
-    void queryClient.invalidateQueries({ queryKey: ["familyInvitations"] });
+  return async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["myFamilies"] }),
+      queryClient.invalidateQueries({ queryKey: ["familyMembers"] }),
+      queryClient.invalidateQueries({ queryKey: ["familyInvitations"] }),
+    ]);
   };
 }
 

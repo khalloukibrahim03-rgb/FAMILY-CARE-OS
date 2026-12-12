@@ -40,9 +40,7 @@ export default function InviteScreen() {
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const isAdmin = members.some(
-    (m) => m.role === "owner" || m.role === "admin",
-  );
+  const isAdmin = family?.role === "owner" || family?.role === "admin";
 
   async function submit() {
     setFormError(null);
@@ -103,6 +101,7 @@ export default function InviteScreen() {
       <View style={styles.header}>
         <AppText variant="display" tKey="onboarding.invite.title" />
         <AppText variant="body" color="textSecondary" tKey="onboarding.invite.subtitle" />
+        {!isAdmin ? <AppText color="danger" tKey="family.error.adminRequired" /> : null}
       </View>
 
       {createdToken ? (
@@ -124,6 +123,7 @@ export default function InviteScreen() {
 
       <Input
         label={t("onboarding.invite.emailLabel")}
+        disabled={!isAdmin}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
@@ -139,6 +139,7 @@ export default function InviteScreen() {
             key={r}
             accessibilityRole="radio"
             accessibilityState={{ selected: r === role }}
+            disabled={!isAdmin}
             onPress={() => setRole(r)}
             style={[styles.chip, r === role ? styles.chipActive : null, { backgroundColor: colors.surface, borderColor: r === role ? colors.primary : colors.border }]}
           >
@@ -158,7 +159,7 @@ export default function InviteScreen() {
         </AppText>
       ) : null}
 
-      <Button title={t("onboarding.invite.send")} onPress={submit} loading={loading} />
+      <Button title={t("onboarding.invite.send")} onPress={submit} loading={loading} disabled={!isAdmin || loading} />
 
       <View style={styles.pendingBlock}>
         <AppText variant="heading" tKey="onboarding.invite.pending" />
@@ -179,6 +180,7 @@ export default function InviteScreen() {
                 title={t("onboarding.invite.revoke")}
                 variant="danger"
                 size="md"
+                disabled={!isAdmin}
                 onPress={() => void revoke(inv.id)}
               />
             </View>

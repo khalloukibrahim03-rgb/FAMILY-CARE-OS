@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View } from "react-native";
 import { useMyFamily, useFamilyMembersQuery } from "@/features/family/hooks";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -11,6 +12,7 @@ import { AppText } from "@/shared/ui/Text";
 
 export default function FamilyScreen() {
   const { family, isPending: familyPending, isError: familyError, refetch } = useMyFamily();
+  const { colors } = useAppTheme();
   const membersQuery = useFamilyMembersQuery(family?.family.id);
   const members = useMemo(() => membersQuery.data ?? [], [membersQuery.data]);
 
@@ -40,8 +42,8 @@ export default function FamilyScreen() {
           )
         }
         renderItem={({ item }) => (
-          <View style={styles.member}>
-            <View style={styles.avatar}><AppText variant="heading" color="forest">{(item.display_name || item.profile?.full_name || "?").slice(0, 1).toUpperCase()}</AppText></View>
+          <View style={[styles.member, { borderBottomColor: colors.border }]}>
+            <View style={[styles.avatar, { backgroundColor: colors.sageSoft }]}><AppText variant="heading" color="forest">{(item.display_name || item.profile?.full_name || "?").slice(0, 1).toUpperCase()}</AppText></View>
             <View style={styles.memberInfo}>
               <AppText variant="bodyStrong">{item.display_name || item.profile?.full_name || item.profile?.email || t("common.loading")}</AppText>
               <AppText variant="caption" color="textSecondary">{item.role}</AppText>

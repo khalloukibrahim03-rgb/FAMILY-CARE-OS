@@ -273,13 +273,13 @@ function MediaBlock({ media }: { media: FeedMedia[] }) {
 }
 
 function AudioBubble({
-  const { colors } = useAppTheme();
   uri,
   durationSeconds,
 }: {
   uri: string;
   durationSeconds: number | null;
 }) {
+  const { colors } = useAppTheme();
   const player = useAudioPlayer(uri);
   const [playing, setPlaying] = useState(false);
 

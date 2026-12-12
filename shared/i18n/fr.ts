@@ -2,7 +2,7 @@
 import type { Dictionary } from "./en";
 
 export const frStrings: Partial<Dictionary> = {
-  "app.name": "FAMILY CARE OS",
+  "app.name": "FamilyCare",
   "app.tagline": "Ensemble • En meilleure santé • Plus heureux",
   "onboarding.stepProgress": "Étape {step} sur {total}",
   "settings.familySwitcherTitle": "Vos familles",

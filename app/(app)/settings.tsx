@@ -221,11 +221,23 @@ export default function SettingsScreen() {
             <>
               <View style={styles.preferenceRow}>
                 <AppText variant="body" tKey="onboarding.notifications.push" />
-                <Switch value={prefs.push} onValueChange={(push) => setPrefs((current) => ({ ...current, push }))} accessibilityLabel={t("onboarding.notifications.push")} />
+                <Switch
+                  value={prefs.push}
+                  onValueChange={(push) => setPrefs((current) => ({ ...current, push }))}
+                  trackColor={{ false: colors.border, true: colors.primary }}
+                  thumbColor={colors.surface}
+                  accessibilityLabel={t("onboarding.notifications.push")}
+                />
               </View>
               <View style={styles.preferenceRow}>
                 <AppText variant="body" tKey="onboarding.notifications.email" />
-                <Switch value={prefs.email} onValueChange={(email) => setPrefs((current) => ({ ...current, email }))} accessibilityLabel={t("onboarding.notifications.email")} />
+                <Switch
+                  value={prefs.email}
+                  onValueChange={(email) => setPrefs((current) => ({ ...current, email }))}
+                  trackColor={{ false: colors.border, true: colors.primary }}
+                  thumbColor={colors.surface}
+                  accessibilityLabel={t("onboarding.notifications.email")}
+                />
               </View>
               <View style={styles.preferenceTimes}>
                 <View style={styles.preferenceTimeField}>

@@ -36,6 +36,9 @@ Important correction: repository file `supabase/tests/0064_two_family_cross_writ
 
 The repository currently contains migration 0065 and its pgTAP test, but the recursive `main` tree does not contain a 0066 migration file or a corresponding 0066 test. Direct fetch of the conventional 0066 filename also failed. The live 0066 migration is therefore an actual source-of-truth gap: recover its original SQL from the deployment/commit history or reconstruct and review the exact behavior from the live schema before creating a forward-only source artifact. Do not reapply a guessed migration to production. The live `family_posts` policies currently include an author-select branch (`author_id = auth.uid()`) alongside `app.can_view_post(id)`.
 
+### Migration ledger version-format warning
+The hosted migration API returns full timestamp versions (for example, `20261207094825`) with labels such as `0001_init`, while the checked-in filenames begin with four-digit prefixes (for example, `0001_init.sql`). This is a potential local/remote version-ID mismatch, even though the human-readable migration labels line up. Before any future `supabase db push`, run and inspect `supabase migration list` in a controlled environment and reconcile the exact version IDs. Do not assume matching labels mean the CLI will recognize the hosted versions as already applied. A blind push could attempt to replay the baseline schema.
+
 ## Database security observations
 - All 32 tables found in the exposed `public` schema have RLS enabled.
 - Three Edge Functions are deployed and ACTIVE on the primary project: `delete-account` (JWT required), `export-account` (JWT required), and `submit-anonymous-feedback` (JWT not required by design).

@@ -163,6 +163,7 @@ export default function TasksScreen() {
 }
 
 function TaskCard({
+  const { colors } = useAppTheme();
   task,
   today,
   busy,

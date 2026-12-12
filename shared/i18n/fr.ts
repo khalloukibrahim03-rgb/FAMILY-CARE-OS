@@ -403,7 +403,6 @@ export const frStrings: Partial<Dictionary> = {
   "roles.parentDescription": "La personne âgée dont cette famille prend soin.",
   "roles.memberDescription": "Participe au fil familial et contribue aux soins.",
   "nav.council": "Conseil familial",
-  "nav.tasks": "Tâches",
   "nav.family": "Famille",
   "nav.tasks": "Tâches",
   "nav.memories": "Souvenirs",

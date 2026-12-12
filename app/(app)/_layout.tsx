@@ -13,6 +13,7 @@ import { AppText } from "@/shared/ui/Text";
 // appear in the persistent bottom navigation.
 const hiddenScreens = [
   "parent",
+  "invitations",
   "council",
   "council/new-post",
   "calendar",

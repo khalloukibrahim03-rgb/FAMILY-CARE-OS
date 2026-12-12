@@ -7,11 +7,13 @@ import { useMyFamily } from "@/features/family/hooks";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
 export default function OnboardingLayout() {
+  const { colors } = useAppTheme();
   const { session, initialized } = useSession();
   const { family, isPending, isError, refetch } = useMyFamily();
   const pendingInviteToken = usePendingInvite((state) => state.token);
@@ -42,7 +44,7 @@ export default function OnboardingLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
+        contentStyle: { backgroundColor: colors.background },
       }}
     />
   );

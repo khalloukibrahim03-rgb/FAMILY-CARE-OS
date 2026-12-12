@@ -117,7 +117,16 @@ try {
     "Export signed media URL does not have a valid one-hour expiry");
   assert(!mediaFiles.some((file) => file.path === otherTenantMediaPath),
     "Export leaked a signed media reference from an unrelated family");
-  const mediaResponse = await fetch(callerMedia.signed_url);
+  // The local Edge Runtime advertises its internal Kong hostname in signed
+  // URLs. Rewrite only the origin for this host-side test; keep the signed path
+  // and token untouched so the actual Storage authorization is still tested.
+  const signedMediaUrl = new URL(callerMedia.signed_url);
+  if (signedMediaUrl.hostname === "kong") {
+    const localApiUrl = new URL(url);
+    signedMediaUrl.protocol = localApiUrl.protocol;
+    signedMediaUrl.host = localApiUrl.host;
+  }
+  const mediaResponse = await fetch(signedMediaUrl);
   assert(mediaResponse.ok, `Signed media URL returned HTTP ${mediaResponse.status}`);
   console.log("PASS: account export is tenant-scoped and returns usable caller-scoped signed media links");
 

@@ -2,7 +2,6 @@
 import { Redirect, Stack, usePathname } from "expo-router";
 
 import { useSession } from "@/features/auth/hooks";
-import { theme } from "@/shared/theme";
 import { useAppTheme } from "@/shared/useAppTheme";
 
 // Welcome is the product entry screen (§4 step 1).

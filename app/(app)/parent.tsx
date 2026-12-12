@@ -25,6 +25,7 @@ import {
 } from "@/features/council/schemas";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
@@ -32,12 +33,6 @@ import { AppText } from "@/shared/ui/Text";
 import { clockTime, relativeTime } from "@/shared/utils/time";
 
 type BigVariant = "forest" | "sage" | "beige";
-
-const bigColors: Record<BigVariant, { bg: string; fg: string; sub: string }> = {
-  forest: { bg: theme.colors.forest, fg: theme.colors.white, sub: theme.colors.sageSoft },
-  sage: { bg: theme.colors.sageSoft, fg: theme.colors.forest, sub: theme.colors.textSecondary },
-  beige: { bg: theme.colors.beige, fg: theme.colors.forest, sub: theme.colors.textSecondary },
-};
 
 function BigAction({
   label,
@@ -54,7 +49,12 @@ function BigAction({
   disabled?: boolean;
   loading?: boolean;
 }) {
-  const colors = bigColors[variant];
+  const { colors: appColors } = useAppTheme();
+  const colors = variant === "forest"
+    ? { bg: appColors.forest, fg: appColors.white, sub: appColors.sageSoft }
+    : variant === "sage"
+      ? { bg: appColors.sageSoft, fg: appColors.forest, sub: appColors.textSecondary }
+      : { bg: appColors.beige, fg: appColors.forest, sub: appColors.textSecondary };
   return (
     <Pressable
       accessibilityRole="button"
@@ -88,6 +88,7 @@ function BigAction({
 
 export default function ParentHomeScreen() {
   const router = useRouter();
+  const { colors } = useAppTheme();
   const { family } = useMyFamily();
   const { session } = useSession();
   const familyId = family?.family.id;
@@ -180,7 +181,7 @@ export default function ParentHomeScreen() {
         <AppText variant="display" tKey="parent.title" />
 
         {message ? (
-          <View style={styles.banner}>
+          <View style={[styles.banner, { backgroundColor: colors.sageSoft }]}>
             <AppText variant="body" color="success">
               {message}
             </AppText>
@@ -241,7 +242,7 @@ export default function ParentHomeScreen() {
         />
 
         {panelOpen ? (
-          <View style={styles.panel}>
+          <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <AppText variant="heading" tKey="parent.needWhat" />
             <View style={styles.chipRow}>
               {CARE_REQUEST_TYPES.map((type) => (
@@ -252,7 +253,8 @@ export default function ParentHomeScreen() {
                   onPress={() => setRequestType(type)}
                   style={[
                     styles.chip,
-                    requestType === type ? styles.chipActive : null,
+                    { backgroundColor: colors.background, borderColor: colors.border },
+                    requestType === type ? [styles.chipActive, { borderColor: colors.primary, backgroundColor: colors.sageSoft }] : null,
                   ]}
                 >
                   <AppText
@@ -298,7 +300,7 @@ export default function ParentHomeScreen() {
             <AppText variant="body" color="textSecondary" tKey="parent.requestsEmpty" />
           ) : null}
           {myRequests.map((r) => (
-            <View key={r.id} style={styles.requestRow}>
+            <View key={r.id} style={[styles.requestRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={styles.requestInfo}>
                 <AppText variant="bodyStrong">{t(`care.type.${r.requestType}`)}</AppText>
                 {r.details ? (
@@ -342,7 +344,7 @@ export default function ParentHomeScreen() {
           onPress={() => router.push("/council")}
         />
 
-        <View style={styles.reassurance}>
+        <View style={[styles.reassurance, { backgroundColor: colors.beige }]}>
           <AppText variant="body" color="textSecondary" tKey="parent.reassurance" />
         </View>
       </ScrollView>

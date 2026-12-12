@@ -140,7 +140,7 @@ export default function InvitationsScreen() {
             <AppText variant="caption" selectable>{invitationLink(createdToken)}</AppText>
             <View style={styles.actions}>
               <Button title={t("onboarding.invite.share")} onPress={() => void share()} />
-              <Button title={copied ? t("common.copied") : t("common.copy")} variant="secondary" onPress={() => void copyLink()} />
+              <Button title={copied ? "✓" : t("common.copy")} variant="secondary" onPress={() => void copyLink()} />
             </View>
           </View>
         ) : null}

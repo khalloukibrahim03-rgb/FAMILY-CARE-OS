@@ -27,12 +27,6 @@ import { todayInTimeZone } from "@/shared/utils/timezone";
 
 type Filter = "mine" | "open" | "done";
 
-const priorityColor: Record<TaskPriority, string> = {
-  low: theme.colors.sage,
-  medium: theme.colors.warning,
-  high: theme.colors.danger,
-};
-
 function dueLabel(task: TaskRow, today: string): { text: string; overdue: boolean } | null {
   if (!task.dueDate) return null;
   if (task.dueDate < today) return { text: `${t("tasks.overdue")} · ${formatDate(task.dueDate)}`, overdue: true };
@@ -180,6 +174,11 @@ function TaskCard({
   onCancel: () => void;
 }) {
   const { colors } = useAppTheme();
+  const priorityColor: Record<TaskPriority, string> = {
+    low: colors.sage,
+    medium: colors.warning,
+    high: colors.danger,
+  };
   const due = dueLabel(task, today);
   const unassigned = task.status !== "done" && task.assignments.length === 0;
   const myPendingAssignment = task.assignments.find(

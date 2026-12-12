@@ -25,7 +25,7 @@ Use `w` for web. Android/iOS development requires an emulator/device and an Expo
 
 The current development baseline is linked to project ref `nazpagmkoayxpuiqdsov`.
 
-The hosted migration ledger contains 63 checked-in migrations through `0065`: migrations `0001`–`0063` except `0023`, plus `0065`. Migration number `0064` is a pgTAP isolation test file, not a migration. The live ledger matches the checked-in migration set; do not replay these migrations. The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled. `submit-anonymous-feedback` is deployed with JWT verification disabled and enforces its own request validation and rate limit.
+The hosted ledger currently reports migrations through `0066`, including `0063`, `0065`, and `0066`. `0064` is a pgTAP isolation test file, not a schema migration. The current `main` tree contains the 0065 migration source but does not contain the live 0066 migration source; its SQL must be recovered and reconciled before future schema pushes. Also, hosted migration versions are full timestamps while checked-in migration filenames use four-digit prefixes. Matching labels do not prove that Supabase CLI will recognize the remote versions as already applied. **Do not run `supabase db push` against the hosted project until the exact version mapping and missing 0066 source are reconciled.** The `delete-account` and `export-account` Edge Functions are deployed with JWT verification enabled. `submit-anonymous-feedback` is deployed with JWT verification disabled and enforces its own request validation and rate limit.
 
 **Do not run a fresh migration replay against this hosted project.** For future schema work:
 

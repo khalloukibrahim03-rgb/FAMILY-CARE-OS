@@ -4,7 +4,7 @@ Postgres (Supabase). Everything is applied through versioned SQL migrations in `
 
 ## Hosted baseline
 
-The connected project `nazpagmkoayxpuiqdsov` records 63 checked-in migrations: `0001`–`0063` except `0023`, plus `0065`. Migration `0023` is intentionally absent. `supabase/tests/0064_two_family_cross_write_isolation.test.sql` is a pgTAP test, not a migration. The hosted migration ledger matches the repository migration set. Deployed Edge Functions: `delete-account` and `export-account` (JWT verification enabled), and `submit-anonymous-feedback` (JWT verification disabled; server-side request validation and rate limiting).
+The connected project `nazpagmkoayxpuiqdsov` records live migrations through `0066`. `supabase/tests/0064_two_family_cross_write_isolation.test.sql` is a pgTAP test, not a migration. The checked-in `main` tree contains 0065 but is missing the source for live migration 0066 (`family_posts_author_select_returning`). The hosted ledger uses timestamp version IDs while repository filenames use four-digit prefixes; this mapping is not yet reconciled. **Do not run `supabase db push` against the hosted project until both discrepancies are resolved.** Deployed Edge Functions: `delete-account` and `export-account` (JWT verification enabled), and `submit-anonymous-feedback` (JWT verification disabled; server-side request validation and rate limiting).
 
 ## Schema map (by migration)
 
@@ -73,6 +73,7 @@ The connected project `nazpagmkoayxpuiqdsov` records 63 checked-in migrations: `
 | `0062_anonymous_feedback_rate_limit_retention.sql` | remove stale anonymous IP hashes after 30 days |
 | `0063_medication_dose_idempotency.sql` | prevent duplicate scheduled-dose confirmations |
 | `0065_public_anonymous_feedback_rate_limit_rpc.sql` | expose a service-role-only PostgREST bridge for anonymous-feedback rate limiting |
+| `0066` (live only; source missing from current main) | `family_posts_author_select_returning`; current live policy lets authors select their own post rows as well as rows visible through `app.can_view_post` |
 
 `0064` is the two-family cross-write isolation pgTAP test, not a schema migration.
 

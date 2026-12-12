@@ -123,7 +123,7 @@ export default function InviteScreen() {
 
       <Input
         label={t("onboarding.invite.emailLabel")}
-        disabled={!isAdmin}
+        editable={isAdmin}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"

@@ -8,6 +8,7 @@ import { saveBugReportAdminNote, saveFeatureRequestAdminNote, setBugReportStatus
 import type { Enums } from "@/services/supabase/database.types";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
@@ -29,6 +30,7 @@ function dateLabel(value: string): string {
 }
 
 export default function AdminScreen() {
+  const { colors } = useAppTheme();
   const { session, initialized } = useSession();
   const overview = useAdminOverview(!!session);
   const refresh = useRefreshAdminOverview();
@@ -139,7 +141,7 @@ export default function AdminScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: tab === value }}
               onPress={() => setTab(value)}
-              style={[styles.tab, tab === value && styles.tabActive]}
+              style={[styles.tab, tab === value && styles.tabActive, { backgroundColor: tab === value ? colors.sageSoft : colors.surface, borderColor: tab === value ? colors.primary : colors.border }]}
             >
               <AppText variant="bodyStrong" color={tab === value ? "forest" : "textSecondary"}>
                 {t(`admin.tab.${value}` as StringKey)}
@@ -152,7 +154,7 @@ export default function AdminScreen() {
 
         {tab === "feedback" ? (
           data.feedback.length ? data.feedback.map((item) => (
-            <View key={item.id} style={styles.card}>
+            <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText variant="caption" color="textSecondary">{dateLabel(item.created_at)}</AppText>
               <AppText>{item.message}</AppText>
               <AppText variant="caption" color="textSecondary">
@@ -166,7 +168,7 @@ export default function AdminScreen() {
           data.featureRequests.length ? data.featureRequests.map((item) => {
             const next = featureNextStatus[item.status as Enums<"feedback_status">];
             return (
-              <View key={item.id} style={styles.card}>
+              <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <AppText variant="caption" color="textSecondary">{dateLabel(item.created_at)}</AppText>
                 <AppText variant="heading">{item.title}</AppText>
                 <AppText>{item.description}</AppText>
@@ -216,7 +218,7 @@ export default function AdminScreen() {
 
         {tab === "bugs" ? (
           data.bugReports.length ? data.bugReports.map((item) => (
-            <View key={item.id} style={styles.card}>
+            <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText variant="caption" color="textSecondary">{dateLabel(item.created_at)}</AppText>
               <AppText variant="heading">{item.title}</AppText>
               <AppText>{item.description}</AppText>
@@ -255,7 +257,7 @@ export default function AdminScreen() {
 
         {tab === "ratings" ? (
           data.ratings.length ? data.ratings.map((item) => (
-            <View key={item.id} style={styles.card}>
+            <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText variant="heading">{item.rating} / 5</AppText>
               {item.comment ? <AppText>{item.comment}</AppText> : <AppText color="textSecondary" tKey="admin.noComment" />}
               <AppText variant="caption" color="textSecondary">{dateLabel(item.created_at)}</AppText>
@@ -270,8 +272,9 @@ export default function AdminScreen() {
 }
 
 function Metric({ label, value }: { label: StringKey; value: number }) {
+  const { colors } = useAppTheme();
   return (
-    <View style={styles.metric}>
+    <View style={[styles.metric, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <AppText variant="heading">{value}</AppText>
       <AppText variant="caption" color="textSecondary" tKey={label} />
     </View>
@@ -279,8 +282,9 @@ function Metric({ label, value }: { label: StringKey; value: number }) {
 }
 
 function EmptyState() {
+  const { colors } = useAppTheme();
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <AppText color="textSecondary" tKey="admin.empty" />
     </View>
   );

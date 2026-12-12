@@ -3,7 +3,7 @@
 import type { Dictionary } from "./en";
 
 export const arStrings: Partial<Dictionary> = {
-  "app.name": "FAMILY CARE OS",
+  "app.name": "FamilyCare",
   "app.tagline": "معاً • بصحة أفضل • بسعادة أكبر",
   "onboarding.stepProgress": "الخطوة {step} من {total}",
   "settings.familySwitcherTitle": "عائلاتك",

@@ -3,6 +3,7 @@
 
 export const en = {
   "app.name": "FAMILY CARE OS",
+  "app.tagline": "Together • Healthier • Happier",
   "app.tagline": "Closer Families. Better Care. Stronger Connections.",
 
   "common.continue": "Continue",

@@ -9,6 +9,7 @@ import { usePendingInvite } from "@/features/family/pendingInvite";
 import { joinSchema } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
@@ -19,6 +20,7 @@ const STEP = 3;
 const TOTAL = 8;
 
 export default function JoinFamilyScreen() {
+  const { colors } = useAppTheme();
   const pendingToken = usePendingInvite((s) => s.token);
   const setPendingToken = usePendingInvite((s) => s.setToken);
   const setOnboardingActive = usePendingInvite((s) => s.setOnboardingActive);
@@ -61,7 +63,7 @@ export default function JoinFamilyScreen() {
       </View>
 
       {pendingToken ? (
-        <View style={styles.note}>
+        <View style={[styles.note, { backgroundColor: colors.sageSoft }]}>
           <AppText variant="body" color="textSecondary" tKey="onboarding.join.pendingHint" />
         </View>
       ) : null}

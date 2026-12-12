@@ -39,6 +39,26 @@ async function upload(bucket, path) {
   });
   if (error) throw error;
 }
+async function createPostMedia(user, familyId, label) {
+  const { data: post, error: postError } = await admin
+    .from("family_posts")
+    .insert({ family_id: familyId, author_id: user.id, content: `E2E media fixture: ${label}` })
+    .select("id")
+    .single();
+  if (postError) throw postError;
+
+  const path = `${familyId}/${post.id}/${label}.png`;
+  const { error: mediaError } = await admin.from("post_media").insert({
+    post_id: post.id,
+    family_id: familyId,
+    media_type: "image",
+    storage_path: path,
+    mime_type: "image/png",
+  });
+  if (mediaError) throw mediaError;
+  await upload("family-media", path);
+  return path;
+}
 async function invoke(functionName, user) {
   const response = await fetch(`${url}/functions/v1/${functionName}`, {
     method: "POST",
@@ -76,7 +96,9 @@ try {
   if (memberError) throw memberError;
   assert(memberRows.some((row) => row.user_id === memberB.id), "Invited user was not added to the family");
 
-  // 2) Account export must include the caller's family and exclude an unrelated tenant.
+  // 2) Verify account export isolation and caller-scoped signed media links.
+  const callerMediaPath = await createPostMedia(ownerA, familyA, "caller-export");
+  const otherTenantMediaPath = await createPostMedia(ownerC, familyC, "other-tenant");
   const exported = await invoke("export-account", ownerA);
   assert(exported.response.status === 200, `export-account returned HTTP ${exported.response.status}: ${JSON.stringify(exported.body)}`);
   assert(exported.body.account?.id === ownerA.id, "Export account identity does not match caller");
@@ -85,6 +107,16 @@ try {
   assert(!exportedFamilies.some((family) => family.id === familyC), "Export leaked an unrelated family's data");
   const serializedExport = JSON.stringify(exported.body);
   assert(!serializedExport.includes(ownerC.email), "Export leaked the unrelated account email");
+
+  const mediaFiles = exported.body.media_files ?? [];
+  const callerMedia = mediaFiles.find((file) => file.path === callerMediaPath);
+  assert(callerMedia?.availability === "available" && callerMedia.signed_url,
+    "Export did not produce a signed URL for caller-visible media");
+  assert(!mediaFiles.some((file) => file.path === otherTenantMediaPath),
+    "Export leaked a signed media reference from an unrelated family");
+  const mediaResponse = await fetch(callerMedia.signed_url);
+  assert(mediaResponse.ok, `Signed media URL returned HTTP ${mediaResponse.status}`);
+  console.log("PASS: account export is tenant-scoped and returns usable caller-scoped signed media links");
 
   // 3) Delete a dedicated synthetic owner and verify Auth plus all three private Storage prefixes.
   const deleteUser = await createTestUser("delete-target");
@@ -111,7 +143,6 @@ try {
   }
 
   console.log("PASS: invitation creation and acceptance");
-  console.log("PASS: account export is scoped to the authenticated tenant");
   console.log("PASS: account deletion removes Auth user and avatar/feedback/family media");
 } finally {
   // Best-effort cleanup is local-stack-only. Auth deletion cascades all remaining rows.

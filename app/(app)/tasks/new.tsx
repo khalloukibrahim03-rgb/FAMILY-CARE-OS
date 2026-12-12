@@ -258,7 +258,6 @@ function ChipGroup({ label, children }: { label: string; children: ReactNode }) 
 }
 
 function Chip({
-  const { colors } = useAppTheme();
   label,
   selected,
   onPress,
@@ -267,6 +266,7 @@ function Chip({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="radio"

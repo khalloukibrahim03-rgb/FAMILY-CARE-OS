@@ -33,6 +33,8 @@ export default function NewAppointmentScreen(){
   <Button title={t("appointments.create")} loading={busy} disabled={busy} onPress={()=>void submit()}/>
  </ScrollView></Screen>;
 }
-function Chip({
-  const { colors } = useAppTheme();label,selected,onPress}:{label:string;selected:boolean;onPress:()=>void}){return <Pressable accessibilityRole="radio" accessibilityState={{selected}} onPress={onPress} style={[styles.chip,selected&&styles.chipActive,{backgroundColor:selected?colors.sageSoft:colors.background,borderColor:selected?colors.primary:colors.border}]}><AppText variant="bodyStrong" color={selected?"forest":"textSecondary"}>{label}</AppText></Pressable>;}
+function Chip({label,selected,onPress}:{label:string;selected:boolean;onPress:()=>void}) {
+  const { colors } = useAppTheme();
+  return <Pressable accessibilityRole="radio" accessibilityState={{selected}} onPress={onPress} style={[styles.chip,selected&&styles.chipActive,{backgroundColor:selected?colors.sageSoft:colors.background,borderColor:selected?colors.primary:colors.border}]}><AppText variant="bodyStrong" color={selected?"forest":"textSecondary"}>{label}</AppText></Pressable>;
+}
 const styles=StyleSheet.create({content:{gap:theme.spacing.s,paddingBottom:theme.spacing.xxl},header:{gap:theme.spacing.s,marginTop:theme.spacing.l},group:{gap:theme.spacing.s,marginTop:theme.spacing.s},chips:{flexDirection:"row",flexWrap:"wrap",gap:theme.spacing.s},chip:{borderRadius:theme.radius.pill,borderWidth:1,borderColor:theme.colors.border,backgroundColor:theme.colors.background,paddingHorizontal:theme.spacing.m,minHeight:theme.touchTarget.standard,justifyContent:"center"},chipActive:{borderColor:theme.colors.forest,backgroundColor:theme.colors.sageSoft}});

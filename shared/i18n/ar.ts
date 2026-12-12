@@ -5,7 +5,6 @@ import type { Dictionary } from "./en";
 export const arStrings: Partial<Dictionary> = {
   "app.name": "FAMILY CARE OS",
   "app.tagline": "معاً • بصحة أفضل • بسعادة أكبر",
-  "app.tagline": "عائلات أقرب. رعاية أفضل. روابط أقوى.",
   "onboarding.stepProgress": "الخطوة {step} من {total}",
   "settings.familySwitcherTitle": "عائلاتك",
   "settings.familySwitcherHint": "اختر مساحة العائلة التي تريد عرضها.",

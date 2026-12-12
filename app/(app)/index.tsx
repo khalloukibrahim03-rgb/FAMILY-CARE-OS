@@ -20,6 +20,7 @@ import { useInvalidateTasks, useTasksQuery } from "@/features/tasks/hooks";
 import { useFeed } from "@/features/council/hooks";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -28,6 +29,7 @@ import { clockTime, formatDate, relativeTime, utcToday } from "@/shared/utils/ti
 
 export default function DashboardScreen() {
   const router = useRouter();
+  const { colors } = useAppTheme();
   const { session } = useSession();
   const { family, isPending } = useMyFamily();
   const familyId = family?.family.id;
@@ -106,7 +108,7 @@ export default function DashboardScreen() {
           </>
         ) : (
           <>
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText variant="heading" tKey="dashboard.today" />
               {myCheckinQuery.isPending ? (
                 <AppText variant="body" color="textSecondary" tKey="common.loading" />
@@ -145,7 +147,7 @@ export default function DashboardScreen() {
             </View>
 
             {canSeeRequests ? (
-              <View style={styles.card}>
+              <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <AppText variant="heading" tKey="dashboard.openRequests" />
                 {requests.isPending ? (
                   <AppText variant="body" color="textSecondary" tKey="parent.requestsLoading" />
@@ -203,7 +205,7 @@ export default function DashboardScreen() {
               </View>
             ) : null}
 
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText variant="heading" tKey="dashboard.tasksToday" />
               {tasksQuery.isError ? (
                 <View style={styles.requestFeedback}>
@@ -248,7 +250,7 @@ export default function DashboardScreen() {
               </View>
             </View>
 
-            <View style={styles.card}>
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText variant="heading" tKey="dashboard.news" />
               {feed.isError ? (
                 <View style={styles.requestFeedback}>
@@ -281,16 +283,6 @@ export default function DashboardScreen() {
           </>
         )}
 
-        <View style={styles.nav}>
-          <Button title={t("nav.notifications")} variant="secondary" onPress={() => router.push("/notifications")} />
-          <Button title={t("nav.tasks")} variant="secondary" onPress={() => router.push("/tasks")} />
-          <Button title={t("nav.medications")} variant="secondary" onPress={() => router.push("/medications")} />
-          <Button title={t("nav.appointments")} variant="secondary" onPress={() => router.push("/appointments")} />
-          <Button title={t("nav.memories")} variant="secondary" onPress={() => router.push("/memories")} />
-          <Button title={t("nav.calendar")} variant="secondary" onPress={() => router.push("/calendar")} />
-          <Button title={t("nav.feedback")} variant="secondary" onPress={() => router.push("/feedback")} />
-          <Button title={t("nav.settings")} variant="ghost" onPress={() => router.push("/settings")} />
-        </View>
       </ScrollView>
     </Screen>
   );
@@ -320,9 +312,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: theme.spacing.s,
-  },
-  nav: {
-    gap: theme.spacing.xs,
-    marginTop: theme.spacing.s,
   },
 });

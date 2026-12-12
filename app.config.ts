@@ -32,12 +32,12 @@ const config: ExpoConfig = {
   ],
   ios: {
     bundleIdentifier: "com.familycareos.app",
-    buildNumber: "2",
+    buildNumber: "3",
     supportsTablet: true,
   },
   android: {
     package: "com.familycareos.app",
-    versionCode: 2,
+    versionCode: 3,
     adaptiveIcon: {
       foregroundImage: "./assets/android-icon-foreground.png",
       backgroundImage: "./assets/android-icon-background.png",

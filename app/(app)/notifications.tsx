@@ -10,6 +10,7 @@ import {
 import { useInvalidateNotifications, useNotifications } from "@/features/notifications/hooks";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -25,6 +26,7 @@ function notificationLabel(row: NotificationRow): string {
 
 export default function NotificationsScreen() {
   const { session } = useSession();
+  const { colors } = useAppTheme();
   const query = useNotifications();
   const invalidate = useInvalidateNotifications();
   const rows = query.data ?? [];
@@ -69,7 +71,7 @@ export default function NotificationsScreen() {
             <AppText variant="display" tKey="notifications.title" />
             <AppText variant="body" color="textSecondary" tKey="notifications.subtitle" />
           </View>
-          <View style={styles.count}>
+          <View style={[styles.count, { backgroundColor: colors.sageSoft }]}>
             <AppText variant="heading" color="forest">{query.isError ? "—" : unreadCount}</AppText>
             <AppText variant="caption" color="textSecondary" tKey="notifications.unread" />
           </View>
@@ -114,10 +116,10 @@ export default function NotificationsScreen() {
           </View>
         ) : (
           rows.map((row) => (
-            <View key={row.id} style={[styles.card, !row.read_at && styles.unreadCard]}>
+            <View key={row.id} style={[styles.card, !row.read_at && styles.unreadCard, { backgroundColor: row.read_at ? colors.surface : colors.sageSoft, borderColor: row.read_at ? colors.border : colors.sage }]}>
               <View style={styles.cardHeader}>
                 <AppText variant="caption" color="forest">{notificationLabel(row)}</AppText>
-                {!row.read_at ? <View style={styles.dot} /> : null}
+                {!row.read_at ? <View style={[styles.dot, { backgroundColor: colors.primary }]} /> : null}
               </View>
               <AppText variant="bodyStrong">{row.title}</AppText>
               {row.body ? (

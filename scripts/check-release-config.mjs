@@ -3,6 +3,8 @@ import { strict as assert } from "node:assert";
 
 const eas = JSON.parse(readFileSync(new URL("../eas.json", import.meta.url), "utf8"));
 const appConfig = readFileSync(new URL("../app.config.ts", import.meta.url), "utf8");
+const supabaseConfig = readFileSync(new URL("../services/config.ts", import.meta.url), "utf8");
+const envExample = readFileSync(new URL("../.env.example", import.meta.url), "utf8");
 
 assert.ok(eas.build?.preview, "Missing EAS preview build profile");
 assert.equal(eas.build.preview.distribution, "internal", "Preview profile must be internal");
@@ -27,4 +29,20 @@ assert.match(appConfig, /icon:\s*"\.\/assets\/icon\.png"/, "App icon path is not
 assert.match(appConfig, /favicon:\s*"\.\/assets\/favicon\.png"/, "Web favicon path is not configured");
 assert.match(appConfig, /projectId:\s*["'][0-9a-f-]{36}["']/, "Missing linked EAS project ID");
 
-console.log("Release configuration check passed (profiles, identifiers, EAS link, and required icon assets).");
+// Local builds must never silently target the production-like Supabase project.
+assert.doesNotMatch(supabaseConfig, /PUBLIC_SUPABASE_DEFAULTS|nazpagmkoayxpuiqdsov/, "Do not bake a hosted Supabase project into the client");
+assert.doesNotMatch(envExample, /nazpagmkoayxpuiqdsov|sb_publishable_[A-Za-z0-9_-]{20,}/, "The env template must not contain live project credentials");
+
+if (process.argv.includes("--strict")) {
+  // Store releases need public legal/support links (Google Play / App Store).
+  for (const name of ["EXPO_PUBLIC_PRIVACY_URL", "EXPO_PUBLIC_TERMS_URL"]) {
+    assert.match(process.env[name] ?? "", /^https:\/\//, `${name} must be an https URL for a store release`);
+  }
+  assert.match(
+    process.env.EXPO_PUBLIC_SUPPORT_EMAIL ?? "",
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+    "EXPO_PUBLIC_SUPPORT_EMAIL must be set for a store release",
+  );
+}
+
+console.log("Release configuration check passed (profiles, identifiers, EAS link, required icon assets, and no baked Supabase target).");

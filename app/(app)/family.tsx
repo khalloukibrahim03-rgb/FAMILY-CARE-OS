@@ -24,9 +24,9 @@ export default function FamilyScreen() {
         contentContainerStyle={styles.content}
         ListHeaderComponent={
           <View style={styles.header}>
-            <AppText variant="display">{t("settings.familySwitcherTitle")}</AppText>
+            <AppText variant="display">{t("nav.family")}</AppText>
             {family ? <AppText variant="title" color="forest">{family.family.name}</AppText> : null}
-            <AppText variant="body" color="textSecondary">{t("settings.familySwitcherHint")}</AppText>
+            <AppText variant="body" color="textSecondary">{t("family.membersEmpty")}</AppText>
           </View>
         }
         ListEmptyComponent={
@@ -38,7 +38,7 @@ export default function FamilyScreen() {
               <Button title={t("parent.requestsRetry")} variant="secondary" onPress={() => { void refetch(); void membersQuery.refetch(); }} />
             </View>
           ) : (
-            <View style={styles.state}><AppText color="textSecondary">{t("common.comingSoon")}</AppText></View>
+            <View style={styles.state}><AppText color="textSecondary" tKey="family.membersEmpty" /></View>
           )
         }
         renderItem={({ item }) => (

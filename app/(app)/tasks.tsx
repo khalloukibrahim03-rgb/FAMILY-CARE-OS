@@ -163,7 +163,6 @@ export default function TasksScreen() {
 }
 
 function TaskCard({
-  const { colors } = useAppTheme();
   task,
   today,
   busy,
@@ -180,6 +179,7 @@ function TaskCard({
   onClaim: () => void;
   onCancel: () => void;
 }) {
+  const { colors } = useAppTheme();
   const due = dueLabel(task, today);
   const unassigned = task.status !== "done" && task.assignments.length === 0;
   const myPendingAssignment = task.assignments.find(

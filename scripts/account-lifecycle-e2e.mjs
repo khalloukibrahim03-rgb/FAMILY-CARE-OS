@@ -112,6 +112,9 @@ try {
   const callerMedia = mediaFiles.find((file) => file.path === callerMediaPath);
   assert(callerMedia?.availability === "available" && callerMedia.signed_url,
     "Export did not produce a signed URL for caller-visible media");
+  const expiresAt = Date.parse(callerMedia.expires_at);
+  assert(Number.isFinite(expiresAt) && expiresAt > Date.now() && expiresAt <= Date.now() + 60 * 60 * 1000 + 60_000,
+    "Export signed media URL does not have a valid one-hour expiry");
   assert(!mediaFiles.some((file) => file.path === otherTenantMediaPath),
     "Export leaked a signed media reference from an unrelated family");
   const mediaResponse = await fetch(callerMedia.signed_url);

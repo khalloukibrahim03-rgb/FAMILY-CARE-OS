@@ -14,6 +14,7 @@ import { useFamilyMembers, useInvitations, useMyFamily, useInvalidateFamily } fr
 import { inviteSchema, type InviteRole } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
@@ -25,6 +26,7 @@ const TOTAL = 8;
 const ROLES: InviteRole[] = ["admin", "parent", "member"];
 
 export default function InviteScreen() {
+  const { colors } = useAppTheme();
   const { family } = useMyFamily();
   const members = useFamilyMembers(family?.family.id);
   const invitations = useInvitations(family?.family.id);
@@ -104,7 +106,7 @@ export default function InviteScreen() {
       </View>
 
       {createdToken ? (
-        <View style={styles.createdCard}>
+        <View style={[styles.createdCard, { backgroundColor: colors.sageSoft }]}>
           <AppText variant="body" color="success" tKey="onboarding.invite.created" />
           <AppText variant="caption" color="textSecondary" selectable>
             {createdToken}
@@ -138,7 +140,7 @@ export default function InviteScreen() {
             accessibilityRole="radio"
             accessibilityState={{ selected: r === role }}
             onPress={() => setRole(r)}
-            style={[styles.chip, r === role ? styles.chipActive : null]}
+            style={[styles.chip, r === role ? styles.chipActive : null, { backgroundColor: colors.surface, borderColor: r === role ? colors.primary : colors.border }]}
           >
             <AppText variant="bodyStrong" color={r === role ? "forest" : "textSecondary"}>
               {t(`roles.${r}` as Parameters<typeof t>[0])}

@@ -599,6 +599,13 @@ export const en = {
   "feedback.anonymousDisabled": "This submission is linked to your signed-in account and can appear in your submission history.",
   "feedback.anonymousPrivacyNote": "No account ID is attached. A temporary HMAC of your network address is used only for rate limiting; the raw address is not stored. Anonymous submissions cannot appear in your account history.",
   "feedback.anonymousHistoryNote": "Anonymous submissions are not linked to your account, so they will not appear in your submission history.",
+  "nav.family": "Family",
+  "nav.tasks": "Tasks",
+  "nav.memories": "Memories",
+  "nav.more": "More",
+  "more.section.care": "Care",
+  "more.section.family": "Family",
+  "more.section.account": "Account",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

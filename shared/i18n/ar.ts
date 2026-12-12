@@ -407,4 +407,12 @@ export const arStrings: Partial<Dictionary> = {
   "roles.memberDescription": "يشارك في منشورات العائلة ويساعد في تقديم الرعاية.",
   "nav.council": "مجلس العائلة",
   "nav.tasks": "المهام",
+  "nav.family": "العائلة",
+  "nav.tasks": "المهام",
+  "nav.memories": "الذكريات",
+  "nav.more": "المزيد",
+  "more.section.care": "الرعاية",
+  "more.section.family": "العائلة",
+  "more.section.account": "الحساب",
+
 };

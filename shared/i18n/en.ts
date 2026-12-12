@@ -2,7 +2,7 @@
 // Arabic and French are added per phase (see ar.ts / fr.ts).
 
 export const en = {
-  "app.name": "FAMILY CARE OS",
+  "app.name": "FamilyCare",
   "app.tagline": "Together • Healthier • Happier",
 
   "common.continue": "Continue",

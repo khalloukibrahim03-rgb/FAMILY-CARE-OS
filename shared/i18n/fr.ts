@@ -405,6 +405,7 @@ export const frStrings: Partial<Dictionary> = {
   "family.membersEmpty": "Aucun membre de la famille à afficher pour le moment.",
   "family.membersSubtitle": "Les personnes liées à votre espace familial.",
   "family.inviteMembers": "Inviter des membres de la famille",
+  "family.error.adminRequired": "Seul le propriétaire ou un administrateur peut gérer les invitations.",
   "nav.council": "Conseil familial",
   "nav.family": "Famille",
   "nav.tasks": "Tâches",

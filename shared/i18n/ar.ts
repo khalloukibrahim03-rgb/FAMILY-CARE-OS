@@ -3,8 +3,8 @@
 import type { Dictionary } from "./en";
 
 export const arStrings: Partial<Dictionary> = {
-  "app.name": "FAMILY CARE OS",
-  "app.tagline": "عائلات أقرب. رعاية أفضل. روابط أقوى.",
+  "app.name": "FamilyCare",
+  "app.tagline": "معاً • بصحة أفضل • بسعادة أكبر",
   "onboarding.stepProgress": "الخطوة {step} من {total}",
   "settings.familySwitcherTitle": "عائلاتك",
   "settings.familySwitcherHint": "اختر مساحة العائلة التي تريد عرضها.",
@@ -405,6 +405,16 @@ export const arStrings: Partial<Dictionary> = {
   "roles.adminDescription": "يدير العائلة وأعضاءها وإعداداتها.",
   "roles.parentDescription": "كبير السن الذي تعتني به هذه العائلة.",
   "roles.memberDescription": "يشارك في منشورات العائلة ويساعد في تقديم الرعاية.",
+  "family.membersEmpty": "لا يوجد أفراد عائلة لعرضهم حالياً.",
+  "family.membersSubtitle": "الأشخاص المرتبطون بمساحة عائلتكم.",
+  "family.inviteMembers": "دعوة أفراد العائلة",
+  "family.error.adminRequired": "يجب أن تكون مالك العائلة أو مسؤولاً لإدارة الدعوات.",
   "nav.council": "مجلس العائلة",
+  "nav.family": "العائلة",
   "nav.tasks": "المهام",
+  "nav.more": "المزيد",
+  "more.section.care": "الرعاية",
+  "more.section.family": "العائلة",
+  "more.section.account": "الحساب",
+
 };

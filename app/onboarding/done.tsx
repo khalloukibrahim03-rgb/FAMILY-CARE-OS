@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import { t } from "@/shared/i18n";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
 import { Screen } from "@/shared/ui/Screen";
@@ -25,6 +26,7 @@ const FEATURES = [
 ] as const;
 
 export default function DoneScreen() {
+  const { colors } = useAppTheme();
   const setPendingToken = usePendingInvite((state) => state.setToken);
   const setOnboardingActive = usePendingInvite((state) => state.setOnboardingActive);
   return (
@@ -36,7 +38,7 @@ export default function DoneScreen() {
       </View>
 
       {FEATURES.map((key) => (
-        <View key={key} style={styles.card}>
+        <View key={key} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="body" tKey={key} />
         </View>
       ))}

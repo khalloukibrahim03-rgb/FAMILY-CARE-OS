@@ -8,12 +8,14 @@ import { deleteMemory } from "@/features/memories/api";
 import { MemoryAudioPreview, MemoryVideoPreview } from "@/features/memories/MemoryMediaPreview";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { AppText } from "@/shared/ui/Text";
 
 export default function MemoriesScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { family } = useMyFamily();
   const { session } = useSession();
@@ -33,19 +35,19 @@ export default function MemoriesScreen() {
     <Button title={t("common.back")} variant="ghost" onPress={() => router.back()} />
     <AppText variant="display" tKey="memories.title" />
     <AppText color="textSecondary" tKey="memories.subtitle" />
-    <View style={styles.note}><AppText color="textSecondary" tKey="memories.mediaNote" /></View>
+    <View style={[styles.note, { backgroundColor: colors.sageSoft }]}><AppText color="textSecondary" tKey="memories.mediaNote" /></View>
     <Button title={t("memories.new")} onPress={() => router.push("/memories-new")} />
     {error ? <AppText color="danger" tKey="common.error" /> : null}
     {query.isPending ? <><Skeleton height={110} /><Skeleton height={110} /></> :
       query.isError ? (
-        <View style={styles.empty}>
+        <View style={[styles.empty, { backgroundColor: colors.surface }]}>
           <AppText color="danger" tKey="memories.loadError" />
           <Button title={t("common.retry")} variant="secondary" onPress={() => void query.refetch()} loading={query.isFetching} />
         </View>
-      ) : !query.data?.length ? <View style={styles.empty}><AppText color="textSecondary" tKey="memories.empty" /></View> :
-      query.data.map(item => <View key={item.id} style={styles.card}>
+      ) : !query.data?.length ? <View style={[styles.empty, { backgroundColor: colors.surface }]}><AppText color="textSecondary" tKey="memories.empty" /></View> :
+      query.data.map(item => <View key={item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         {item.mediaType === "photo" && item.imageUrl ? (
-          <Image source={{ uri: item.imageUrl }} accessibilityLabel={item.title} resizeMode="cover" style={styles.memoryImage} />
+          <Image source={{ uri: item.imageUrl }} accessibilityLabel={item.title} resizeMode="cover" style={[styles.memoryImage, { backgroundColor: colors.surfaceMuted }]} />
         ) : null}
         {item.mediaType === "video" && item.mediaUrl ? (
           <MemoryVideoPreview uri={item.mediaUrl} />

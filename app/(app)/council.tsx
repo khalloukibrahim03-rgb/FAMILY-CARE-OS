@@ -38,6 +38,7 @@ import {
 import { useMyFamily } from "@/features/family/hooks";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
@@ -46,6 +47,7 @@ import { AppText } from "@/shared/ui/Text";
 import { formatDuration, relativeTime } from "@/shared/utils/time";
 
 export default function CouncilScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { family } = useMyFamily();
   const { session } = useSession();
@@ -65,7 +67,7 @@ export default function CouncilScreen() {
           <RefreshControl
             refreshing={feed.isRefetching}
             onRefresh={() => void feed.refetch()}
-            tintColor={theme.colors.forest}
+            tintColor={colors.primary}
           />
         }
         ListHeaderComponent={
@@ -82,12 +84,12 @@ export default function CouncilScreen() {
           feed.isPending ? (
             <Skeleton height={120} radius={theme.radius.l} />
           ) : feed.isError ? (
-            <View style={styles.empty}>
+            <View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText variant="body" color="danger" tKey="council.loadError" />
               <Button title={t("council.retry")} variant="secondary" onPress={() => void feed.refetch()} />
             </View>
           ) : (
-            <View style={styles.empty}>
+            <View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText variant="body" color="textSecondary" tKey="council.empty" />
             </View>
           )
@@ -126,6 +128,7 @@ function PostCard({
   myUserId: string;
   isAdmin: boolean;
 }) {
+  const { colors } = useAppTheme();
   const invalidateCouncil = useInvalidateCouncil();
   const [error, setError] = useState<string | null>(null);
   const canDelete = isAdmin || post.author.userId === myUserId;
@@ -165,7 +168,7 @@ function PostCard({
   }
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.cardHeader}>
         <View style={styles.authorBlock}>
           <AppText variant="bodyStrong">
@@ -206,7 +209,7 @@ function PostCard({
               accessibilityLabel={t(`council.reactions.${r}`)}
               accessibilityState={{ selected: mine }}
               onPress={() => void react(r)}
-              style={[styles.reactionChip, mine ? styles.reactionChipMine : null]}
+              style={[styles.reactionChip, mine ? styles.reactionChipMine : null, { backgroundColor: mine ? colors.sageSoft : colors.background, borderColor: mine ? colors.primary : colors.border }]}
             >
               <AppText variant="caption" color={mine ? "forest" : "textSecondary"}>
                 {t(`council.reactions.${r}`)}
@@ -229,6 +232,7 @@ function PostCard({
 }
 
 function MediaBlock({ media }: { media: FeedMedia[] }) {
+  const { colors } = useAppTheme();
   const urls = useSignedUrls(media.map((m) => m.storagePath));
   if (media.length === 0) return null;
   const images = media.filter((m) => m.mediaType === "image").slice(0, 4);
@@ -246,10 +250,10 @@ function MediaBlock({ media }: { media: FeedMedia[] }) {
                 key={m.id}
                 source={{ uri }}
                 resizeMode="cover"
-                style={styles.image}
+                style={[styles.image, { backgroundColor: colors.surfaceMuted }]}
               />
             ) : (
-              <View key={m.id} style={[styles.image, styles.mediaPlaceholder]} />
+              <View key={m.id} style={[styles.image, styles.mediaPlaceholder, { backgroundColor: colors.surfaceMuted }]} />
             );
           })}
         </View>
@@ -275,6 +279,7 @@ function AudioBubble({
   uri: string;
   durationSeconds: number | null;
 }) {
+  const { colors } = useAppTheme();
   const player = useAudioPlayer(uri);
   const [playing, setPlaying] = useState(false);
 
@@ -300,7 +305,7 @@ function AudioBubble({
       accessibilityRole="button"
       accessibilityLabel="Voice note"
       onPress={toggle}
-      style={styles.audioBubble}
+      style={[styles.audioBubble, { backgroundColor: colors.sageSoft }]}
     >
       <AppText variant="heading">{playing ? "⏸" : "▶"}</AppText>
       <AppText variant="body">{`🎙 ${formatDuration(durationSeconds)}`}</AppText>
@@ -309,8 +314,9 @@ function AudioBubble({
 }
 
 function VideoBubble({ uri }: { uri: string }) {
+  const { colors } = useAppTheme();
   const player = useVideoPlayer(uri);
-  return <VideoView style={styles.video} player={player} />;
+  return <VideoView style={[styles.video, { backgroundColor: colors.surfaceMuted }]} player={player} />;
 }
 
 function CommentsBlock({
@@ -322,6 +328,7 @@ function CommentsBlock({
   familyId: string;
   initialCount: number;
 }) {
+  const { colors } = useAppTheme();
   const { session } = useSession();
   const invalidateCouncil = useInvalidateCouncil();
   const [open, setOpen] = useState(false);
@@ -371,7 +378,7 @@ function CommentsBlock({
       {open ? (
         <View style={styles.commentsOpen}>
           {comments.map((c) => (
-            <View key={c.id} style={styles.comment}>
+            <View key={c.id} style={[styles.comment, { backgroundColor: colors.background }]}>
               <AppText variant="caption" color="textSecondary">
                 {`${c.authorName} · ${relativeTime(c.createdAt)}`}
               </AppText>

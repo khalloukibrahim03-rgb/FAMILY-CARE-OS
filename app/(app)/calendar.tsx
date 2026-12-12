@@ -8,6 +8,7 @@ import { deleteFamilyEvent } from "@/features/memories/api";
 import { useFamilyEvents, useInvalidateFamilySpace } from "@/features/memories/hooks";
 import { getLocale, t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -17,6 +18,7 @@ import { yearlyOccurrences } from "@/shared/utils/time";
 import { filterCalendarViewItems, getCalendarMonthGrid, getCalendarWeekRange, shiftCalendarDate, type CalendarView } from "@/shared/utils/calendar";
 
 export default function FamilyCalendarScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { family } = useMyFamily();
   const { session } = useSession();
@@ -108,7 +110,7 @@ export default function FamilyCalendarScreen() {
       </View>
     ) : null}
     {view === "month" ? (
-      <View style={styles.monthCalendar}>
+      <View style={[styles.monthCalendar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.weekdayRow}>
           {(["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const).map(day => (
             <View key={day} style={styles.weekdayCell}>
@@ -129,9 +131,9 @@ export default function FamilyCalendarScreen() {
               <Pressable key={day} accessibilityRole="button"
                 accessibilityState={{ selected: isSelected }} accessibilityLabel={dayLabel}
                 onPress={() => setSelectedDate(day)}
-                style={[styles.dayCell, isSelected && styles.dayCellSelected, isToday && styles.dayCellToday, !isCurrentMonth && styles.dayCellOutside]}>
+                style={[styles.dayCell, isSelected && styles.dayCellSelected, isToday && styles.dayCellToday, !isCurrentMonth && styles.dayCellOutside, { backgroundColor: isSelected ? colors.sageSoft : "transparent", borderColor: isToday ? colors.primary : "transparent" }]}>
                 <AppText variant="caption" color={isSelected ? "forest" : "text"}>{String(Number(day.slice(8, 10)))}</AppText>
-                {hasItems ? <View style={styles.dayMarker} /> : <View style={styles.dayMarkerPlaceholder} />}
+                {hasItems ? <View style={[styles.dayMarker, { backgroundColor: colors.primary }]} /> : <View style={styles.dayMarkerPlaceholder} />}
               </Pressable>
             );
           })}
@@ -140,7 +142,7 @@ export default function FamilyCalendarScreen() {
     ) : null}
     {deleteError ? <AppText color="danger" tKey="common.error" /> : null}
     {appointments.isError || events.isError ? (
-      <View style={styles.empty}>
+      <View style={[styles.empty, { backgroundColor: colors.surface }]}>
         <AppText color="danger" tKey="calendar.loadError" />
         <Button
           title={t("common.retry")}
@@ -155,13 +157,13 @@ export default function FamilyCalendarScreen() {
     ) : null}
     {appointments.isPending || events.isPending ? <><Skeleton height={100} /><Skeleton height={100} /></> :
       !visibleItems.length && !appointments.isError && !events.isError ? (
-        <View style={styles.empty}>
+        <View style={[styles.empty, { backgroundColor: colors.surface }]}>
           <AppText color="textSecondary">
             {view === "agenda" ? (items.length ? t("calendar.emptyRange") : t("calendar.empty")) : t("calendar.dayEmpty")}
           </AppText>
         </View>
       ) :
-      visibleItems.map(item => <View key={item.type + item.id} style={styles.card}>
+      visibleItems.map(item => <View key={item.type + item.id} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <AppText variant="caption" color="textSecondary">{item.type === "appointment" ? t("calendar.appointment") : t("calendar.familyEvent")}{item.type === "event" && item.recurring ? ` · ${t("calendar.yearlyBadge")}` : ""}</AppText>
         <AppText variant="heading">{item.title}</AppText>
         <AppText variant="bodyStrong">{item.type === "appointment" ? formatDateTimeInTimeZone(item.timestamp, timezone) : item.date}</AppText>

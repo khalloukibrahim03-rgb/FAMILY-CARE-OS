@@ -2,8 +2,8 @@
 // Arabic and French are added per phase (see ar.ts / fr.ts).
 
 export const en = {
-  "app.name": "FAMILY CARE OS",
-  "app.tagline": "Closer Families. Better Care. Stronger Connections.",
+  "app.name": "FamilyCare",
+  "app.tagline": "Together • Healthier • Happier",
 
   "common.continue": "Continue",
   "common.cancel": "Cancel",
@@ -242,6 +242,9 @@ export const en = {
   "roles.adminDescription": "Manages the family, members and settings.",
   "roles.parentDescription": "The elder this family cares about.",
   "roles.memberDescription": "Joins the feed and helps with care.",
+  "family.membersEmpty": "No family members are available yet.",
+  "family.membersSubtitle": "The people connected to your family space.",
+  "family.inviteMembers": "Invite family members",
 
   "nav.council": "Family Council",
 
@@ -599,6 +602,11 @@ export const en = {
   "feedback.anonymousDisabled": "This submission is linked to your signed-in account and can appear in your submission history.",
   "feedback.anonymousPrivacyNote": "No account ID is attached. A temporary HMAC of your network address is used only for rate limiting; the raw address is not stored. Anonymous submissions cannot appear in your account history.",
   "feedback.anonymousHistoryNote": "Anonymous submissions are not linked to your account, so they will not appear in your submission history.",
+  "nav.family": "Family",
+  "nav.more": "More",
+  "more.section.care": "Care",
+  "more.section.family": "Family",
+  "more.section.account": "Account",
 } as const;
 
 export type Dictionary = { [K in keyof typeof en]: string };

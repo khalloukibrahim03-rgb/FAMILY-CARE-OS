@@ -22,6 +22,7 @@ import {
 } from "@/features/feedback/schemas";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
@@ -30,6 +31,7 @@ import { AppText } from "@/shared/ui/Text";
 const kinds: FeedbackKind[] = ["general", "feature", "bug", "rating"];
 
 export default function FeedbackScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { session } = useSession();
   const userId = session?.user.id;
@@ -152,7 +154,7 @@ export default function FeedbackScreen() {
                 setError(null);
                 setSuccess(false);
               }}
-              style={[styles.kind, kind === value && styles.kindActive]}
+              style={[styles.kind, kind === value && styles.kindActive, { backgroundColor: kind === value ? colors.sageSoft : colors.surface, borderColor: kind === value ? colors.primary : colors.border }]}
             >
               <AppText variant="bodyStrong" color={kind === value ? "forest" : "textSecondary"}>
                 {t(`feedback.${value}` as StringKey)}
@@ -176,7 +178,7 @@ export default function FeedbackScreen() {
                   accessibilityLabel={String(value)}
                   accessibilityState={{ selected: rating === value }}
                   onPress={() => setRating(value)}
-                  style={[styles.ratingChoice, rating === value && styles.kindActive]}
+                  style={[styles.ratingChoice, rating === value && styles.kindActive, { backgroundColor: rating === value ? colors.sageSoft : colors.surface, borderColor: rating === value ? colors.primary : colors.border }]}
                 >
                   <AppText variant="heading" color={rating === value ? "forest" : "textSecondary"}>{value}</AppText>
                 </Pressable>
@@ -200,7 +202,7 @@ export default function FeedbackScreen() {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: anonymous }}
             onPress={() => setAnonymous((value) => !value)}
-            style={styles.anonymousToggle}
+            style={[styles.anonymousToggle, { borderColor: colors.border, backgroundColor: colors.surface }]}
           >
             <AppText variant="bodyStrong" color={anonymous ? "forest" : "textSecondary"}>
               {t("feedback.anonymousToggle")}
@@ -235,7 +237,7 @@ export default function FeedbackScreen() {
             </View>
           ) : history.data?.length ? (
             history.data.map((item) => (
-              <View key={item.id} style={styles.historyItem}>
+              <View key={item.id} style={[styles.historyItem, { borderColor: colors.border, backgroundColor: colors.surface }]}>
                 <AppText variant="caption" color="textSecondary">
                   {t(`feedback.history.${item.kind}` as StringKey)} · {new Date(item.createdAt).toLocaleDateString()}
                 </AppText>

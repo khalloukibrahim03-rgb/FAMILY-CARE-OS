@@ -2,8 +2,8 @@
 import type { Dictionary } from "./en";
 
 export const frStrings: Partial<Dictionary> = {
-  "app.name": "FAMILY CARE OS",
-  "app.tagline": "Familles plus proches. Mieux accompagner. Liens plus forts.",
+  "app.name": "FamilyCare",
+  "app.tagline": "Ensemble • En meilleure santé • Plus heureux",
   "onboarding.stepProgress": "Étape {step} sur {total}",
   "settings.familySwitcherTitle": "Vos familles",
   "settings.familySwitcherHint": "Choisissez l’espace familial à afficher.",
@@ -402,6 +402,16 @@ export const frStrings: Partial<Dictionary> = {
   "roles.adminDescription": "Gère la famille, ses membres et ses paramètres.",
   "roles.parentDescription": "La personne âgée dont cette famille prend soin.",
   "roles.memberDescription": "Participe au fil familial et contribue aux soins.",
+  "family.membersEmpty": "Aucun membre de la famille à afficher pour le moment.",
+  "family.membersSubtitle": "Les personnes liées à votre espace familial.",
+  "family.inviteMembers": "Inviter des membres de la famille",
+  "family.error.adminRequired": "Seul le propriétaire ou un administrateur peut gérer les invitations.",
   "nav.council": "Conseil familial",
+  "nav.family": "Famille",
   "nav.tasks": "Tâches",
+  "nav.more": "Plus",
+  "more.section.care": "Soins",
+  "more.section.family": "Famille",
+  "more.section.account": "Compte",
+
 };

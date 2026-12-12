@@ -2,7 +2,7 @@
 import { Redirect, Stack, usePathname } from "expo-router";
 
 import { useSession } from "@/features/auth/hooks";
-import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 
 // Welcome is the product entry screen (§4 step 1).
 export const unstable_settings = {
@@ -10,6 +10,7 @@ export const unstable_settings = {
 };
 
 export default function AuthLayout() {
+  const { colors } = useAppTheme();
   const { session, initialized } = useSession();
   const pathname = usePathname();
   const isPasswordReset = pathname === "/reset-password";
@@ -20,7 +21,7 @@ export default function AuthLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: theme.colors.background },
+        contentStyle: { backgroundColor: colors.background },
       }}
     />
   );

@@ -12,6 +12,7 @@ import {
 } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
@@ -22,6 +23,7 @@ const STEP = 4;
 const TOTAL = 8;
 
 export default function CreateFamilyScreen() {
+  const { colors } = useAppTheme();
   const [name, setName] = useState("");
   const [timezone, setTimezone] = useState<string>(FAMILY_TIMEZONES[0]);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -83,7 +85,7 @@ export default function CreateFamilyScreen() {
             accessibilityRole="radio"
             accessibilityState={{ selected: tz === timezone }}
             onPress={() => setTimezone(tz)}
-            style={[styles.chip, tz === timezone ? styles.chipActive : null]}
+            style={[styles.chip, tz === timezone ? styles.chipActive : null, { backgroundColor: tz === timezone ? colors.sageSoft : colors.surface, borderColor: tz === timezone ? colors.primary : colors.border }]}
           >
             <AppText
               variant="caption"

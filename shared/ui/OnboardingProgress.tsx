@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { AppText } from "./Text";
+import { useAppTheme } from "@/shared/useAppTheme";
 
 export type OnboardingProgressProps = {
   step: number; // 1-based
@@ -12,13 +13,14 @@ export type OnboardingProgressProps = {
 };
 
 export function OnboardingProgress({ step, total, labelKey }: OnboardingProgressProps) {
+  const { colors } = useAppTheme();
   return (
     <View style={styles.container} accessibilityRole="header">
       <View style={styles.dots} accessibilityElementsHidden>
         {Array.from({ length: total }, (_, i) => (
           <View
             key={i}
-            style={[styles.dot, i < step ? styles.dotDone : null]}
+            style={[styles.dot, i < step ? styles.dotDone : null, { backgroundColor: i < step ? colors.primary : colors.border }]}
           />
         ))}
       </View>

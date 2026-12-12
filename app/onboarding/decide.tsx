@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
@@ -14,6 +15,7 @@ const STEP = 3;
 const TOTAL = 8;
 
 export default function DecideScreen() {
+  const { colors } = useAppTheme();
   const pendingToken = usePendingInvite((s) => s.token);
   const setOnboardingActive = usePendingInvite((s) => s.setOnboardingActive);
 

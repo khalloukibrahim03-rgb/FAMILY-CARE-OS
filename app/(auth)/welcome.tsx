@@ -4,6 +4,7 @@ import { router } from "expo-router";
 
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
@@ -15,18 +16,20 @@ const values = [
 ] as const;
 
 export default function WelcomeScreen() {
+  const { colors } = useAppTheme();
   return (
     <Screen>
       <View style={styles.header}>
         <AppText variant="caption" color="forest">
           {t("app.name")}
         </AppText>
+        <AppText variant="caption" color="textSecondary" tKey="app.tagline" />
         <AppText variant="display" tKey="onboarding.welcome.title" />
         <AppText variant="body" color="textSecondary" tKey="onboarding.welcome.subtitle" />
       </View>
 
       {values.map((v) => (
-        <View key={v.titleKey} style={styles.card}>
+        <View key={v.titleKey} style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="bodyStrong" tKey={v.titleKey} />
           <AppText variant="body" color="textSecondary" tKey={v.bodyKey} />
         </View>

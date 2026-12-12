@@ -10,10 +10,11 @@ import {
   mapFamilyError,
   revokeInvitation,
 } from "@/features/family/api";
-import { useFamilyMembers, useInvitations, useMyFamily, useInvalidateFamily } from "@/features/family/hooks";
+import { useInvitations, useMyFamily, useInvalidateFamily } from "@/features/family/hooks";
 import { inviteSchema, type InviteRole } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
@@ -25,8 +26,8 @@ const TOTAL = 8;
 const ROLES: InviteRole[] = ["admin", "parent", "member"];
 
 export default function InviteScreen() {
+  const { colors } = useAppTheme();
   const { family } = useMyFamily();
-  const members = useFamilyMembers(family?.family.id);
   const invitations = useInvitations(family?.family.id);
   const invalidateFamily = useInvalidateFamily();
 
@@ -38,9 +39,7 @@ export default function InviteScreen() {
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const isAdmin = members.some(
-    (m) => m.role === "owner" || m.role === "admin",
-  );
+  const isAdmin = family?.role === "owner" || family?.role === "admin";
 
   async function submit() {
     setFormError(null);
@@ -101,10 +100,11 @@ export default function InviteScreen() {
       <View style={styles.header}>
         <AppText variant="display" tKey="onboarding.invite.title" />
         <AppText variant="body" color="textSecondary" tKey="onboarding.invite.subtitle" />
+        {!isAdmin ? <AppText color="danger" tKey="family.error.adminRequired" /> : null}
       </View>
 
       {createdToken ? (
-        <View style={styles.createdCard}>
+        <View style={[styles.createdCard, { backgroundColor: colors.sageSoft }]}>
           <AppText variant="body" color="success" tKey="onboarding.invite.created" />
           <AppText variant="caption" color="textSecondary" selectable>
             {createdToken}
@@ -122,6 +122,7 @@ export default function InviteScreen() {
 
       <Input
         label={t("onboarding.invite.emailLabel")}
+        editable={isAdmin}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
@@ -137,8 +138,9 @@ export default function InviteScreen() {
             key={r}
             accessibilityRole="radio"
             accessibilityState={{ selected: r === role }}
+            disabled={!isAdmin}
             onPress={() => setRole(r)}
-            style={[styles.chip, r === role ? styles.chipActive : null]}
+            style={[styles.chip, r === role ? styles.chipActive : null, { backgroundColor: colors.surface, borderColor: r === role ? colors.primary : colors.border }]}
           >
             <AppText variant="bodyStrong" color={r === role ? "forest" : "textSecondary"}>
               {t(`roles.${r}` as Parameters<typeof t>[0])}
@@ -156,7 +158,7 @@ export default function InviteScreen() {
         </AppText>
       ) : null}
 
-      <Button title={t("onboarding.invite.send")} onPress={submit} loading={loading} />
+      <Button title={t("onboarding.invite.send")} onPress={submit} loading={loading} disabled={!isAdmin || loading} />
 
       <View style={styles.pendingBlock}>
         <AppText variant="heading" tKey="onboarding.invite.pending" />
@@ -177,6 +179,7 @@ export default function InviteScreen() {
                 title={t("onboarding.invite.revoke")}
                 variant="danger"
                 size="md"
+                disabled={!isAdmin}
                 onPress={() => void revoke(inv.id)}
               />
             </View>

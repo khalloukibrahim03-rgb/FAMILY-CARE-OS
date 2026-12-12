@@ -26,6 +26,7 @@ import {
 } from "@/features/tasks/schemas";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
@@ -34,6 +35,7 @@ import { addDaysIso } from "@/shared/utils/time";
 import { todayInTimeZone } from "@/shared/utils/timezone";
 
 export default function NewTaskScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { session } = useSession();
   const {
@@ -138,7 +140,7 @@ export default function NewTaskScreen() {
           <AppText variant="body" color="textSecondary" tKey="common.loading" />
         ) : null}
         {hasLoadError ? (
-          <View style={styles.loadError}>
+          <View style={[styles.loadError, { borderColor: colors.border }]}>
             <AppText variant="body" color="danger" tKey="tasks.loadError" />
             <Button title={t("tasks.retry")} onPress={() => void retryData()} />
           </View>
@@ -211,7 +213,7 @@ export default function NewTaskScreen() {
         </ChipGroup>
 
         {canRotate ? (
-          <View style={styles.rotateCard}>
+          <View style={[styles.rotateCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Pressable
               accessibilityRole="checkbox"
               accessibilityState={{ checked: rotate }}
@@ -264,12 +266,13 @@ function Chip({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useAppTheme();
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, selected ? styles.chipActive : null]}
+      style={[styles.chip, selected ? styles.chipActive : null, { backgroundColor: selected ? colors.sageSoft : colors.background, borderColor: selected ? colors.primary : colors.border }]}
     >
       <AppText variant="bodyStrong" color={selected ? "forest" : "textSecondary"}>
         {label}

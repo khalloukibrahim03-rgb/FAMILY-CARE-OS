@@ -21,6 +21,7 @@ import { getCouncilMediaMaxBytes, MAX_COUNCIL_MEDIA_DURATION_SECONDS, MAX_COUNCI
 import { useMyFamily } from "@/features/family/hooks";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
@@ -31,6 +32,7 @@ import { formatDuration } from "@/shared/utils/time";
 const RECORD_OPTIONS = RecordingPresets.HIGH_QUALITY;
 
 export default function NewPostScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { family } = useMyFamily();
   const { session } = useSession();
@@ -262,14 +264,14 @@ export default function NewPostScreen() {
         ) : null}
 
         {media.length > 0 ? (
-          <View style={styles.attached}>
+          <View style={[styles.attached, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <AppText variant="bodyStrong" tKey="council.composer.attached" />
             {media.map((m, i) => (
               <View key={`${m.uri}-${i}`} style={styles.attachedRow}>
                 {m.mediaType === "image" ? (
                   <Image source={{ uri: m.uri }} style={styles.thumb} resizeMode="cover" />
                 ) : (
-                  <View style={[styles.thumb, styles.thumbPill]}>
+                  <View style={[styles.thumb, styles.thumbPill, { backgroundColor: colors.sageSoft }]}>
                     <AppText variant="caption">
                       {m.mediaType === "audio"
                         ? `🎙 ${formatDuration(m.durationSeconds)}`

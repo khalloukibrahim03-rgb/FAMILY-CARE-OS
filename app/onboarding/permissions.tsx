@@ -10,6 +10,7 @@ import { useFamilyMembers, useMyFamily } from "@/features/family/hooks";
 import type { MemberPermissions } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
 import { Screen } from "@/shared/ui/Screen";
@@ -35,6 +36,7 @@ const PERM_LABEL: Record<PermKey, Parameters<typeof t>[0]> = {
 };
 
 export default function PermissionsScreen() {
+  const { colors } = useAppTheme();
   const { family } = useMyFamily();
   const members = useFamilyMembers(family?.family.id);
   const [drafts, setDrafts] = useState<Record<string, MemberPermissions>>({});
@@ -78,7 +80,7 @@ export default function PermissionsScreen() {
       </View>
 
       {others.length === 0 ? (
-        <View style={styles.note}>
+        <View style={[styles.note, { backgroundColor: colors.beige }]}>
           <AppText variant="body" color="textSecondary" tKey="onboarding.permissions.empty" />
         </View>
       ) : null}
@@ -87,7 +89,7 @@ export default function PermissionsScreen() {
         const draft = draftFor(m.user_id, m.permissions);
         const dirty = JSON.stringify(draft) !== JSON.stringify(m.permissions);
         return (
-          <View key={m.user_id} style={styles.memberCard}>
+          <View key={m.user_id} style={[styles.memberCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.memberHeader}>
               <AppText variant="bodyStrong">
                 {m.display_name || m.profile?.full_name || m.profile?.email || ""}

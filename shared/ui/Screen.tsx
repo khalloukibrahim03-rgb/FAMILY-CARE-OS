@@ -1,31 +1,25 @@
-// Screen container: safe area + consistent background and padding.
+// Screen container: safe area + semantic theme + consistent padding.
 import { useEffect } from "react";
 import { StyleSheet, View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hydrateLocale, useLocale } from "@/shared/i18n";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { theme } from "@/shared/theme";
 
-export type ScreenProps = ViewProps & {
-  padded?: boolean;
-};
+export type ScreenProps = ViewProps & { padded?: boolean };
 
 export function Screen({ padded = true, style, ...rest }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const locale = useLocale();
-  useEffect(() => {
-    void hydrateLocale();
-  }, []);
+  const { colors } = useAppTheme();
+  useEffect(() => { void hydrateLocale(); }, []);
   return (
     <View
       {...rest}
       style={[
         styles.base,
-        {
-          paddingTop: insets.top,
-          paddingBottom: insets.bottom,
-          direction: locale === "ar" ? "rtl" : "ltr",
-        },
+        { backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom, direction: locale === "ar" ? "rtl" : "ltr" },
         padded && styles.padded,
         style,
       ]}
@@ -34,11 +28,6 @@ export function Screen({ padded = true, style, ...rest }: ScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  base: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  padded: {
-    paddingHorizontal: theme.spacing.l,
-  },
+  base: { flex: 1 },
+  padded: { paddingHorizontal: theme.spacing.l },
 });

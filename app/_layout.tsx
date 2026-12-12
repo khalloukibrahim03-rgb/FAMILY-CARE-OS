@@ -10,45 +10,32 @@ import { getAuthLinkRoute, getDeepLinkQueryParam, getDeepLinkRoute } from "@/fea
 import { SessionProvider } from "@/features/auth/hooks";
 import { hydratePendingInvite, usePendingInvite } from "@/features/family/pendingInvite";
 import { getRecoveryDestination } from "@/features/family/pendingInviteRoute";
-import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 
 if (Platform.OS !== "web") {
   focusManager.setFocused(AppState.currentState === "active");
   focusManager.setEventListener((handleFocus) => {
-    const subscription = AppState.addEventListener("change", state => {
-      handleFocus(state === "active");
-    });
+    const subscription = AppState.addEventListener("change", state => { handleFocus(state === "active"); });
     return () => subscription.remove();
   });
 }
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: 2, staleTime: 30_000 } },
-});
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 2, staleTime: 30_000 } } });
 
-async function handleIncomingUrl(
-  url: string,
-  navigate: (path: string) => void,
-): Promise<void> {
+async function handleIncomingUrl(url: string, navigate: (path: string) => void): Promise<void> {
   await hydratePendingInvite();
   const route = getDeepLinkRoute(url);
   const token = getDeepLinkQueryParam(url, "token");
-
   if (route === "invite" && token) {
     await usePendingInvite.getState().setToken(token);
     navigate("/onboarding/decide");
     return;
   }
-
   const authRoute = getAuthLinkRoute(url);
   if (authRoute) {
     try {
       const handled = await handleRecoveryUrl(url);
-      if (handled) {
-        navigate(
-          getRecoveryDestination(authRoute, !!usePendingInvite.getState().token),
-        );
-      }
+      if (handled) navigate(getRecoveryDestination(authRoute, !!usePendingInvite.getState().token));
     } catch {
       // Invalid, expired, or already-used auth links must not create a session.
     }
@@ -60,19 +47,12 @@ export default function RootLayout() {
   const rootNavigationState = useRootNavigationState();
   const pendingUrlRef = useRef<string | null>(null);
   const lastHandledUrlRef = useRef<string | null>(null);
+  const { colors, isDark } = useAppTheme();
 
-  useEffect(() => {
-    void hydratePendingInvite();
-  }, []);
+  useEffect(() => { void hydratePendingInvite(); }, []);
 
-  // Android can deliver the cold-start URL before Expo Router has mounted its
-  // navigation container. Queue it instead of silently losing the callback.
   const processUrl = useCallback((url: string) => {
-    if (!rootNavigationState?.key) {
-      pendingUrlRef.current = url;
-      return;
-    }
-    // Android may deliver the same cold-start link through both APIs.
+    if (!rootNavigationState?.key) { pendingUrlRef.current = url; return; }
     if (lastHandledUrlRef.current === url) return;
     lastHandledUrlRef.current = url;
     void handleIncomingUrl(url, (path) => router.replace(path));
@@ -80,9 +60,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     const sub = Linking.addEventListener("url", ({ url }) => processUrl(url));
-    void Linking.getInitialURL().then((url) => {
-      if (url) processUrl(url);
-    });
+    void Linking.getInitialURL().then((url) => { if (url) processUrl(url); });
     return () => sub.remove();
   }, [processUrl]);
 
@@ -97,13 +75,8 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <SafeAreaProvider>
         <SessionProvider>
-          <StatusBar style="dark" />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: theme.colors.background },
-            }}
-          >
+          <StatusBar style={isDark ? "light" : "dark"} />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
             <Stack.Screen name="(auth)" />
             <Stack.Screen name="onboarding" />
             <Stack.Screen name="(app)" />

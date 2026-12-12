@@ -258,6 +258,7 @@ function ChipGroup({ label, children }: { label: string; children: ReactNode }) 
 }
 
 function Chip({
+  const { colors } = useAppTheme();
   label,
   selected,
   onPress,

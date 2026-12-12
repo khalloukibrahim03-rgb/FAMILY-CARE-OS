@@ -26,7 +26,7 @@ export default function FamilyScreen() {
           <View style={styles.header}>
             <AppText variant="display">{t("nav.family")}</AppText>
             {family ? <AppText variant="title" color="forest">{family.family.name}</AppText> : null}
-            <AppText variant="body" color="textSecondary">{t("family.membersEmpty")}</AppText>
+            <AppText variant="body" color="textSecondary" tKey="family.membersSubtitle" />
           </View>
         }
         ListEmptyComponent={

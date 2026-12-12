@@ -10,7 +10,7 @@ import {
   mapFamilyError,
   revokeInvitation,
 } from "@/features/family/api";
-import { useFamilyMembers, useInvitations, useMyFamily, useInvalidateFamily } from "@/features/family/hooks";
+import { useInvitations, useMyFamily, useInvalidateFamily } from "@/features/family/hooks";
 import { inviteSchema, type InviteRole } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -28,7 +28,6 @@ const ROLES: InviteRole[] = ["admin", "parent", "member"];
 export default function InviteScreen() {
   const { colors } = useAppTheme();
   const { family } = useMyFamily();
-  const members = useFamilyMembers(family?.family.id);
   const invitations = useInvitations(family?.family.id);
   const invalidateFamily = useInvalidateFamily();
 

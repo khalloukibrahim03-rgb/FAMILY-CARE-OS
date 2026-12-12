@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { t } from "@/shared/i18n";
+import { useMyFamily } from "@/features/family/hooks";
 import { theme } from "@/shared/theme";
 import { useAppTheme } from "@/shared/useAppTheme";
 import { Screen } from "@/shared/ui/Screen";
@@ -9,12 +10,13 @@ import { AppText } from "@/shared/ui/Text";
 
 const sections = [
   { title: "more.section.care", items: [{ label: "nav.parent", route: "/parent" }, { label: "calendar.title", route: "/calendar" }, { label: "appointments.title", route: "/appointments" }, { label: "medications.title", route: "/medications" }] },
-  { title: "more.section.family", items: [{ label: "council.title", route: "/council" }, { label: "nav.notifications", route: "/notifications" }] },
+  { title: "more.section.family", items: [{ label: "council.title", route: "/council" }, { label: "nav.notifications", route: "/notifications" }, { label: "family.inviteMembers", route: "/invitations" }] },
   { title: "more.section.account", items: [{ label: "nav.settings", route: "/settings" }, { label: "nav.feedback", route: "/feedback" }] },
 ] as const;
 
 export default function MoreScreen() {
   const router = useRouter();
+  const { family } = useMyFamily();
   const { colors } = useAppTheme();
   return (
     <Screen padded={false}>
@@ -24,7 +26,7 @@ export default function MoreScreen() {
           <View key={section.title} style={styles.section}>
             <AppText variant="caption" color="textSecondary">{t(section.title as never)}</AppText>
             <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              {section.items.map((item) => (
+              {section.items.filter((item) => item.route !== "/invitations" || family?.role === "owner" || family?.role === "admin").map((item) => (
                 <Pressable key={item.route} accessibilityRole="button" onPress={() => router.push(item.route as never)} style={({ pressed }) => [styles.item, { borderBottomColor: colors.border }, pressed && styles.pressed]}>
                   <AppText variant="bodyStrong">{t(item.label as never)}</AppText>
                   <AppText color="textSecondary">›</AppText>

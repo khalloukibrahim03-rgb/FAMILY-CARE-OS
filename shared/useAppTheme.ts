@@ -1,6 +1,7 @@
 import { useColorScheme } from "react-native";
 
 import { colorSchemes } from "@/shared/design-system";
+import { useLocale } from "@/shared/i18n";
 
 /**
  * Shared semantic palette. Follows the operating-system appearance setting.
@@ -8,6 +9,8 @@ import { colorSchemes } from "@/shared/design-system";
  * settings store without changing consumers of this hook.
  */
 export function useAppTheme() {
+  // Keep screens that format labels with t() in sync when the locale changes.
+  useLocale();
   const systemScheme = useColorScheme();
   const scheme = systemScheme === "dark" ? "dark" : "light";
   const palette = colorSchemes[scheme];

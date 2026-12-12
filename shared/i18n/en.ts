@@ -242,6 +242,7 @@ export const en = {
   "roles.adminDescription": "Manages the family, members and settings.",
   "roles.parentDescription": "The elder this family cares about.",
   "roles.memberDescription": "Joins the feed and helps with care.",
+  "family.membersEmpty": "No family members are available yet.",
 
   "nav.council": "Family Council",
 

@@ -18,6 +18,7 @@ import { yearlyOccurrences } from "@/shared/utils/time";
 import { filterCalendarViewItems, getCalendarMonthGrid, getCalendarWeekRange, shiftCalendarDate, type CalendarView } from "@/shared/utils/calendar";
 
 export default function FamilyCalendarScreen() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { family } = useMyFamily();
   const { session } = useSession();

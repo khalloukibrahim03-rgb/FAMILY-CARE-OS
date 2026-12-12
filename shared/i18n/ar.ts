@@ -408,6 +408,7 @@ export const arStrings: Partial<Dictionary> = {
   "family.membersEmpty": "لا يوجد أفراد عائلة لعرضهم حالياً.",
   "family.membersSubtitle": "الأشخاص المرتبطون بمساحة عائلتكم.",
   "family.inviteMembers": "دعوة أفراد العائلة",
+  "family.error.adminRequired": "يجب أن تكون مالك العائلة أو مسؤولاً لإدارة الدعوات.",
   "nav.council": "مجلس العائلة",
   "nav.family": "العائلة",
   "nav.tasks": "المهام",

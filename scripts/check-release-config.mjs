@@ -9,6 +9,8 @@ const envExample = readFileSync(new URL("../.env.example", import.meta.url), "ut
 assert.ok(eas.build?.preview, "Missing EAS preview build profile");
 assert.equal(eas.build.preview.distribution, "internal", "Preview profile must be internal");
 assert.equal(eas.build.preview.android?.buildType, "apk", "Preview profile must produce an installable APK");
+assert.equal(eas.build.preview.env?.EXPO_PUBLIC_SUPABASE_URL, "https://qmmbxhupfkwvqmmxmzuc.supabase.co", "Preview APK must target the isolated Supabase preview project");
+assert.match(eas.build.preview.env?.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "", /^sb_publishable_/, "Preview APK must use a public publishable Supabase key");
 assert.ok(eas.build?.production, "Missing EAS production build profile");
 assert.equal(eas.build.production.android?.buildType, "app-bundle", "Production Android profile must produce an AAB");
 

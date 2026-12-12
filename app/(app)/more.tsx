@@ -1,0 +1,45 @@
+import { useRouter } from "expo-router";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+
+import { t } from "@/shared/i18n";
+import { theme } from "@/shared/theme";
+import { Screen } from "@/shared/ui/Screen";
+import { AppText } from "@/shared/ui/Text";
+
+const sections = [
+  { title: "Care", items: [{ label: "nav.parent", route: "/parent" }, { label: "calendar.title", route: "/calendar" }, { label: "appointments.title", route: "/appointments" }, { label: "medications.title", route: "/medications" }] },
+  { title: "Family", items: [{ label: "council.title", route: "/council" }, { label: "nav.notifications", route: "/notifications" }] },
+  { title: "Account", items: [{ label: "nav.settings", route: "/settings" }, { label: "nav.feedback", route: "/feedback" }] },
+] as const;
+
+export default function MoreScreen() {
+  const router = useRouter();
+  return (
+    <Screen padded={false}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <AppText variant="display">{t("nav.more")}</AppText>
+        {sections.map((section) => (
+          <View key={section.title} style={styles.section}>
+            <AppText variant="caption" color="textSecondary">{section.title}</AppText>
+            <View style={styles.group}>
+              {section.items.map((item) => (
+                <Pressable key={item.route} accessibilityRole="button" onPress={() => router.push(item.route as never)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+                  <AppText variant="bodyStrong">{t(item.label as never)}</AppText>
+                  <AppText color="textSecondary">›</AppText>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: theme.spacing.l, gap: theme.spacing.l, paddingBottom: theme.spacing.xxl },
+  section: { gap: theme.spacing.s },
+  group: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.l, borderWidth: StyleSheet.hairlineWidth, borderColor: theme.colors.border, overflow: "hidden" },
+  item: { minHeight: 56, paddingHorizontal: theme.spacing.m, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border },
+  pressed: { opacity: 0.65 },
+});

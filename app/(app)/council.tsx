@@ -273,6 +273,7 @@ function MediaBlock({ media }: { media: FeedMedia[] }) {
 }
 
 function AudioBubble({
+  const { colors } = useAppTheme();
   uri,
   durationSeconds,
 }: {

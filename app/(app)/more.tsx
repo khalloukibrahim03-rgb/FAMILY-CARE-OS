@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
@@ -14,6 +15,7 @@ const sections = [
 
 export default function MoreScreen() {
   const router = useRouter();
+  const { colors } = useAppTheme();
   return (
     <Screen padded={false}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -21,9 +23,9 @@ export default function MoreScreen() {
         {sections.map((section) => (
           <View key={section.title} style={styles.section}>
             <AppText variant="caption" color="textSecondary">{t(section.title as never)}</AppText>
-            <View style={styles.group}>
+            <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               {section.items.map((item) => (
-                <Pressable key={item.route} accessibilityRole="button" onPress={() => router.push(item.route as never)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+                <Pressable key={item.route} accessibilityRole="button" onPress={() => router.push(item.route as never)} style={({ pressed }) => [styles.item, { borderBottomColor: colors.border }, pressed && styles.pressed]}>
                   <AppText variant="bodyStrong">{t(item.label as never)}</AppText>
                   <AppText color="textSecondary">›</AppText>
                 </Pressable>

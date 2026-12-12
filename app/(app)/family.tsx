@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useRouter } from "expo-router";
 import { FlatList, StyleSheet, View } from "react-native";
 
 import { useMyFamily, useFamilyMembersQuery } from "@/features/family/hooks";
@@ -11,6 +12,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { AppText } from "@/shared/ui/Text";
 
 export default function FamilyScreen() {
+  const router = useRouter();
   const { family, isPending: familyPending, isError: familyError, refetch } = useMyFamily();
   const { colors } = useAppTheme();
   const membersQuery = useFamilyMembersQuery(family?.family.id);
@@ -26,6 +28,9 @@ export default function FamilyScreen() {
           <View style={styles.header}>
             <AppText variant="display">{t("nav.family")}</AppText>
             {family ? <AppText variant="title" color="forest">{family.family.name}</AppText> : null}
+            {family && (family.role === "owner" || family.role === "admin") ? (
+              <Button title={t("family.inviteMembers")} size="md" variant="secondary" onPress={() => router.push("/invitations")} />
+            ) : null}
             <AppText variant="body" color="textSecondary" tKey="family.membersSubtitle" />
           </View>
         }

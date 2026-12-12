@@ -407,6 +407,7 @@ export const arStrings: Partial<Dictionary> = {
   "roles.memberDescription": "يشارك في منشورات العائلة ويساعد في تقديم الرعاية.",
   "family.membersEmpty": "لا يوجد أفراد عائلة لعرضهم حالياً.",
   "family.membersSubtitle": "الأشخاص المرتبطون بمساحة عائلتكم.",
+  "family.inviteMembers": "دعوة أفراد العائلة",
   "nav.council": "مجلس العائلة",
   "nav.family": "العائلة",
   "nav.tasks": "المهام",

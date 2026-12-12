@@ -10,6 +10,7 @@ import { notificationPrefsSchema, type NotificationPrefs } from "@/features/fami
 import { supabase } from "@/services/supabase/client";
 import { setLocale, t, useLocale } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -31,6 +32,7 @@ type ExportPayload = {
 
 export default function SettingsScreen() {
   const { session, signOut } = useSession();
+  const { colors } = useAppTheme();
   const locale = useLocale();
   const adminAccess = useIsPlatformAdmin();
   const { family, families, setActiveFamily } = useMyFamily();
@@ -150,14 +152,14 @@ export default function SettingsScreen() {
     <Screen>
       <AppText variant="display" tKey="settings.title" />
 
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <AppText variant="heading" tKey="settings.account" />
         <AppText variant="caption" color="textSecondary" tKey="auth.signedInAs" />
         <AppText variant="bodyStrong">{session?.user.email ?? ""}</AppText>
       </View>
 
       {families.length > 1 ? (
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="heading" tKey="settings.familySwitcherTitle" />
           <AppText variant="caption" color="textSecondary" tKey="settings.familySwitcherHint" />
           {families.map((item) => {
@@ -175,7 +177,7 @@ export default function SettingsScreen() {
         </View>
       ) : null}
 
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <AppText variant="heading" tKey="settings.language" />
         <AppText variant="caption" color="textSecondary" tKey="settings.languageHint" />
         <View style={styles.languageOptions}>
@@ -205,7 +207,7 @@ export default function SettingsScreen() {
 
 
       {family ? (
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="heading" tKey="settings.notificationsTitle" />
           <AppText variant="caption" color="textSecondary" tKey="settings.notificationsNote" />
           {notificationPrefs.isPending ? (
@@ -240,14 +242,14 @@ export default function SettingsScreen() {
         </View>
       ) : null}
 
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <AppText variant="heading" tKey="settings.dataTitle" />
         <AppText variant="body" color="textSecondary" tKey="settings.dataNote" />
         <Button title={t("settings.export")} variant="secondary" onPress={() => void exportAccountData()} loading={exporting} />
       </View>
 
       {adminAccess.data === true ? (
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="heading" tKey="admin.title" />
           <AppText variant="body" color="textSecondary" tKey="admin.subtitle" />
           <Button
@@ -266,7 +268,7 @@ export default function SettingsScreen() {
         accessibilityLabel={t("auth.signOut")}
       />
 
-      <View style={styles.dangerCard}>
+      <View style={[styles.dangerCard, { backgroundColor: colors.dangerSoft, borderColor: colors.danger }]}>
         <AppText variant="heading" tKey="settings.deleteAccount" />
         <AppText variant="caption" color="textSecondary" tKey="settings.deleteAccountNote" />
         <Button

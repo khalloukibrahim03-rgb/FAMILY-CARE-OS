@@ -405,7 +405,6 @@ export const frStrings: Partial<Dictionary> = {
   "nav.council": "Conseil familial",
   "nav.family": "Famille",
   "nav.tasks": "Tâches",
-  "nav.memories": "Souvenirs",
   "nav.more": "Plus",
   "more.section.care": "Soins",
   "more.section.family": "Famille",

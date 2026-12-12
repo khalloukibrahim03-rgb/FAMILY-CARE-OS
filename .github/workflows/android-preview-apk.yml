@@ -1,0 +1,87 @@
+name: Android preview APK
+
+on:
+  push:
+    branches:
+      - main
+      - build/android-debug-apk-preview
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "app.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "eas.json"
+      - "app/**"
+      - "components/**"
+      - "features/**"
+      - "services/**"
+      - "shared/**"
+      - "assets/**"
+      - ".github/workflows/android-preview-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    name: Build installable Android debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate isolated preview backend configuration
+        shell: bash
+        env:
+          PREVIEW_SUPABASE_URL: ${{ vars.PREVIEW_SUPABASE_URL }}
+          PREVIEW_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PREVIEW_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PREVIEW_SUPABASE_URL}" || -z "${PREVIEW_SUPABASE_PUBLISHABLE_KEY}" ]]; then
+            echo "::error::Set PREVIEW_SUPABASE_URL and PREVIEW_SUPABASE_PUBLISHABLE_KEY repository variables to a dedicated non-production Supabase project."
+            exit 1
+          fi
+          if [[ "${PREVIEW_SUPABASE_URL}" == "https://nazpagmkoayxpuiqdsov.supabase.co" ]]; then
+            echo "::error::Refusing to build a test APK against the production Supabase project."
+            exit 1
+          fi
+          if [[ ! "${PREVIEW_SUPABASE_URL}" =~ ^https://[a-z0-9-]+\.supabase\.co$ ]]; then
+            echo "::error::PREVIEW_SUPABASE_URL is not a valid Supabase HTTPS project URL."
+            exit 1
+          fi
+          echo "EXPO_PUBLIC_SUPABASE_URL=${PREVIEW_SUPABASE_URL}" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=${PREVIEW_SUPABASE_PUBLISHABLE_KEY}" >> "$GITHUB_ENV"
+
+      - name: Generate Android native project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Assemble debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: family-care-os-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

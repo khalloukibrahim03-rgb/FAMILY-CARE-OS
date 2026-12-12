@@ -1,6 +1,6 @@
-# FAMILY CARE OS
+# FamilyCare
 
-**Closer Families. Better Care. Stronger Connections.**
+**Together • Healthier • Happier**
 
 A private digital family ecosystem that connects parents with their children and relatives, and coordinates everyday family responsibilities quietly in the background. Not a hospital app. Not a surveillance app. A digital family home.
 

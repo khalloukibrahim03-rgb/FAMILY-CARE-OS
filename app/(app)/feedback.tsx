@@ -23,6 +23,7 @@ import {
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
 import { useAppTheme } from "@/shared/useAppTheme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { Screen } from "@/shared/ui/Screen";
@@ -31,6 +32,7 @@ import { AppText } from "@/shared/ui/Text";
 const kinds: FeedbackKind[] = ["general", "feature", "bug", "rating"];
 
 export default function FeedbackScreen() {
+  const { colors } = useAppTheme();
   const { colors } = useAppTheme();
   const router = useRouter();
   const { session } = useSession();

@@ -2,7 +2,7 @@ import type { ExpoConfig } from "expo/config";
 
 const config: ExpoConfig = {
   owner: "family-care-os",
-  name: "FAMILY CARE OS",
+  name: "FamilyCare",
   slug: "family-care-os",
   version: "0.1.0",
   orientation: "portrait",
@@ -16,7 +16,7 @@ const config: ExpoConfig = {
     [
       "expo-image-picker",
       {
-        photosPermission: "Allow FAMILY CARE OS to add photos to your private family memory vault.",
+        photosPermission: "Allow FamilyCare to add photos to your private family memory vault.",
         cameraPermission: false,
         microphonePermission: false,
       },
@@ -24,7 +24,7 @@ const config: ExpoConfig = {
     [
       "expo-audio",
       {
-        microphonePermission: "Allow FAMILY CARE OS to record private family voice memories.",
+        microphonePermission: "Allow FamilyCare to record private family voice memories.",
         enableBackgroundRecording: false,
         enableBackgroundPlayback: false,
       },
@@ -42,7 +42,7 @@ const config: ExpoConfig = {
       foregroundImage: "./assets/android-icon-foreground.png",
       backgroundImage: "./assets/android-icon-background.png",
       monochromeImage: "./assets/android-icon-monochrome.png",
-      backgroundColor: "#111827",
+      backgroundColor: "#245743",
     },
   },
   extra: {

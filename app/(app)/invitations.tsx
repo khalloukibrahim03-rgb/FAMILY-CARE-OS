@@ -9,7 +9,7 @@ import {
   mapFamilyError,
   revokeInvitation,
 } from "@/features/family/api";
-import { useInvalidateFamily, useInvitations, useMyFamily } from "@/features/family/hooks";
+import { useInvalidateFamily, useInvitationsQuery, useMyFamily } from "@/features/family/hooks";
 import { inviteSchema, type InviteRole } from "@/features/family/schemas";
 import { t, type StringKey } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
@@ -25,7 +25,8 @@ export default function InvitationsScreen() {
   const router = useRouter();
   const { colors } = useAppTheme();
   const { family, isPending, isError, refetch } = useMyFamily();
-  const invitations = useInvitations(family?.family.id);
+  const invitationsQuery = useInvitationsQuery(family?.family.id);
+  const invitations = invitationsQuery.data ?? [];
   const invalidateFamily = useInvalidateFamily();
   const isAdmin = family?.role === "owner" || family?.role === "admin";
 
@@ -177,7 +178,14 @@ export default function InvitationsScreen() {
 
         <View style={styles.pendingBlock}>
           <AppText variant="heading" tKey="onboarding.invite.pending" />
-          {invitations.length === 0 ? (
+          {invitationsQuery.isPending ? (
+            <AppText color="textSecondary" tKey="common.loading" />
+          ) : invitationsQuery.isError ? (
+            <View style={styles.pendingInfo}>
+              <AppText color="danger" tKey="common.error" />
+              <Button title={t("common.retry")} variant="secondary" onPress={() => void invitationsQuery.refetch()} loading={invitationsQuery.isFetching} />
+            </View>
+          ) : invitations.length === 0 ? (
             <AppText color="textSecondary" tKey="onboarding.invite.noneYet" />
           ) : invitations.map((item) => (
             <View key={item.id} style={[styles.pendingRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>

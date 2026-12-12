@@ -2,29 +2,31 @@
 
 Approved direction: Premium personality, persistent bottom navigation, light and dark appearances. The product name is FamilyCare.
 
-## Existing route inventory (verified on main)
-Protected routes currently include:
+## Existing route inventory (verified)
+Protected routes include:
 - `/` — dashboard
+- `/family` — family member list backed by `useFamilyMembersQuery`
+- `/invitations` — invitation management for family owners/admins
 - `/parent` — parent/care experience
 - `/tasks` and `/tasks/new`
-- `/memories` and `/memories/new`
+- `/memories` and `/memories-new`
 - `/council` and `/council/new-post`
 - `/calendar` and `/calendar-new`
 - `/appointments` and `/appointments-new`
 - `/medications` and `/medications-new`
 - `/notifications`, `/settings`, `/feedback`
-- `/admin` (root-level route; access behavior must remain as implemented)
-The protected group currently uses a Stack nested under auth/family resolution. Do not convert all existing routes to tabs or alter the invite/recovery deep-link handling.
+- `/admin` (root-level route; access behavior remains as implemented)
+The protected group resolves the existing session and family-membership guard before rendering the bottom-tab navigator. Existing route paths and invite/recovery deep-link handling remain intact.
 
 ## Navigation contract
 Five primary destinations: Home, Family, Tasks, Memories, More.
 - Home maps to the existing dashboard route.
+- Family maps to the member list; owners/admins also get an invitation-management action.
 - Tasks maps to the existing task list.
 - Memories maps to the existing memories list.
-- More is a new navigation hub that links to existing secondary destinations.
-- Family must map to a verified family-members/membership screen. Do not relabel the current /parent care dashboard as Family without confirming its actual content and permission model. Until a member-list route is identified or built, keep Family out of the primary bar rather than misdirecting users.
-- Preserve every existing URL/deep link. Detail/create routes remain stack screens and should not appear as primary tabs.
-- Do not hide or expose privileged destinations based on assumptions; retain current route-level authorization.
+- More links to the existing secondary care, calendar, appointments, medications, council, notifications, settings and feedback routes; invitation management is shown only to owners/admins.
+- Preserve every existing URL/deep link. Secondary routes remain registered but are hidden from the tab bar; create/composer routes hide the tab bar while active.
+- The original session and family-membership guard remains ahead of the tab navigator. Route-level authorization and Supabase RLS remain authoritative.
 
 ## Screen quality contracts
 ### Home
@@ -40,7 +42,7 @@ Keep existing media selection, upload, storage and persistence flow. Show progre
 Create a clear hub linking only to existing routes: care/parent, calendar, appointments, medications, council, notifications, settings, feedback and export if present. Destructive actions remain separated and confirmed.
 
 ### Family
-Only add after verifying family-member data source, membership roles, invitation flows and permission gates. RLS remains authoritative.
+Use the verified family-member query and show member identity/role. The invitation screen reuses the existing invitation API and token/link format, and the UI gates create/revoke controls to owners/admins. Do not change token generation, expiry, database policies or RLS as part of visual work.
 
 ## Shared UI component contracts
 - Screen: safe-area-aware, semantic background, optional horizontal padding, RTL-aware.
@@ -58,8 +60,8 @@ Only add after verifying family-member data source, membership roles, invitation
 
 ## Rollout and release gates
 1. Shared theme adapter and common components.
-2. More hub and bottom navigation only after verifying a true Family route.
-3. Migrate feature screens incrementally.
-4. Run typecheck, tests, Expo export/build and device smoke tests.
-5. Keep changes in this feature branch; no DB, RLS, auth, invitation-token or production data changes in the design rollout.
-6. Do not merge until CI is green and a device build is verified.
+2. Guarded bottom navigation, verified Family member list, and admin-only invitation management.
+3. Migrate feature screens incrementally while preserving their existing data hooks and actions.
+4. Run typecheck, unit tests, Android release-config validation, Edge Function checks and Expo web-export smoke tests.
+5. Finish a screen-by-screen visual and interaction review before producing a new APK.
+6. Keep database, RLS, authentication flows, invitation-token generation and production data unchanged. Merge only after all CI checks are green and the UI review is complete.

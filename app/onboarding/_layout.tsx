@@ -6,7 +6,6 @@ import { useSession } from "@/features/auth/hooks";
 import { useMyFamily } from "@/features/family/hooks";
 import { usePendingInvite } from "@/features/family/pendingInvite";
 import { t } from "@/shared/i18n";
-import { theme } from "@/shared/theme";
 import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Screen } from "@/shared/ui/Screen";

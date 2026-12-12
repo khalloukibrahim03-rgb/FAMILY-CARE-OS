@@ -7,9 +7,9 @@ import { Screen } from "@/shared/ui/Screen";
 import { AppText } from "@/shared/ui/Text";
 
 const sections = [
-  { title: "Care", items: [{ label: "nav.parent", route: "/parent" }, { label: "calendar.title", route: "/calendar" }, { label: "appointments.title", route: "/appointments" }, { label: "medications.title", route: "/medications" }] },
-  { title: "Family", items: [{ label: "council.title", route: "/council" }, { label: "nav.notifications", route: "/notifications" }] },
-  { title: "Account", items: [{ label: "nav.settings", route: "/settings" }, { label: "nav.feedback", route: "/feedback" }] },
+  { title: "more.section.care", items: [{ label: "nav.parent", route: "/parent" }, { label: "calendar.title", route: "/calendar" }, { label: "appointments.title", route: "/appointments" }, { label: "medications.title", route: "/medications" }] },
+  { title: "more.section.family", items: [{ label: "council.title", route: "/council" }, { label: "nav.notifications", route: "/notifications" }] },
+  { title: "more.section.account", items: [{ label: "nav.settings", route: "/settings" }, { label: "nav.feedback", route: "/feedback" }] },
 ] as const;
 
 export default function MoreScreen() {
@@ -20,7 +20,7 @@ export default function MoreScreen() {
         <AppText variant="display">{t("nav.more")}</AppText>
         {sections.map((section) => (
           <View key={section.title} style={styles.section}>
-            <AppText variant="caption" color="textSecondary">{section.title}</AppText>
+            <AppText variant="caption" color="textSecondary">{t(section.title as never)}</AppText>
             <View style={styles.group}>
               {section.items.map((item) => (
                 <Pressable key={item.route} accessibilityRole="button" onPress={() => router.push(item.route as never)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>

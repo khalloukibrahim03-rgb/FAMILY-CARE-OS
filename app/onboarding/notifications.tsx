@@ -13,6 +13,7 @@ import {
 } from "@/features/family/schemas";
 import { t } from "@/shared/i18n";
 import { theme } from "@/shared/theme";
+import { useAppTheme } from "@/shared/useAppTheme";
 import { Button } from "@/shared/ui/Button";
 import { Input } from "@/shared/ui/Input";
 import { OnboardingProgress } from "@/shared/ui/OnboardingProgress";
@@ -23,6 +24,7 @@ const STEP = 7;
 const TOTAL = 8;
 
 export default function NotificationsScreen() {
+  const { colors } = useAppTheme();
   const { session } = useSession();
   const { family } = useMyFamily();
   const [prefs, setPrefs] = useState<NotificationPrefs>({
@@ -72,7 +74,7 @@ export default function NotificationsScreen() {
         <AppText variant="body" color="textSecondary" tKey="onboarding.notifications.subtitle" />
       </View>
 
-      <View style={styles.card}>
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <View style={styles.row}>
           <AppText variant="body" tKey="onboarding.notifications.push" />
           <Switch
@@ -110,7 +112,7 @@ export default function NotificationsScreen() {
         </View>
       </View>
 
-      <View style={styles.note}>
+      <View style={[styles.note, { backgroundColor: colors.beige }]}>
         <AppText variant="caption" color="textSecondary" tKey="onboarding.notifications.note" />
       </View>
 

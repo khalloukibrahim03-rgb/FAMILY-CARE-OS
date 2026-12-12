@@ -1,18 +1,63 @@
-// Authenticated family area. Primary destinations use a persistent bottom bar;
-// all existing detail and secondary routes remain reachable as stack destinations.
-import { Tabs } from "expo-router";
-import { useAppTheme } from "@/shared/useAppTheme";
-import { theme } from "@/shared/theme";
-import { t } from "@/shared/i18n";
+// Protected family area: preserve auth and membership checks before rendering navigation.
+import { Redirect, Tabs } from "expo-router";
 
+import { useSession } from "@/features/auth/hooks";
+import { useMyFamily } from "@/features/family/hooks";
+import { t } from "@/shared/i18n";
+import { useAppTheme } from "@/shared/useAppTheme";
+import { Button } from "@/shared/ui/Button";
+import { Screen } from "@/shared/ui/Screen";
+import { AppText } from "@/shared/ui/Text";
+
+// Keep every existing route addressable; only the five primary destinations
+// appear in the persistent bottom navigation.
 const hiddenScreens = [
-  "parent", "council", "council/new-post", "calendar", "calendar-new",
-  "appointments", "appointments-new", "medications", "medications-new",
-  "notifications", "settings", "feedback", "tasks/new", "memories/new",
+  "parent",
+  "council",
+  "council/new-post",
+  "calendar",
+  "calendar-new",
+  "appointments",
+  "appointments-new",
+  "medications",
+  "medications-new",
+  "notifications",
+  "settings",
+  "feedback",
+  "tasks/new",
+  "memories-new",
 ] as const;
 
 export default function ProtectedLayout() {
+  const { session, initialized } = useSession();
+  const { family, isPending, isError, refetch } = useMyFamily();
   const { colors } = useAppTheme();
+
+  if (initialized && !session) {
+    return <Redirect href="/sign-in" />;
+  }
+
+  // A failed family lookup is not proof that the user has no family.
+  if (session && isError && !family) {
+    return (
+      <Screen>
+        <AppText variant="title" color="danger">{t("common.error")}</AppText>
+        <AppText variant="body" color="textSecondary">
+          {t("family.membershipLoadError")}
+        </AppText>
+        <Button title={t("parent.requestsRetry")} onPress={() => void refetch()} />
+      </Screen>
+    );
+  }
+
+  if (session && !isPending && !family) {
+    return <Redirect href="/onboarding/decide" />;
+  }
+
+  // Prevent protected screens flashing before auth and family resolution.
+  if (!initialized || (session && isPending)) {
+    return null;
+  }
 
   return (
     <Tabs

@@ -232,6 +232,7 @@ function PostCard({
 }
 
 function MediaBlock({ media }: { media: FeedMedia[] }) {
+  const { colors } = useAppTheme();
   const urls = useSignedUrls(media.map((m) => m.storagePath));
   if (media.length === 0) return null;
   const images = media.filter((m) => m.mediaType === "image").slice(0, 4);

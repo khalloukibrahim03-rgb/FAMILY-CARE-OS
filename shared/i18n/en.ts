@@ -600,8 +600,6 @@ export const en = {
   "feedback.anonymousPrivacyNote": "No account ID is attached. A temporary HMAC of your network address is used only for rate limiting; the raw address is not stored. Anonymous submissions cannot appear in your account history.",
   "feedback.anonymousHistoryNote": "Anonymous submissions are not linked to your account, so they will not appear in your submission history.",
   "nav.family": "Family",
-  "nav.tasks": "Tasks",
-  "nav.memories": "Memories",
   "nav.more": "More",
   "more.section.care": "Care",
   "more.section.family": "Family",
